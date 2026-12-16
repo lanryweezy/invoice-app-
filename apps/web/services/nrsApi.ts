@@ -164,5 +164,67 @@ export async function reportWHT(data: {
   }
 }
 
+export interface MbsClearanceResponse {
+  success?: boolean;
+  valid?: boolean;
+  mode?: string;
+  irn?: string;
+  csid?: string;
+  qrPayload?: string;
+  qrEncrypted?: boolean;
+  clearedAt?: string;
+  status?: string;
+  message?: string;
+  error?: string;
+}
+
+async function callNrsProxy(
+  body: Record<string, unknown>,
+  idToken: string
+): Promise<MbsClearanceResponse> {
+  const response = await fetch('/api/nrs', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${idToken}`,
+    },
+    body: JSON.stringify(body),
+  });
+
+  const data = await response.json().catch(() => ({ error: response.statusText }));
+  if (!response.ok) {
+    throw new Error(data.error || data.message || `NRS proxy error (${response.status})`);
+  }
+  return data as MbsClearanceResponse;
+}
+
+export async function validateMbsIrn(irn: string, idToken: string): Promise<MbsClearanceResponse> {
+  return callNrsProxy({ action: 'validate_irn', irn }, idToken);
+}
+
+export async function validateMbsInvoice(ublPayload: Record<string, unknown>, idToken: string): Promise<MbsClearanceResponse> {
+  return callNrsProxy({ action: 'validate_invoice', payload: ublPayload }, idToken);
+}
+
+export async function signMbsInvoice(ublPayload: Record<string, unknown>, idToken: string): Promise<MbsClearanceResponse> {
+  return callNrsProxy({ action: 'sign_invoice', payload: ublPayload }, idToken);
+}
+
+export async function confirmMbsInvoice(irn: string, idToken: string): Promise<MbsClearanceResponse> {
+  return callNrsProxy({ action: 'confirm_invoice', irn }, idToken);
+}
+
+export async function updateMbsPaymentStatus(
+  irn: string,
+  paymentPayload: Record<string, unknown>,
+  idToken: string
+): Promise<MbsClearanceResponse> {
+  return callNrsProxy({ action: 'update_payment', irn, payload: paymentPayload }, idToken);
+}
+
+export async function fetchMbsResources(resourceType: string, idToken: string): Promise<any> {
+  return callNrsProxy({ action: 'resources', resourceType }, idToken);
+}
+
 
 

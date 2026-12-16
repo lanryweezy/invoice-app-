@@ -6,12 +6,18 @@ export interface LineItem {
   price: number | '';
   taxCategory?: 'Standard' | 'ZeroRated' | 'Exempt';
   unitOfMeasure?: string; // e.g., 'PCS', 'HRS', 'KG'
+  hsnCode?: string; // NRS HSN / Service classification code
 }
 
 export interface Client {
   name: string;
   email: string;
   address: string;
+  city?: string;
+  state?: string;
+  lga?: string;
+  postalZone?: string;
+  country?: string;
   tin?: string; // Tax Identification Number
   cacNumber?: string; // Corporate Affairs Commission Number
 }
@@ -23,6 +29,11 @@ export interface User {
   email: string;
   phoneNumber?: string;
   address: string;
+  city?: string;
+  state?: string;
+  lga?: string;
+  postalZone?: string;
+  country?: string;
   tin?: string; // Tax Identification Number
   cacNumber?: string; // Corporate Affairs Commission Number
   bankName: string;
@@ -43,6 +54,10 @@ export type InvoiceStatus = 'Draft' | 'Sent' | 'Paid' | 'Overdue';
 export type DocumentType = 'Tax Invoice' | 'Pro-forma' | 'Receipt' | 'Quote';
 
 export type NRSComplianceStatus = 'None' | 'Pending' | 'Verified' | 'Failed';
+
+export type NRSInvoiceKind = 'B2B' | 'B2C' | 'B2G';
+
+export type NRSInvoiceTypeCode = '380' | '381' | '384' | '389';
 
 export type RecurringFrequency = 'none' | 'weekly' | 'monthly' | 'quarterly' | 'yearly' | (string & {});
 
@@ -85,8 +100,14 @@ export interface Invoice {
   currency: Currency;
   status: InvoiceStatus;
   documentType?: DocumentType;
+  invoiceKind?: NRSInvoiceKind;
+  invoiceTypeCode?: NRSInvoiceTypeCode;
   nrsStatus?: NRSComplianceStatus;
   nrsValidationMessage?: string;
+  nrsIrn?: string; // Official MBS Invoice Reference Number: {InvoiceNumber}-{ServiceID}-{YYYYMMDD}
+  nrsCsid?: string; // Cryptographic Stamp / Certificate Security Identifier
+  nrsQrData?: string; // Signed QR payload or data URL returned after MBS clearance
+  nrsClearedAt?: string;
   digitalSignature?: string;
   subtotal?: number;
   discountAmount?: number;

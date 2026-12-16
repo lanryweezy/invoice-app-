@@ -1,5 +1,16 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { generateNRSJSON, generateNRSXML, validateNRSCompliance, exportStructuredData, submitToNRS, generateNRSInvoiceData } from './eInvoicing';
+import {
+  generateNRSJSON,
+  generateNRSXML,
+  validateNRSCompliance,
+  exportStructuredData,
+  submitToNRS,
+  generateNRSInvoiceData,
+  generateNRSIRN,
+  isValidNRSIRN,
+  buildNRSQrPayload,
+  generateNRSUBLPayload,
+} from './eInvoicing';
 import type { Invoice } from '../types';
 
 describe('eInvoicing', () => {
@@ -369,6 +380,42 @@ describe('eInvoicing', () => {
       expect(result.validation).toBeDefined();
       expect(result.hash).toBeDefined();
       expect(result.timestamp).toBe('2024-03-15T12:00:00.000Z');
+    });
+  });
+
+  describe('NRS MBS UBL 2.1 and IRN helpers', () => {
+    it('generates valid NRS IRN stripping non-alphanumeric chars from invoice number', () => {
+      const irn = generateNRSIRN('INV-2026/001', '0C77773D', '2026-12-16');
+      expect(irn).toBe('INV2026001-0C77773D-20261216');
+      expect(isValidNRSIRN(irn)).toBe(true);
+    });
+
+    it('rejects malformed IRN strings', () => {
+      expect(isValidNRSIRN('')).toBe(false);
+      expect(isValidNRSIRN('INV-001-SHORT-20261216')).toBe(false);
+      expect(isValidNRSIRN('INV001-0C77773D-2026')).toBe(false);
+    });
+
+    it('builds {IRN}.{UnixTimestamp} QR payload', () => {
+      const payload = buildNRSQrPayload('INV001-0C77773D-20261216', 1731618237);
+      expect(payload).toBe('INV001-0C77773D-20261216.1731618237');
+    });
+
+    it('generates a UBL 2.1 compliant MBS JSON payload', () => {
+      const ubl = generateNRSUBLPayload(validInvoice, {
+        businessId: 'biz-uuid-1234',
+        serviceId: '0C77773D',
+        issueTime: '10:30:00',
+      });
+      expect(ubl.business_id).toBe('biz-uuid-1234');
+      expect(ubl.irn).toBe('INV100-0C77773D-20240101');
+      expect(ubl.invoice_type_code).toBe('380');
+      expect(ubl.invoice_kind).toBe('B2B');
+      expect(ubl.accounting_supplier_party.tin).toBe('1234567890');
+      expect(ubl.accounting_customer_party.tin).toBe('0987654321');
+      expect(ubl.invoice_line).toHaveLength(1);
+      expect(ubl.invoice_line[0].tax_category).toBe('STANDARD_VAT');
+      expect(ubl.legal_monetary_total.payable_amount).toBeGreaterThan(0);
     });
   });
 });

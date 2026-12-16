@@ -121,7 +121,8 @@ function computeTotals(invoice: Invoice) {
     : discountRate;
   const afterDiscount = subtotal - discountAmount;
   const taxAmount = invoice.tax ?? calculateVATAmount(afterDiscount, invoice.lineItems);
-  const whtAmount = invoice.whtAmount ?? Math.round(afterDiscount * (invoice.whtRate / 100) * 100) / 100;
+  const whtRate = Number(invoice.whtRate) || 0;
+  const whtAmount = invoice.whtAmount ?? Math.round(afterDiscount * (whtRate / 100) * 100) / 100;
   const shippingAmount = Number(invoice.shippingAmount) || invoice.shipping || 0;
   const totalAmount = Math.round((afterDiscount + taxAmount - whtAmount + shippingAmount) * 100) / 100;
 
@@ -399,6 +400,223 @@ export async function submitToNRS(invoice: Invoice, signature?: string): Promise
     submissionId,
     message: 'Invoice prepared for NRS submission. awaiting server-side transmission.',
     timestamp: payload.submissionTimestamp,
+  };
+}
+
+export interface NRSUBLParty {
+  party_name: string;
+  tin: string;
+  email: string;
+  telephone?: string;
+  business_description?: string;
+  postal_address: {
+    street_name: string;
+    city_name: string;
+    postal_zone?: string;
+    lga?: string;
+    state?: string;
+    country: string;
+  };
+}
+
+export interface NRSUBLLineItem {
+  hsn_code: string;
+  product_category: string;
+  invoiced_quantity: number;
+  line_extension_amount: number;
+  item: {
+    name: string;
+    description: string;
+    sellers_item_identification?: string;
+  };
+  price: {
+    price_amount: number;
+    base_quantity: number;
+    price_unit: string;
+  };
+  tax_category: 'STANDARD_VAT' | 'ZERO_RATED' | 'EXEMPT';
+  vat_rate: number;
+}
+
+export interface NRSUBLInvoicePayload {
+  business_id: string;
+  irn: string;
+  issue_date: string;
+  due_date: string;
+  issue_time: string;
+  invoice_type_code: '380' | '381' | '384' | '389';
+  invoice_kind: 'B2B' | 'B2C' | 'B2G';
+  document_currency_code: string;
+  tax_currency_code: string;
+  accounting_supplier_party: NRSUBLParty;
+  accounting_customer_party: NRSUBLParty;
+  tax_total: {
+    tax_amount: number;
+    tax_subtotal: {
+      taxable_amount: number;
+      tax_amount: number;
+      tax_category: {
+        id: string;
+        percent: number;
+      };
+    }[];
+  }[];
+  legal_monetary_total: {
+    line_extension_amount: number;
+    tax_exclusive_amount: number;
+    tax_inclusive_amount: number;
+    allowance_total_amount: number;
+    charge_total_amount: number;
+    payable_amount: number;
+  };
+  invoice_line: NRSUBLLineItem[];
+}
+
+export interface NRSMBSOptions {
+  businessId: string;
+  serviceId: string;
+  issueTime?: string;
+}
+
+/**
+ * Generates an official NRS MBS Invoice Reference Number (IRN):
+ *   {AlphanumericInvoiceNumber}-{ServiceID}-{YYYYMMDD}
+ */
+export function generateNRSIRN(
+  invoiceNumber: string,
+  serviceId: string,
+  issueDate: string
+): string {
+  const cleanInvoiceNumber = (invoiceNumber || 'INV001').replace(/[^A-Za-z0-9]/g, '').toUpperCase() || 'INV001';
+  const cleanServiceId = (serviceId || '00000000').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 12);
+  const dateDigits = (issueDate || new Date().toISOString().slice(0, 10)).replace(/[^0-9]/g, '').slice(0, 8);
+  const finalDate = dateDigits.length === 8 ? dateDigits : new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  return `${cleanInvoiceNumber}-${cleanServiceId}-${finalDate}`;
+}
+
+export function isValidNRSIRN(irn: string): boolean {
+  if (!irn || irn.length > 80) return false;
+  return /^[A-Za-z0-9]+-[A-Za-z0-9]{6,12}-\d{8}$/.test(irn);
+}
+
+/**
+ * Constructs the base payload string signed/encrypted for NRS MBS QR codes:
+ *   {IRN}.{UnixTimestamp}
+ */
+export function buildNRSQrPayload(irn: string, unixTimestamp?: number): string {
+  const ts = unixTimestamp ?? Math.floor(Date.now() / 1000);
+  return `${irn}.${ts}`;
+}
+
+function mapTaxCategoryToUBL(category?: string): 'STANDARD_VAT' | 'ZERO_RATED' | 'EXEMPT' {
+  if (category === 'ZeroRated') return 'ZERO_RATED';
+  if (category === 'Exempt') return 'EXEMPT';
+  return 'STANDARD_VAT';
+}
+
+/**
+ * Builds an NRS MBS UBL 2.1 / Peppol BIS Billing 3.0 compliant JSON invoice payload.
+ */
+export function generateNRSUBLPayload(
+  invoice: Invoice,
+  options: NRSMBSOptions
+): NRSUBLInvoicePayload {
+  const totals = computeTotals(invoice);
+  const irn = invoice.nrsIrn && isValidNRSIRN(invoice.nrsIrn)
+    ? invoice.nrsIrn
+    : generateNRSIRN(invoice.invoiceNumber, options.serviceId, invoice.issueDate);
+
+  const issueTime = options.issueTime || new Date().toISOString().slice(11, 19);
+  const invoiceTypeCode = invoice.invoiceTypeCode || (invoice.documentType === 'Receipt' ? '380' : '380');
+  const invoiceKind = invoice.invoiceKind || (invoice.client.tin ? 'B2B' : 'B2C');
+
+  const taxableAmount = Math.max(0, Math.round((totals.subtotal - totals.discountAmount) * 100) / 100);
+  const taxInclusiveAmount = Math.round((taxableAmount + totals.taxAmount + totals.shippingAmount) * 100) / 100;
+
+  return {
+    business_id: options.businessId,
+    irn,
+    issue_date: invoice.issueDate,
+    due_date: invoice.dueDate,
+    issue_time: issueTime,
+    invoice_type_code: invoiceTypeCode,
+    invoice_kind: invoiceKind,
+    document_currency_code: invoice.currency || 'NGN',
+    tax_currency_code: 'NGN',
+    accounting_supplier_party: {
+      party_name: invoice.user.name,
+      tin: invoice.user.tin || '',
+      email: invoice.user.email,
+      telephone: invoice.user.phoneNumber || '',
+      postal_address: {
+        street_name: invoice.user.address || '',
+        city_name: invoice.user.city || 'Lagos',
+        postal_zone: invoice.user.postalZone || '',
+        lga: invoice.user.lga || '',
+        state: invoice.user.state || '',
+        country: invoice.user.country || 'NG',
+      },
+    },
+    accounting_customer_party: {
+      party_name: invoice.client.name,
+      tin: invoice.client.tin || '',
+      email: invoice.client.email,
+      postal_address: {
+        street_name: invoice.client.address || '',
+        city_name: invoice.client.city || 'Lagos',
+        postal_zone: invoice.client.postalZone || '',
+        lga: invoice.client.lga || '',
+        state: invoice.client.state || '',
+        country: invoice.client.country || 'NG',
+      },
+    },
+    tax_total: [
+      {
+        tax_amount: totals.taxAmount,
+        tax_subtotal: [
+          {
+            taxable_amount: taxableAmount,
+            tax_amount: totals.taxAmount,
+            tax_category: {
+              id: 'STANDARD_VAT',
+              percent: invoice.taxRate ?? 7.5,
+            },
+          },
+        ],
+      },
+    ],
+    legal_monetary_total: {
+      line_extension_amount: totals.subtotal,
+      tax_exclusive_amount: taxableAmount,
+      tax_inclusive_amount: taxInclusiveAmount,
+      allowance_total_amount: totals.discountAmount,
+      charge_total_amount: totals.shippingAmount,
+      payable_amount: totals.totalAmount,
+    },
+    invoice_line: invoice.lineItems.map((item, idx) => {
+      const qty = Number(item.quantity) || 0;
+      const unitPrice = Number(item.price) || 0;
+      const lineTotal = getUnitTotal(item);
+      const ublTaxCat = mapTaxCategoryToUBL(item.taxCategory);
+      return {
+        hsn_code: item.hsnCode || '998314', // Default professional/IT services HSN
+        product_category: item.taxCategory || 'Standard',
+        invoiced_quantity: qty,
+        line_extension_amount: lineTotal,
+        item: {
+          name: item.description.slice(0, 80),
+          description: item.description,
+          sellers_item_identification: item.id || `ITEM-${idx + 1}`,
+        },
+        price: {
+          price_amount: unitPrice,
+          base_quantity: 1,
+          price_unit: `${invoice.currency || 'NGN'} per ${item.unitOfMeasure || 'PCS'}`,
+        },
+        tax_category: ublTaxCat,
+        vat_rate: ublTaxCat === 'STANDARD_VAT' ? (invoice.taxRate ?? 7.5) : 0,
+      };
+    }),
   };
 }
 

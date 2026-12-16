@@ -1,4 +1,5 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useEffect, useState } from 'react';
+import QRCode from 'qrcode';
 import type { Invoice, TemplateId, InvoiceStatus, DocumentType } from '../types';
 import { getCurrencyFormatter } from '../utils/formatters';
 import { getTemplateStrategy } from './invoiceTemplateRegistry';
@@ -30,7 +31,25 @@ const StatusBadge: React.FC<{ status: InvoiceStatus; template: TemplateId }> = (
 
 // ⚡ Bolt: Wrap InvoicePreview in React.memo to prevent unnecessary re-renders when parent state (like modals) changes
 export const InvoicePreview: React.FC<InvoicePreviewProps> = React.memo(({ invoice, totals, template, isPro = false }) => {
-  const { user, client, issueDate, dueDate, lineItems, notes, terms, taxRate, whtRate, discountRate, shippingAmount, currency, status, documentType, digitalSignature } = invoice;
+  const { user, client, issueDate, dueDate, lineItems, notes, terms, taxRate, whtRate, discountRate, shippingAmount, currency, status, documentType, digitalSignature, nrsIrn, nrsCsid, nrsQrData, nrsClearedAt } = invoice;
+  const [nrsQrImageUrl, setNrsQrImageUrl] = useState<string>('');
+
+  useEffect(() => {
+    let active = true;
+    const raw = nrsQrData || (nrsIrn ? `${nrsIrn}.${Math.floor(Date.now() / 1000)}` : '');
+    if (!raw) {
+      setNrsQrImageUrl('');
+      return;
+    }
+    if (raw.startsWith('data:image/')) {
+      setNrsQrImageUrl(raw);
+      return;
+    }
+    QRCode.toDataURL(raw, { width: 96, margin: 1 })
+      .then((url) => { if (active) setNrsQrImageUrl(url); })
+      .catch(() => { if (active) setNrsQrImageUrl(''); });
+    return () => { active = false; };
+  }, [nrsQrData, nrsIrn]);
   const { subtotal, discountAmount, tax, whtAmount, shipping, total } = totals;
   const strategy = getTemplateStrategy(template);
   const styles = strategy.getTemplateStyles();
@@ -207,6 +226,23 @@ export const InvoicePreview: React.FC<InvoicePreviewProps> = React.memo(({ invoi
                 </div>
             </div>
           </div>
+            {(nrsIrn || nrsCsid) && (
+              <div className="mt-6 pt-4 border-t border-slate-200 flex items-center justify-between gap-4 bg-slate-50/80 rounded-lg p-3">
+                <div className="text-left space-y-0.5">
+                  <p className="text-[10px] font-bold text-teal-700 uppercase tracking-widest">NRS MBS e-Invoice Clearance</p>
+                  {nrsIrn && <p className="text-xs font-mono text-slate-800"><span className="text-slate-500">IRN:</span> {nrsIrn}</p>}
+                  {nrsCsid && <p className="text-[11px] font-mono text-slate-700"><span className="text-slate-500">CSID:</span> {nrsCsid}</p>}
+                  {nrsClearedAt && <p className="text-[10px] text-slate-500">Cleared: {nrsClearedAt.slice(0, 19).replace('T', ' ')} UTC</p>}
+                </div>
+                {nrsQrImageUrl && (
+                  <img
+                    src={nrsQrImageUrl}
+                    alt="NRS MBS Verification QR Code"
+                    className="w-20 h-20 rounded border border-slate-200 bg-white p-1 shrink-0"
+                  />
+                )}
+              </div>
+            )}
       </footer>
 
       {!isPro && (
