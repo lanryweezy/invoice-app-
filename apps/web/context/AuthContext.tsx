@@ -10,26 +10,32 @@ import { trackEvent } from '../utils/analytics';
 import { generateSecureId } from '../utils/crypto';
 import { loadPaystack } from '../utils/loadPaystack';
 
+export type SubscriptionPlan = 'free' | 'starter' | 'pro';
+
 export interface SubscriptionData {
-  plan: 'free' | 'pro';
+  plan: SubscriptionPlan;
 }
 
 interface AuthContextType {
   user: User | null;
+  plan: SubscriptionPlan;
+  isStarter: boolean;
   isPro: boolean;
   loading: boolean;
   loginWithGoogle: () => Promise<void>;
   loginWithEmail: (email: string, password: string) => Promise<void>;
   signUpWithEmail: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
-  upgradeToPro: (planType?: 'monthly' | 'yearly') => Promise<boolean>;
+  upgradeToPro: (planType?: 'monthly' | 'yearly', tier?: 'starter' | 'pro') => Promise<boolean>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [isPro, setIsPro] = useState(false);
+  const [plan, setPlan] = useState<SubscriptionPlan>('free');
+  const isPro = plan === 'pro';
+  const isStarter = plan === 'starter' || plan === 'pro';
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -68,12 +74,14 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         unsubscribeSnapshot = onSnapshot(userRef, (userSnap) => {
            if (userSnap.exists()) {
              const data = userSnap.data() as SubscriptionData;
-             setIsPro(data.plan === 'pro');
+             const resolved: SubscriptionPlan =
+               data.plan === 'pro' ? 'pro' : data.plan === 'starter' ? 'starter' : 'free';
+             setPlan(resolved);
            }
            setLoading(false);
         });
       } else {
-        setIsPro(false);
+        setPlan('free');
         setLoading(false);
         if (unsubscribeSnapshot) unsubscribeSnapshot();
       }
@@ -123,7 +131,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
-  const upgradeToPro = async (planType: 'monthly' | 'yearly' = 'monthly'): Promise<boolean> => {
+  const upgradeToPro = async (planType: 'monthly' | 'yearly' = 'monthly', tier: 'starter' | 'pro' = 'pro'): Promise<boolean> => {
     if (!user) {
       return false;
     }
@@ -144,7 +152,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           return;
         }
 
-        const amount = planType === 'yearly' ? 48000 : 5000;
+        const amount = tier === 'starter' ? (planType === 'yearly' ? 9900 : 990) : (planType === 'yearly' ? 48000 : 5000);
 
         try {
           const handler = (window as any).PaystackPop.setup({
@@ -158,6 +166,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
               // Top-level uid/plan are what the Paystack webhook reads to identify the user.
               uid: user.uid,
               plan: planType,
+              tier,
               custom_fields: [
                 { display_name: "User ID", variable_name: "user_id", value: user.uid },
                 { display_name: "Plan", variable_name: "plan", value: planType },
@@ -206,7 +215,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   return (
-    <AuthContext.Provider value={{ user, isPro, loading, loginWithGoogle, loginWithEmail, signUpWithEmail, logout, upgradeToPro }}>
+    <AuthContext.Provider value={{ user, plan, isStarter, isPro, loading, loginWithGoogle, loginWithEmail, signUpWithEmail, logout, upgradeToPro }}>
       {children}
     </AuthContext.Provider>
   );

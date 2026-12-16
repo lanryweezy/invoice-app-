@@ -138,7 +138,7 @@ const App: React.FC = () => {
   const [viewingReceipt, setViewingReceipt] = useState<any>(null);
 
   // Subscription hooks
-  const { user, isPro, loading, loginWithGoogle, loginWithEmail, signUpWithEmail, logout, upgradeToPro } = useSubscription();
+  const { user, plan, isStarter, isPro, loading, loginWithGoogle, loginWithEmail, signUpWithEmail, logout, upgradeToPro } = useSubscription();
   const [isPricingModalOpen, setIsPricingModalOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
@@ -385,11 +385,11 @@ const App: React.FC = () => {
   }, [invoice, totals, saveInvoice, emailTemplate, isPro, savedInvoices.length]);
 
   const handleSaveClient = useCallback((client: Client) => {
-      // Free tier restriction: max 2 clients
-      if (!isPro && savedClients.length >= 2 && !savedClients.some(c => c.name.toLowerCase() === client.name.trim().toLowerCase())) {
+      // Free tier restriction: max 2 clients (unlocked on Starter NGN 990/mo and Pro)
+      if (!isStarter && savedClients.length >= 2 && !savedClients.some(c => c.name.toLowerCase() === client.name.trim().toLowerCase())) {
           setPricingModalContent({
               title: "Client Limit Reached",
-              message: "Free accounts can only save up to 2 clients. Upgrade to Pro for unlimited clients."
+              message: "Free accounts can save up to 2 clients. Upgrade to Starter (NGN 990/mo) for unlimited clients, cloud save, and receipts."
           });
           setIsPricingModalOpen(true);
           return;
@@ -401,7 +401,7 @@ const App: React.FC = () => {
       } else {
           showToast('Client name is required', 'error');
       }
-  }, [isPro, savedClients, saveClient]);
+  }, [isStarter, savedClients, saveClient]);
 
   // Memoize updateInvoice handler to prevent InvoiceForm from re-rendering on every App state change
   const handleUpdateInvoice = useCallback((key: keyof Invoice, value: any) => {
@@ -593,7 +593,7 @@ const App: React.FC = () => {
                 <div id="invoice-preview-container" className="bg-white text-slate-900 shadow-2xl shadow-slate-400/30 rounded-sm min-h-[297mm] w-[210mm] border border-slate-200/60">
                   <div className="p-8 md:p-12 h-full flex flex-col relative">
                     <Suspense fallback={<div className="w-full min-h-[260mm] bg-white animate-pulse flex items-center justify-center text-slate-400">Loading preview...</div>}>
-                      <InvoicePreview invoice={invoice} totals={totals} template={template} isPro={isPro} />
+                      <InvoicePreview invoice={invoice} totals={totals} template={template} isPro={isStarter} />
                     </Suspense>
                   </div>
                 </div>
@@ -638,7 +638,7 @@ const App: React.FC = () => {
               <div>
                 <h1 className="text-lg font-bold text-white leading-none tracking-tight">InvoiceApp</h1>
                 <div className="flex items-center gap-2 mt-1">
-                    <p className="text-[10px] uppercase tracking-widest text-teal-400 font-bold leading-none">.ng {isPro && <span className="bg-gradient-to-r from-teal-400 to-teal-300 text-slate-900 px-1.5 py-0.5 rounded text-[9px] ml-1">PRO</span>}</p>
+                    <p className="text-[10px] uppercase tracking-widest text-teal-400 font-bold leading-none">.ng {isPro ? <span className="bg-gradient-to-r from-teal-400 to-teal-300 text-slate-900 px-1.5 py-0.5 rounded text-[9px] ml-1">PRO</span> : isStarter ? <span className="bg-teal-500/20 text-teal-300 px-1.5 py-0.5 rounded text-[9px] ml-1">STARTER</span> : null}</p>
                 </div>
               </div>
             </div>
@@ -758,9 +758,9 @@ const App: React.FC = () => {
                       receipts={receipts}
                       onViewReceipt={setViewingReceipt}
                       onRemoveReceipt={removeReceipt}
-                      isPro={isPro}
+                      isPro={isStarter}
                       onUpgrade={() => {
-                        setPricingModalContent({ title: 'Unlock Professional Receipts', message: 'Upgrade to Pro to automatically generate and manage receipts.' });
+                        setPricingModalContent({ title: 'Unlock Automated Receipts', message: 'Upgrade to Starter (NGN 990/mo) to generate and manage payment receipts, save unlimited clients, and sync to the cloud.' });
                         setIsPricingModalOpen(true);
                       }}
                     />
@@ -849,6 +849,7 @@ const App: React.FC = () => {
               onUpgrade={upgradeToPro}
               onLogin={() => { setIsPricingModalOpen(false); setIsAuthModalOpen(true); }}
               user={user}
+              currentPlan={plan}
               title={pricingModalContent.title}
               message={pricingModalContent.message}
             />

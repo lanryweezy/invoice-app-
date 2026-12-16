@@ -310,32 +310,32 @@ const featuredTemplates = prioritySlugs
     </div>
   </section>
 
-  <!-- Honest, Accurate Pricing -->
+  <!-- Honest, 3-Tier Pricing -->
   <section id="pricing" class="py-16 sm:py-24 bg-[#FAFBF9]">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
       <div class="text-center mb-12">
         <p class="text-xs font-semibold uppercase tracking-widest text-teal-700 mb-2">Pricing</p>
         <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-3">
-          Start free. Upgrade only when you outgrow it.
+          Start free. Save your work for NGN 990/mo.
         </h2>
-        <p class="text-sm sm:text-base text-slate-600">No credit card required to create and download invoices.</p>
+        <p class="text-sm sm:text-base text-slate-600">No card required to start. Upgrade only when you need cloud sync, receipts, or NRS compliance.</p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <!-- Free Plan -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-7 flex flex-col justify-between">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 flex flex-col justify-between">
           <div>
             <h3 class="text-lg font-bold text-slate-900">Free</h3>
-            <p class="text-xs text-slate-500 mt-1 mb-5">For freelancers and solo businesses.</p>
+            <p class="text-xs text-slate-500 mt-1 mb-5">Quick one-off PDF invoices.</p>
             <div class="flex items-baseline gap-1 mb-6">
               <span class="text-3xl font-extrabold text-slate-900">NGN 0</span>
               <span class="text-xs text-slate-500">/ forever</span>
             </div>
             <ul class="space-y-2.5 text-sm text-slate-700 mb-8">
-              <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-600 shrink-0"></span>Unlimited A4 PDF invoice downloads</li>
-              <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-600 shrink-0"></span>7.5% VAT &amp; WHT automatic calculation</li>
-              <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-600 shrink-0"></span>1-click WhatsApp &amp; Client Portal sharing</li>
-              <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-600 shrink-0"></span>QuickBooks &amp; Xero CSV export</li>
+              <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-600 shrink-0"></span>Unlimited A4 PDF downloads</li>
+              <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-600 shrink-0"></span>7.5% VAT &amp; WHT automatic math</li>
+              <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-600 shrink-0"></span>1-click WhatsApp invoice summary</li>
+              <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-600 shrink-0"></span>Up to 2 saved clients locally</li>
             </ul>
           </div>
           <a
@@ -346,23 +346,50 @@ const featuredTemplates = prioritySlugs
           </a>
         </div>
 
-        <!-- Pro Plan -->
-        <div class="bg-slate-900 text-white rounded-2xl border border-slate-800 p-7 flex flex-col justify-between">
+        <!-- Starter Plan (NGN 990) -->
+        <div class="bg-white rounded-2xl border-2 border-teal-600 p-6 sm:p-7 flex flex-col justify-between shadow-lg shadow-teal-900/5">
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-bold text-slate-900">Starter</h3>
+              <span class="text-[11px] font-bold bg-teal-100 text-teal-800 px-2.5 py-0.5 rounded-full">Most Popular</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1 mb-5">For freelancers &amp; solo vendors.</p>
+            <div class="flex items-baseline gap-1 mb-6">
+              <span class="text-3xl font-extrabold text-slate-900">NGN 990</span>
+              <span class="text-xs text-slate-500">/ mo (or NGN 9,900/yr)</span>
+            </div>
+            <ul class="space-y-2.5 text-sm text-slate-700 mb-8">
+              <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-600 shrink-0"></span>Cloud save &amp; sync across devices</li>
+              <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-600 shrink-0"></span>Unlimited clients &amp; invoice history</li>
+              <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-600 shrink-0"></span>Remove InvoiceApp watermark</li>
+              <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-600 shrink-0"></span>Automated payment receipts &amp; portal</li>
+            </ul>
+          </div>
+          <a
+            href="/editor?auth=1"
+            class="block w-full text-center py-3 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm transition-colors"
+          >
+            Get Starter — NGN 990/mo
+          </a>
+        </div>
+
+        <!-- Pro Plan (NGN 5,000) -->
+        <div class="bg-slate-900 text-white rounded-2xl border border-slate-800 p-6 sm:p-7 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between">
               <h3 class="text-lg font-bold">Pro</h3>
               <span class="text-[11px] font-semibold bg-teal-500/20 text-teal-300 px-2.5 py-0.5 rounded-full">Save 20% yearly</span>
             </div>
-            <p class="text-xs text-slate-400 mt-1 mb-5">For growing SMEs, agencies, and contractors.</p>
+            <p class="text-xs text-slate-400 mt-1 mb-5">For SMEs, agencies &amp; contractors.</p>
             <div class="flex items-baseline gap-1 mb-6">
               <span class="text-3xl font-extrabold">NGN 5,000</span>
-              <span class="text-xs text-slate-400">/ month (or NGN 48,000/yr)</span>
+              <span class="text-xs text-slate-400">/ mo (or NGN 48,000/yr)</span>
             </div>
             <ul class="space-y-2.5 text-sm text-slate-200 mb-8">
-              <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-400 shrink-0"></span>Everything in Free + watermark removal</li>
-              <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-400 shrink-0"></span>Unlimited clients &amp; cloud sync across devices</li>
-              <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-400 shrink-0"></span>Automated receipts, recurring &amp; accounting dashboard</li>
-              <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-400 shrink-0"></span>Custom SMTP, Webhooks (Slack/Zapier) &amp; NRS MBS tools</li>
+              <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-400 shrink-0"></span>Everything in Starter</li>
+              <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-400 shrink-0"></span>Live NRS MBS clearance, IRN &amp; QR</li>
+              <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-400 shrink-0"></span>Recurring invoices &amp; accounting</li>
+              <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-400 shrink-0"></span>Custom SMTP, Webhooks &amp; QB/Xero CSV</li>
             </ul>
           </div>
           <a
