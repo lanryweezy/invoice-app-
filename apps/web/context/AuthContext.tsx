@@ -8,6 +8,7 @@ import { onSnapshot, runTransaction } from 'firebase/firestore';
 import { getErrorMessage } from "../utils/error";
 import { trackEvent } from '../utils/analytics';
 import { generateSecureId } from '../utils/crypto';
+import { loadPaystack } from '../utils/loadPaystack';
 
 export interface SubscriptionData {
   plan: 'free' | 'pro';
@@ -135,7 +136,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         return;
       }
 
-      const openPaystack = () => {
+      const openPaystack = async () => {
+        await loadPaystack();
         if (!(window as any).PaystackPop) {
           console.error("Paystack not loaded — check VITE_PAYSTACK_PUBLIC_KEY");
           resolve(false);

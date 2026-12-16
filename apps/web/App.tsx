@@ -18,47 +18,31 @@ import { EditIcon, EyeIcon } from './components/Icons';
 import { trackEvent, collectSessionDetails } from './utils/analytics';
 import { Helmet } from 'react-helmet-async';
 import { useSubscription } from './hooks/useSubscription';
-import { PricingModal } from './components/PricingModal';
-import { SettingsModal } from './components/SettingsModal';
-import { AccountingDashboard } from './components/AccountingDashboard';
-import { RecurringManager } from './components/RecurringManager';
 import { useExpenses } from './hooks/useExpenses';
 import { AuthModal } from './components/AuthModal';
 import { useReceipts } from './hooks/useReceipts';
-import { ReceiptsManager } from './components/ReceiptsManager';
-import { ReceiptPreview } from './components/ReceiptPreview';
-import { FeatureGate } from './components/FeatureGate';
-import { PaymentModal } from './components/PaymentModal';
-import { PublicProfile } from './components/PublicProfile';
-import { TemplatePage } from './components/TemplatePage';
-import { PrivacyModal } from './components/PrivacyModal';
 import { CommandPaletteProvider } from './components/CommandPaletteProvider';
-import { TermsModal } from './components/TermsModal';
-import { PrivacyPage } from './components/PrivacyPage';
-import { TermsPage } from './components/TermsPage';
-import { SupportPage } from './components/SupportPage';
-import { IntegrationsView } from './components/IntegrationsView';
-import { CLIAccessView } from './components/CLIAccessView';
-import { SmtpSettingsModal } from './components/SmtpSettingsModal';
-import { SidePanel } from './components/SidePanel';
 import { getProFeatureContent } from './services/proFeatureRegistry';
 
-// NRS Compliance Components
-import { ComplianceDashboard } from './components/ComplianceDashboard';
-import NRSTaxPanel from './components/NRSTaxPanel';
-import { QRCodeDisplay } from './components/QRCodeDisplay';
-import TINValidator from './components/TINValidator';
-import { PaymentDetails } from './components/PaymentDetails';
-
-// NRS Compliance Services
-import { calculateVAT, calculateWHT, calculateStampDuty } from './services/taxCalculator';
-import { generateNRSJSON, validateNRSCompliance } from './services/eInvoicing';
-import { generatePaymentQR } from './services/qrCodeGenerator';
-import { checkCompliance, getComplianceScore } from './services/complianceTracker';
-import { logAction, getAuditTrail } from './services/auditTrail';
-
-// Lazy load heavy preview component
-const InvoicePreview = React.lazy(() => import('./components/InvoicePreview').then(module => ({ default: module.InvoicePreview })));
+// Lazy-loaded routes and modals to minimize initial JS bundle
+const InvoicePreview = React.lazy(() => import('./components/InvoicePreview').then(m => ({ default: m.InvoicePreview })));
+const AccountingDashboard = React.lazy(() => import('./components/AccountingDashboard').then(m => ({ default: m.AccountingDashboard })));
+const RecurringManager = React.lazy(() => import('./components/RecurringManager').then(m => ({ default: m.RecurringManager })));
+const ReceiptsManager = React.lazy(() => import('./components/ReceiptsManager').then(m => ({ default: m.ReceiptsManager })));
+const ReceiptPreview = React.lazy(() => import('./components/ReceiptPreview').then(m => ({ default: m.ReceiptPreview })));
+const IntegrationsView = React.lazy(() => import('./components/IntegrationsView').then(m => ({ default: m.IntegrationsView })));
+const CLIAccessView = React.lazy(() => import('./components/CLIAccessView').then(m => ({ default: m.CLIAccessView })));
+const PublicProfile = React.lazy(() => import('./components/PublicProfile').then(m => ({ default: m.PublicProfile })));
+const TemplatePage = React.lazy(() => import('./components/TemplatePage').then(m => ({ default: m.TemplatePage })));
+const PrivacyPage = React.lazy(() => import('./components/PrivacyPage').then(m => ({ default: m.PrivacyPage })));
+const TermsPage = React.lazy(() => import('./components/TermsPage').then(m => ({ default: m.TermsPage })));
+const SupportPage = React.lazy(() => import('./components/SupportPage').then(m => ({ default: m.SupportPage })));
+const SettingsModal = React.lazy(() => import('./components/SettingsModal').then(m => ({ default: m.SettingsModal })));
+const PricingModal = React.lazy(() => import('./components/PricingModal').then(m => ({ default: m.PricingModal })));
+const PaymentModal = React.lazy(() => import('./components/PaymentModal').then(m => ({ default: m.PaymentModal })));
+const PrivacyModal = React.lazy(() => import('./components/PrivacyModal').then(m => ({ default: m.PrivacyModal })));
+const TermsModal = React.lazy(() => import('./components/TermsModal').then(m => ({ default: m.TermsModal })));
+const SmtpSettingsModal = React.lazy(() => import('./components/SmtpSettingsModal').then(m => ({ default: m.SmtpSettingsModal })));
 
 import { numberFormatter } from './utils/formatters';
 
@@ -210,16 +194,6 @@ const App: React.FC = () => {
     }));
     showToast(`Converted to Invoice #${newInvoiceNumber}`, 'success');
   }, [invoice, setInvoice, showToast]);
-
-  // Calculate NRS Tax
-  const nrsTax = useMemo(() => {
-    if (!invoice) return null;
-    const subtotal = invoice.subtotal || 0;
-    const vat = calculateVAT(subtotal);
-    const wht = calculateWHT(subtotal, 'professional');
-    const stamp = calculateStampDuty(subtotal);
-    return { vat, wht, stamp, total: vat + wht + stamp };
-  }, [invoice]);
 
   // Main view state
   const [gatedFeature, setGatedFeature] = useState<'Branches' | 'Accounting' | 'Recurring' | 'Receipts' | 'Integrations' | null>(null);
@@ -592,6 +566,7 @@ const App: React.FC = () => {
         {/* ROUTES CONTAINER */}
         <div className="flex-1 overflow-hidden relative flex flex-row h-full">
           <div className="flex-1 overflow-hidden h-full">
+            <Suspense fallback={<div className="h-full w-full flex items-center justify-center text-slate-400 text-sm">Loading...</div>}>
             <Routes>
               <Route path="/" element={editorView} />
               <Route path="/editor" element={editorView} />
@@ -675,6 +650,7 @@ const App: React.FC = () => {
               <Route path="/templates/:slug" element={<TemplatePageRoute onGoHome={() => navigate('/')} />} />
               <Route path="/settings" element={<div className="p-8 w-full h-full overflow-y-auto"><SettingsModal isOpen={true} onClose={() => navigate('/')} user={user} isPro={isPro} logout={logout} /></div>} />
             </Routes>
+            </Suspense>
           </div>
         </div>
 
@@ -689,15 +665,6 @@ const App: React.FC = () => {
           smtpSettings={smtpSettings}
           onOpenSmtpSettings={() => { setIsEmailModalOpen(false); setIsSmtpModalOpen(true); }}
         />
-        <PricingModal
-          isOpen={isPricingModalOpen}
-          onClose={() => setIsPricingModalOpen(false)}
-          onUpgrade={upgradeToPro}
-          onLogin={() => { setIsPricingModalOpen(false); setIsAuthModalOpen(true); }}
-          user={user}
-          title={pricingModalContent.title}
-          message={pricingModalContent.message}
-        />
         <AuthModal
           isOpen={isAuthModalOpen}
           onClose={() => setIsAuthModalOpen(false)}
@@ -705,46 +672,60 @@ const App: React.FC = () => {
           onLoginWithEmail={loginWithEmail}
           onSignUpWithEmail={signUpWithEmail}
         />
-        <PrivacyModal isOpen={isPrivacyModalOpen} onClose={() => setIsPrivacyModalOpen(false)} />
-        <TermsModal isOpen={isTermsModalOpen} onClose={() => setIsTermsModalOpen(false)} />
-        <SmtpSettingsModal
-          isOpen={isSmtpModalOpen}
-          onClose={() => setIsSmtpModalOpen(false)}
-          user={user}
-          isPro={isPro}
-          onSmtpSaved={setSmtpSettings}
-          onUpgrade={() => {
-            setIsSmtpModalOpen(false);
-            setPricingModalContent({ title: 'Unlock Direct Email', message: 'Send invoices straight from your inbox to your clients with no copy-pasting.' });
-            setIsPricingModalOpen(true);
-          }}
-        />
-        {isPaymentModalOpen && (
-          <PaymentModal
-            isOpen={isPaymentModalOpen}
-            onClose={() => setIsPaymentModalOpen(false)}
-            invoice={invoice}
-            totalAmount={totals.total}
-            onSubmit={(paymentDetails) => {
-              addReceipt({
-                invoiceNumber: invoice.invoiceNumber,
-                ...paymentDetails,
-                invoice,
-              });
-              setIsPaymentModalOpen(false);
-              showToast('Receipt generated successfully');
-              navigate('/receipts');
-            }}
-          />
-        )}
-
-        {viewingReceipt && (
-          <ReceiptPreview
-            receipt={viewingReceipt}
-            template={template}
-            onClose={() => setViewingReceipt(null)}
-          />
-        )}
+        <Suspense fallback={null}>
+          {isPricingModalOpen && (
+            <PricingModal
+              isOpen={isPricingModalOpen}
+              onClose={() => setIsPricingModalOpen(false)}
+              onUpgrade={upgradeToPro}
+              onLogin={() => { setIsPricingModalOpen(false); setIsAuthModalOpen(true); }}
+              user={user}
+              title={pricingModalContent.title}
+              message={pricingModalContent.message}
+            />
+          )}
+          {isPrivacyModalOpen && <PrivacyModal isOpen={isPrivacyModalOpen} onClose={() => setIsPrivacyModalOpen(false)} />}
+          {isTermsModalOpen && <TermsModal isOpen={isTermsModalOpen} onClose={() => setIsTermsModalOpen(false)} />}
+          {isSmtpModalOpen && (
+            <SmtpSettingsModal
+              isOpen={isSmtpModalOpen}
+              onClose={() => setIsSmtpModalOpen(false)}
+              user={user}
+              isPro={isPro}
+              onSmtpSaved={setSmtpSettings}
+              onUpgrade={() => {
+                setIsSmtpModalOpen(false);
+                setPricingModalContent({ title: 'Unlock Direct Email', message: 'Send invoices straight from your inbox to your clients with no copy-pasting.' });
+                setIsPricingModalOpen(true);
+              }}
+            />
+          )}
+          {isPaymentModalOpen && (
+            <PaymentModal
+              isOpen={isPaymentModalOpen}
+              onClose={() => setIsPaymentModalOpen(false)}
+              invoice={invoice}
+              totalAmount={totals.total}
+              onSubmit={(paymentDetails) => {
+                addReceipt({
+                  invoiceNumber: invoice.invoiceNumber,
+                  ...paymentDetails,
+                  invoice,
+                });
+                setIsPaymentModalOpen(false);
+                showToast('Receipt generated successfully');
+                navigate('/receipts');
+              }}
+            />
+          )}
+          {viewingReceipt && (
+            <ReceiptPreview
+              receipt={viewingReceipt}
+              template={template}
+              onClose={() => setViewingReceipt(null)}
+            />
+          )}
+        </Suspense>
       </div>
     </>
   );

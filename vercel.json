@@ -30,6 +30,43 @@
       ]
     }
   ],
+  "redirects": [
+    {
+      "source": "/blog/firs-e-invoicing-2026-mandate",
+      "destination": "/blog/firs-e-invoicing-2026-guide",
+      "permanent": true
+    },
+    {
+      "source": "/blog/firs-e-invoicing-explained",
+      "destination": "/blog/firs-e-invoicing-2026-guide",
+      "permanent": true
+    },
+    {
+      "source": "/blog/firs-e-invoicing-explained-nigeria-2026",
+      "destination": "/blog/firs-e-invoicing-2026-guide",
+      "permanent": true
+    },
+    {
+      "source": "/blog/firs-e-invoicing-explained-what-nigerian-businesses-need-to-know",
+      "destination": "/blog/firs-e-invoicing-2026-guide",
+      "permanent": true
+    },
+    {
+      "source": "/blog/how-ai-invoice-generators-save-small-businesses-time",
+      "destination": "/blog/how-ai-invoice-generators-can-save-small-businesses-time",
+      "permanent": true
+    },
+    {
+      "source": "/blog/how-to-build-financial-operating-system",
+      "destination": "/blog/how-to-build-a-financial-operating-system-for-your-business",
+      "permanent": true
+    },
+    {
+      "source": "/blog/how-to-prepare-your-business-for-nigerias-e-invoicing-system",
+      "destination": "/blog/how-to-prepare-business-nigeria-e-invoicing-system",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/blog",
@@ -65,51 +102,51 @@
     },
     {
       "source": "/editor",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/branches",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/accounting",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/recurring",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/receipts",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/integrations",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/cli",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/p/:match*",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/privacy",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/terms",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/settings",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/support",
-      "destination": "/index.html"
+      "destination": "/app.html"
     }
   ]
 }

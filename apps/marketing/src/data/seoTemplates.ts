@@ -213,6 +213,42 @@ export const seoTemplates: SEOTemplate[] = [
       { description: 'Quarterly Solar Panel Cleaning & Inspection', quantity: 1, price: 45000 },
       { description: 'Inverter & Battery Health Check/Service', quantity: 1, price: 35000 }
     ]
+  },
+  {
+    slug: 'construction-contractor-invoice-nigeria',
+    industry: 'Construction & Civil Works',
+    location: 'Nigeria',
+    title: 'Free Construction & Civil Works Invoice Template Nigeria | VAT & WHT Ready',
+    description: 'Download a free construction contractor invoice template for Nigeria. Includes milestone billing, 7.5% VAT, 5% WHT deduction, and NRS TIN fields.',
+    h1: 'Construction Contractor Invoice Template for Nigeria',
+    defaultLineItems: [
+      { description: 'Foundation & Concrete Structural Works (Milestone 1)', quantity: 1, price: 1850000 },
+      { description: 'Site Supervision & Engineering Certification', quantity: 1, price: 350000 }
+    ]
+  },
+  {
+    slug: 'freelance-developer-invoice-nigeria',
+    industry: 'Software Development',
+    location: 'Nigeria',
+    title: 'Free Freelance Software Developer Invoice Template Nigeria | NGN & USD',
+    description: 'Professional invoice template for Nigerian software developers and tech consultants. Supports NGN/USD billing, Paystack payment links, and NRS TIN compliance.',
+    h1: 'Freelance Software Developer Invoice Template for Nigeria',
+    defaultLineItems: [
+      { description: 'Full-Stack Web Application Development (Sprint 1)', quantity: 40, price: 25000 },
+      { description: 'API Integration & Cloud Deployment', quantity: 1, price: 200000 }
+    ]
+  },
+  {
+    slug: 'logistics-haulage-invoice-nigeria',
+    industry: 'Logistics & Haulage',
+    location: 'Nigeria',
+    title: 'Free Logistics & Haulage Invoice Template Nigeria | NRS & VAT Ready',
+    description: 'Create professional freight, dispatch, and haulage invoices in Nigeria. Built-in 7.5% VAT, waybill references, and instant WhatsApp/PDF sharing.',
+    h1: 'Logistics & Haulage Invoice Template for Nigeria',
+    defaultLineItems: [
+      { description: 'Interstate Freight Haulage (Lagos to Abuja - 10 Ton Truck)', quantity: 1, price: 650000 },
+      { description: 'Goods-in-Transit Insurance & Handling Fee', quantity: 1, price: 45000 }
+    ]
   }
 ];
 

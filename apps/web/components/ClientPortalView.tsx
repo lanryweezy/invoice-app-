@@ -4,6 +4,7 @@ import { numberFormatter } from '../utils/formatters';
 
 import { trackEvent } from '../utils/analytics';
 import { generateSecureId } from '../utils/crypto';
+import { loadPaystack } from '../utils/loadPaystack';
 
 
 interface PortalProps {
@@ -28,12 +29,14 @@ export const ClientPortalView: React.FC<PortalProps> = ({ invoice, onConfirmPaym
     onConfirmPayment?.();
   };
 
-  const handlePayNow = () => {
-    if (!(window as any).PaystackPop) {
-      alert('Payment system is loading. Please try again in a moment.');
+  const handlePayNow = async () => {
+    setPaying(true);
+    const loaded = await loadPaystack();
+    if (!loaded || !(window as any).PaystackPop) {
+      setPaying(false);
+      alert('Payment system failed to load. Please check your connection and try again.');
       return;
     }
-    setPaying(true);
     const amount = (invoice.total || 0) * 100;
     const handler = (window as any).PaystackPop.setup({
       key: import.meta.env.VITE_PAYSTACK_PUBLIC_KEY,

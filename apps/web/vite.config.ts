@@ -28,7 +28,7 @@ export default defineConfig(({ mode }) => {
           includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
           workbox: {
             globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,json}'],
-            navigateFallbackDenylist: [/^\/blog/, /^\/templates/],
+            navigateFallbackDenylist: [/^\/blog/, /^\/templates/, /^\/tools/, /^\/nrs-compliance-dossier/, /^\/sitemap/, /^\/robots\.txt/],
             runtimeCaching: [
               {
                 urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
@@ -103,6 +103,19 @@ export default defineConfig(({ mode }) => {
       resolve: {
         alias: {
           '@': path.resolve(__dirname, '.'),
+          // Prevent jspdf from bundling legacy html2canvas alongside html2canvas-pro
+          'html2canvas': 'html2canvas-pro',
+        }
+      },
+      build: {
+        rollupOptions: {
+          output: {
+            manualChunks: {
+              'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+              'firebase-vendor': ['firebase/app', 'firebase/auth', 'firebase/firestore', 'firebase/analytics'],
+              'ui-vendor': ['lucide-react', 'sonner', 'dompurify', 'qrcode'],
+            }
+          }
         }
       }
     };
