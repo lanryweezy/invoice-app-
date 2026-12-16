@@ -9,6 +9,7 @@ import { getErrorMessage } from "../utils/error";
 import { trackEvent } from '../utils/analytics';
 import { generateSecureId } from '../utils/crypto';
 import { loadPaystack } from '../utils/loadPaystack';
+import { saveLastAuthHint } from '../utils/authMemory';
 
 export type SubscriptionPlan = 'free' | 'starter' | 'pro';
 
@@ -58,6 +59,15 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       setUser(currentUser);
       
       if (currentUser) {
+        const usedGoogle = (currentUser.providerData || []).some((p) => p?.providerId === 'google.com');
+        if (currentUser.email) {
+          saveLastAuthHint({
+            provider: usedGoogle ? 'google' : 'password',
+            email: currentUser.email,
+            displayName: currentUser.displayName || undefined,
+            lastSignedInAt: Date.now(),
+          });
+        }
         const userRef = doc(db, 'users', currentUser.uid);
 
         // Separate user creation logic from the listener

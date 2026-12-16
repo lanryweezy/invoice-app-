@@ -87,6 +87,7 @@ const path = Astro.url.pathname;
 
         <div class="flex items-center gap-2 sm:gap-3">
           <a
+            id="header-signin-link"
             href="/editor?auth=1"
             class="hidden sm:inline-flex text-sm font-medium text-slate-300 hover:text-white px-3 py-2 transition-colors"
           >Sign in</a>
@@ -117,7 +118,7 @@ const path = Astro.url.pathname;
           <a href="/tools/nrs-tin-validator" class="py-3 text-sm font-medium text-slate-200 hover:text-white">NRS TIN &amp; IRN Validator</a>
           <a href="/integrations" class="py-3 text-sm font-medium text-slate-200 hover:text-white">Integrations &amp; Webhooks</a>
           <a href="/blog" class="py-3 text-sm font-medium text-slate-200 hover:text-white">Tax &amp; Invoicing Guides</a>
-          <a href="/editor?auth=1" class="py-3 text-sm font-bold text-white">Sign in / Create Account</a>
+          <a id="mobile-signin-link" href="/editor?auth=1" class="py-3 text-sm font-bold text-white">Sign in / Create Account</a>
         </nav>
       </div>
     </header>
@@ -132,6 +133,19 @@ const path = Astro.url.pathname;
             btn.setAttribute('aria-expanded', String(!isHidden));
           });
         }
+        // Detect returning Google user on this computer and show "Sign in with Google"
+        try {
+          const rawAuth = localStorage.getItem('invoiceapp_last_auth_v1');
+          if (rawAuth) {
+            const parsed = JSON.parse(rawAuth);
+            if (parsed && parsed.provider === 'google') {
+              const deskLink = document.getElementById('header-signin-link');
+              const mobLink = document.getElementById('mobile-signin-link');
+              if (deskLink) deskLink.textContent = 'Sign in with Google';
+              if (mobLink) mobLink.textContent = 'Sign in with Google';
+            }
+          }
+        } catch (e) {}
         // Ensure any previously installed PWA service worker updates so /editor is never hijacked
         if ('serviceWorker' in navigator) {
           navigator.serviceWorker.getRegistrations().then(function (regs) {
