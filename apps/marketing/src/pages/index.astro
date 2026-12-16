@@ -2,294 +2,395 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { seoTemplates } from '../data/seoTemplates';
 
-const featuredTemplates = seoTemplates.slice(0, 3);
+const prioritySlugs = [
+  'construction-invoice-nigeria',
+  'fashion-designer-invoice-nigeria',
+  'freelance-developer-invoice-nigeria',
+  'logistics-invoice-nigeria',
+];
+
+const featuredTemplates = prioritySlugs
+  .map((slug) => seoTemplates.find((t) => t.slug === slug))
+  .filter((t): t is (typeof seoTemplates)[number] => Boolean(t));
 ---
 
-<BaseLayout 
-  title="InvoiceApp - #1 Free Invoice Generator for Nigerian Freelancers & SMEs"
-  description="The most trusted free invoice generator for Nigerian businesses. Stay NRS 2026 compliant with automated VAT/WHT, professional templates, and mobile-first invoicing."
+<BaseLayout
+  title="Free Invoice Generator for Nigeria — VAT, WHT & NRS MBS Ready"
+  description="Create clean A4 PDF invoices, calculate 7.5% VAT and WHT, share via WhatsApp with Paystack payment links, and prepare for Nigeria's NRS MBS e-invoicing mandate."
 >
-  <!-- Hero Section -->
-  <section class="relative pt-20 pb-32 overflow-hidden bg-slate-950 text-white">
-    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full overflow-hidden pointer-events-none">
-        <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-teal-500/10 rounded-full blur-[120px]"></div>
-        <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-500/10 rounded-full blur-[120px]"></div>
-    </div>
-    
-    <div class="max-w-7xl mx-auto px-6 relative z-10 text-center">
-        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-400 text-xs font-bold uppercase tracking-widest mb-8">
-            <span class="relative flex h-2 w-2">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
-                <span class="relative inline-flex rounded-full h-2 w-2 bg-teal-500"></span>
-            </span>
-            Built in Lagos for the Nigerian Market
-        </div>
-        
-        <h1 class="text-5xl md:text-7xl font-black mb-8 tracking-tight leading-[1.1]">
-            The #1 Free <span class="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-emerald-400">Invoice Generator</span> for Nigeria.
-        </h1>
-        
-        <p class="text-xl md:text-2xl text-slate-400 max-w-3xl mx-auto mb-12 leading-relaxed font-medium">
-            Professional, NRS-compliant invoices for freelancers and SMEs. 
-            Automated VAT/WHT calculation, instant PDF downloads, and 100% free.
-        </p>
-        
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <a href="/editor" class="w-full sm:w-auto px-10 py-5 bg-teal-500 hover:bg-teal-400 text-white font-black text-lg rounded-2xl transition-all shadow-2xl shadow-teal-500/20 transform hover:-translate-y-1">
-                Create Your First Invoice
+  <!-- Editorial Split Hero -->
+  <section class="bg-[#FAFBF9] border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-20 lg:py-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <!-- Left Copy -->
+        <div class="lg:col-span-6">
+          <p class="text-xs font-semibold uppercase tracking-widest text-teal-700 mb-4">
+            Invoicing for Nigerian Freelancers &amp; SMEs
+          </p>
+          <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.12] mb-5">
+            Send invoices Nigerian clients actually pay on time.
+          </h1>
+          <p class="text-base sm:text-lg text-slate-600 leading-relaxed mb-8 max-w-xl">
+            Draft a clean A4 PDF invoice in under a minute with 7.5% VAT, WHT deductions, Paystack checkout links, and NRS MBS e-invoicing readiness. No account required to start.
+          </p>
+
+          <div class="flex flex-col sm:flex-row gap-3 mb-8">
+            <a
+              href="/editor"
+              class="inline-flex items-center justify-center px-6 py-3.5 text-sm sm:text-base font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition-colors"
+            >
+              Create Free Invoice
             </a>
-            <a href="#features" class="w-full sm:w-auto px-10 py-5 bg-white/5 hover:bg-white/10 text-white font-bold text-lg rounded-2xl transition-all border border-white/10 backdrop-blur-sm">
-                Explore Features
+            <a
+              href="/tools/vat-wht-calculator"
+              class="inline-flex items-center justify-center px-6 py-3.5 text-sm sm:text-base font-semibold text-slate-800 bg-white hover:bg-slate-50 border border-slate-300 rounded-xl transition-colors"
+            >
+              VAT &amp; WHT Calculator
             </a>
-        </div>
-        
-        <div class="mt-16 flex flex-wrap justify-center items-center gap-8 grayscale opacity-50">
-            <span class="text-xs font-bold uppercase tracking-tighter">NRS Compliant</span>
-            <span class="text-xs font-bold uppercase tracking-tighter text-teal-400">NITDA Standards</span>
-            <span class="text-xs font-bold uppercase tracking-tighter">FIRS Ready</span>
-            <span class="text-xs font-bold uppercase tracking-tighter text-teal-400">CBN Compliant</span>
-        </div>
-    </div>
-  </section>
+          </div>
 
-  <!-- NRS Mandate Section (Urgency/Education) -->
-  <section class="py-24 bg-rose-50 border-y border-rose-100 relative overflow-hidden">
-    <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center gap-16">
-        <div class="flex-1">
-            <div class="bg-rose-100 text-rose-700 px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-widest mb-6 inline-block">
-                Regulatory Alert
+          <dl class="grid grid-cols-3 gap-4 pt-6 border-t border-slate-200 max-w-md">
+            <div>
+              <dt class="text-[11px] uppercase tracking-wider text-slate-500 font-medium">Tax Math</dt>
+              <dd class="text-sm font-bold text-slate-900 mt-0.5">7.5% VAT + WHT</dd>
             </div>
-            <h2 class="text-4xl font-black text-slate-900 mb-6 leading-tight">
-                The NRS 2026 Mandate: <br/> Is Your Business Ready?
-            </h2>
-            <p class="text-lg text-slate-700 mb-8 leading-relaxed">
-                By <strong>July 1, 2026</strong>, the Nigeria Revenue Service (NRS) will require all businesses to issue digital, verifiable invoices. Manual paper invoices and basic PDFs will no longer be compliant.
-            </p>
-            <div class="space-y-4 mb-8">
-                <div class="flex items-start gap-4">
-                    <div class="bg-rose-200 p-1 rounded-lg mt-1">
-                        <svg class="w-4 h-4 text-rose-700" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
-                    </div>
-                    <p class="text-slate-700 font-medium">Automatic generation of NRS-compliant serial numbers.</p>
-                </div>
-                <div class="flex items-start gap-4">
-                    <div class="bg-rose-200 p-1 rounded-lg mt-1">
-                        <svg class="w-4 h-4 text-rose-700" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
-                    </div>
-                    <p class="text-slate-700 font-medium">Built-in VAT (7.5%) and WHT logic for Nigerian tax laws.</p>
-                </div>
-                <div class="flex items-start gap-4">
-                    <div class="bg-rose-200 p-1 rounded-lg mt-1">
-                        <svg class="w-4 h-4 text-rose-700" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
-                    </div>
-                    <p class="text-slate-700 font-medium">Secure cloud storage for 7-year audit requirements.</p>
-                </div>
+            <div>
+              <dt class="text-[11px] uppercase tracking-wider text-slate-500 font-medium">Sharing</dt>
+              <dd class="text-sm font-bold text-slate-900 mt-0.5">WhatsApp &amp; PDF</dd>
             </div>
-            <a href="/tools/nrs-readiness-assessment" class="text-rose-700 font-black flex items-center gap-2 hover:gap-4 transition-all">
-                Take the NRS Readiness Check →
-            </a>
-        </div>
-        <div class="flex-1 bg-white p-8 rounded-[2.5rem] shadow-2xl shadow-rose-900/10 border border-rose-100 rotate-2">
-            <div class="space-y-4">
-                <div class="h-4 bg-slate-100 rounded-full w-3/4"></div>
-                <div class="h-4 bg-slate-100 rounded-full w-1/2"></div>
-                <div class="pt-8 space-y-3">
-                    <div class="flex justify-between">
-                        <span class="text-xs font-bold text-slate-400 uppercase">Subtotal</span>
-                        <span class="text-xs font-bold text-slate-900">₦500,000.00</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="text-xs font-bold text-slate-400 uppercase">VAT (7.5%)</span>
-                        <span class="text-xs font-bold text-teal-600">₦37,500.00</span>
-                    </div>
-                    <div class="flex justify-between border-t pt-3">
-                        <span class="text-sm font-black text-slate-900 uppercase">Total Due</span>
-                        <span class="text-sm font-black text-slate-900">₦537,500.00</span>
-                    </div>
-                </div>
-                <div class="mt-8 py-3 bg-teal-50 rounded-xl border border-teal-100 text-center">
-                    <span class="text-[10px] font-black text-teal-700 uppercase tracking-widest">NRS Compliance Verified</span>
-                </div>
+            <div>
+              <dt class="text-[11px] uppercase tracking-wider text-slate-500 font-medium">Compliance</dt>
+              <dd class="text-sm font-bold text-slate-900 mt-0.5">NRS MBS UBL</dd>
             </div>
-        </div>
-    </div>
-  </section>
-
-  <!-- Features Section -->
-  <section id="features" class="py-32 bg-white">
-    <div class="max-w-7xl mx-auto px-6">
-        <div class="text-center mb-20">
-            <h2 class="text-4xl font-black text-slate-900 mb-6">Designed for Nigerian Business.</h2>
-            <p class="text-xl text-slate-500 max-w-2xl mx-auto">We've built everything you need to manage your billing, so you can focus on growing your business.</p>
+          </dl>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            <div class="p-8 rounded-3xl bg-slate-50 hover:bg-white border border-slate-100 hover:border-teal-500 hover:shadow-2xl hover:shadow-teal-900/5 transition-all">
-                <div class="w-12 h-12 bg-teal-500 text-white rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-teal-500/20">
-                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 4h6m-6 4h6M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <!-- Right Real Invoice Specimen (not tilted, not fake skeleton bars) -->
+        <div class="lg:col-span-6">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xl shadow-slate-900/5 overflow-hidden">
+            <!-- Specimen Top Bar -->
+            <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs">
+              <span class="font-mono font-semibold text-slate-600">INV-2026-084.pdf</span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                NRS IRN Ready
+              </span>
+            </div>
+
+            <!-- Real A4-style Content -->
+            <div class="p-5 sm:p-7 space-y-5 text-xs sm:text-sm">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-slate-100">
+                <div>
+                  <p class="font-bold text-slate-900 text-sm sm:text-base">Kolawole &amp; Co. Engineering Ltd</p>
+                  <p class="text-xs text-slate-500">14 Admiralty Way, Lekki Phase 1, Lagos</p>
+                  <p class="text-[11px] font-mono text-teal-700 mt-0.5">TIN: 10293847-0001 &middot; RC: 1842910</p>
                 </div>
-                <h3 class="text-xl font-black text-slate-900 mb-3">Professional Templates</h3>
-                <p class="text-slate-500 text-sm leading-relaxed">Choose from dozens of industry-specific templates designed to impress Nigerian clients.</p>
-            </div>
-
-            <div class="p-8 rounded-3xl bg-slate-50 hover:bg-white border border-slate-100 hover:border-teal-500 hover:shadow-2xl hover:shadow-teal-900/5 transition-all">
-                <div class="w-12 h-12 bg-blue-500 text-white rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-blue-500/20">
-                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                <div class="sm:text-right">
+                  <p class="text-[11px] uppercase tracking-wider font-semibold text-slate-400">Tax Invoice</p>
+                  <p class="font-mono font-bold text-slate-900">#INV-2026-084</p>
+                  <p class="text-[11px] text-slate-500">Due 30 Dec 2026</p>
                 </div>
-                <h3 class="text-xl font-black text-slate-900 mb-3">Mobile-First (PWA)</h3>
-                <p class="text-slate-500 text-sm leading-relaxed">Generate and send invoices directly from your phone on the way to a meeting or from the site.</p>
-            </div>
+              </div>
 
-            <div class="p-8 rounded-3xl bg-slate-50 hover:bg-white border border-slate-100 hover:border-teal-500 hover:shadow-2xl hover:shadow-teal-900/5 transition-all">
-                <div class="w-12 h-12 bg-purple-500 text-white rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-purple-500/20">
-                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+                      <th class="pb-2 font-semibold">Description</th>
+                      <th class="pb-2 text-right font-semibold">Amount (NGN)</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+                    <tr>
+                      <td class="py-2.5 pr-3 text-slate-800 font-medium">Solar Inverter Installation (10kVA)</td>
+                      <td class="py-2.5 text-right font-mono text-slate-900">1,200,000.00</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 pr-3 text-slate-800 font-medium">Site Wiring &amp; Commissioning</td>
+                      <td class="py-2.5 text-right font-mono text-slate-900">250,000.00</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="bg-slate-50 rounded-xl p-4 space-y-1.5 text-xs">
+                <div class="flex justify-between text-slate-600">
+                  <span>Subtotal</span>
+                  <span class="font-mono">NGN 1,450,000.00</span>
                 </div>
-                <h3 class="text-xl font-black text-slate-900 mb-3">Business Dashboard</h3>
-                <p class="text-slate-500 text-sm leading-relaxed">Track which invoices are paid, pending, or overdue. See your total revenue at a glance.</p>
-            </div>
-
-            <div class="p-8 rounded-3xl bg-slate-50 hover:bg-white border border-slate-100 hover:border-teal-500 hover:shadow-2xl hover:shadow-teal-900/5 transition-all">
-                <div class="w-12 h-12 bg-emerald-500 text-white rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-emerald-500/20">
-                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <div class="flex justify-between text-slate-600">
+                  <span>VAT (7.5%)</span>
+                  <span class="font-mono">NGN 108,750.00</span>
                 </div>
-                <h3 class="text-xl font-black text-slate-900 mb-3">Auto VAT/WHT</h3>
-                <p class="text-slate-500 text-sm leading-relaxed">Never worry about tax math again. We calculate 7.5% VAT and applicable WHT automatically.</p>
-            </div>
-        </div>
-    </div>
-  </section>
+                <div class="flex justify-between text-slate-600">
+                  <span>WHT Deduction (5%)</span>
+                  <span class="font-mono">-NGN 72,500.00</span>
+                </div>
+                <div class="flex justify-between pt-2 border-t border-slate-200 text-sm font-bold text-slate-900">
+                  <span>Net Payable</span>
+                  <span class="font-mono">NGN 1,486,250.00</span>
+                </div>
+              </div>
 
-  <!-- Template Library Preview -->
-  <section class="py-24 bg-slate-50">
-    <div class="max-w-7xl mx-auto px-6">
-        <div class="flex flex-col md:flex-row items-end justify-between mb-16 gap-6">
-            <div class="max-w-2xl">
-                <h2 class="text-4xl font-black text-slate-900 mb-4">Templates for Every Industry.</h2>
-                <p class="text-lg text-slate-600">From Lagos-based tech startups to Abuja consulting firms, we have the right template for you.</p>
-            </div>
-            <a href="/templates" class="text-teal-600 font-bold hover:text-teal-700 transition-colors flex items-center gap-2">
-                View All 50+ Templates →
-            </a>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {featuredTemplates.map(template => (
-                <a href={`/templates/${template.slug}`} class="group bg-white p-8 rounded-[2rem] border border-slate-200 hover:border-teal-500 transition-all">
-                    <span class="text-[10px] font-black uppercase tracking-widest text-teal-600 mb-4 block">{template.industry}</span>
-                    <h3 class="text-xl font-bold text-slate-900 mb-4 group-hover:text-teal-600 transition-colors">{template.h1}</h3>
-                    <p class="text-sm text-slate-500 mb-6 line-clamp-2">{template.description}</p>
-                    <span class="text-xs font-bold text-slate-400 uppercase">Used by {template.location} SMEs</span>
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                <div class="text-[11px] font-mono text-slate-500">
+                  <span class="text-teal-700 font-semibold">IRN:</span> INV2026084-0C77773D-20261216
+                </div>
+                <a
+                  href="/editor"
+                  class="inline-flex items-center justify-center px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg transition-colors"
+                >
+                  Edit This Invoice &rarr;
                 </a>
-            ))}
-        </div>
-    </div>
-  </section>
-
-  <!-- Free Tools Preview -->
-  <section class="py-24 bg-white">
-    <div class="max-w-7xl mx-auto px-6 text-center">
-        <h2 class="text-3xl font-black text-slate-900 mb-12">More Than Just Invoices.</h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-            <a href="/tools/vat-calculator" class="p-10 rounded-[2.5rem] bg-teal-50 border border-teal-100 hover:border-teal-500 transition-all text-left group">
-                <h3 class="text-2xl font-black text-slate-900 mb-4 group-hover:text-teal-600">VAT & WHT Calculator</h3>
-                <p class="text-slate-600 mb-6">Quickly calculate Nigerian VAT and Withholding Tax for any amount.</p>
-                <span class="text-teal-600 font-bold uppercase text-xs tracking-widest">Try Tool →</span>
-            </a>
-            <a href="/tools/nrs-readiness-assessment" class="p-10 rounded-[2.5rem] bg-blue-50 border border-blue-100 hover:border-blue-500 transition-all text-left group">
-                <h3 class="text-2xl font-black text-slate-900 mb-4 group-hover:text-blue-600">NRS Readiness Check</h3>
-                <p class="text-slate-600 mb-6">Are you compliant with the 2026 mandates? Take our 2-minute audit.</p>
-                <span class="text-blue-600 font-bold uppercase text-xs tracking-widest">Audit Business →</span>
-            </a>
-        </div>
-    </div>
-  </section>
-
-  <!-- Pricing -->
-  <section id="pricing" class="py-32 bg-slate-50">
-    <div class="max-w-7xl mx-auto px-6">
-        <div class="text-center mb-20">
-            <h2 class="text-4xl font-black text-slate-900 mb-4">Simple, Transparent Pricing.</h2>
-            <p class="text-xl text-slate-500">The generator is free. Forever.</p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-            <!-- Free Plan -->
-            <div class="p-10 rounded-[3rem] bg-white border-4 border-teal-500 shadow-2xl shadow-teal-900/10 relative overflow-hidden">
-                <div class="absolute top-0 right-0 bg-teal-500 text-white px-6 py-2 rounded-bl-3xl text-[10px] font-black uppercase tracking-widest">
-                    Available Now
-                </div>
-                <h3 class="text-2xl font-black text-slate-900 mb-2">Free Plan</h3>
-                <p class="text-slate-500 mb-6">For freelancers and growing SMEs.</p>
-                <div class="text-4xl font-black text-slate-900 mb-8">₦0 <span class="text-lg text-slate-400 font-medium">/month</span></div>
-                
-                <ul class="space-y-4 mb-10">
-                    <li class="flex items-center gap-3 text-slate-700 font-medium">
-                        <svg class="w-5 h-5 text-teal-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                        Unlimited Invoices
-                    </li>
-                    <li class="flex items-center gap-3 text-slate-700 font-medium">
-                        <svg class="w-5 h-5 text-teal-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                        All Professional Templates
-                    </li>
-                    <li class="flex items-center gap-3 text-slate-700 font-medium">
-                        <svg class="w-5 h-5 text-teal-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                        NRS 2026 Compliance
-                    </li>
-                    <li class="flex items-center gap-3 text-slate-700 font-medium">
-                        <svg class="w-5 h-5 text-teal-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                        Mobile App Access
-                    </li>
-                </ul>
-                
-                <a href="/editor" class="block text-center py-4 bg-teal-500 hover:bg-teal-400 text-white font-black rounded-2xl transition-all shadow-xl shadow-teal-500/20">
-                    Start Creating Free
-                </a>
+              </div>
             </div>
-
-            <!-- Pro Plan (Coming Soon) -->
-            <div class="p-10 rounded-[3rem] bg-slate-100 border border-slate-200 opacity-80 group">
-                <h3 class="text-2xl font-black text-slate-900 mb-2">Pro Plan</h3>
-                <p class="text-slate-500 mb-6">For teams and high-volume businesses.</p>
-                <div class="text-4xl font-black text-slate-400 mb-8">TBA <span class="text-lg text-slate-400 font-medium">/month</span></div>
-                
-                <ul class="space-y-4 mb-10 text-slate-500">
-                    <li class="flex items-center gap-3">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                        Everything in Free
-                    </li>
-                    <li class="flex items-center gap-3">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                        Multi-user Teams
-                    </li>
-                    <li class="flex items-center gap-3">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                        Advanced Business Analytics
-                    </li>
-                    <li class="flex items-center gap-3">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                        Custom API Integration
-                    </li>
-                </ul>
-                
-                <div class="text-center py-4 bg-slate-200 text-slate-500 font-black rounded-2xl cursor-not-allowed">
-                    Coming Soon
-                </div>
-            </div>
+          </div>
         </div>
+      </div>
     </div>
   </section>
 
-  <!-- CTA Section -->
-  <section class="py-24 bg-teal-600 relative overflow-hidden">
-    <div class="absolute inset-0 opacity-10">
-        <div class="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-white via-transparent to-transparent"></div>
+  <!-- Concrete 3-Step Workflow -->
+  <section class="py-16 sm:py-24 bg-white border-b border-slate-100">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="max-w-2xl mb-12">
+        <p class="text-xs font-semibold uppercase tracking-widest text-teal-700 mb-2">How It Works</p>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+          From quote to bank alert in three steps.
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+        <div class="p-6 rounded-2xl border border-slate-200 bg-white">
+          <span class="font-mono text-xs font-bold text-teal-700">01</span>
+          <h3 class="text-lg font-bold text-slate-900 mt-2 mb-2">Draft on phone or laptop</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Pick an industry template or start blank. Line totals, 7.5% VAT, and 5%/10% WHT calculate automatically in NGN, USD, GBP, or EUR.
+          </p>
+        </div>
+
+        <div class="p-6 rounded-2xl border border-slate-200 bg-white">
+          <span class="font-mono text-xs font-bold text-teal-700">02</span>
+          <h3 class="text-lg font-bold text-slate-900 mt-2 mb-2">Export A4 PDF or stamp NRS IRN</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Download a crisp, print-ready A4 PDF that never clips on mobile, or generate an NRS MBS UBL 2.1 payload with IRN and verification QR.
+          </p>
+        </div>
+
+        <div class="p-6 rounded-2xl border border-slate-200 bg-white">
+          <span class="font-mono text-xs font-bold text-teal-700">03</span>
+          <h3 class="text-lg font-bold text-slate-900 mt-2 mb-2">Share on WhatsApp &amp; get paid</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Send a formatted WhatsApp summary with a live Client Portal link. Clients pay via Paystack or transfer, and a receipt is generated automatically.
+          </p>
+        </div>
+      </div>
     </div>
-    <div class="max-w-4xl mx-auto px-6 text-center relative z-10">
-        <h2 class="text-4xl md:text-5xl font-black text-white mb-8">Ready to Professionalize Your Invoicing?</h2>
-        <p class="text-xl text-teal-50 mb-12">Join thousands of Nigerian freelancers and SMEs already using InvoiceApp to get paid faster.</p>
-        <a href="/editor" class="inline-block px-12 py-6 bg-white text-teal-600 font-black text-xl rounded-2xl hover:bg-teal-50 transition-all shadow-2xl">
-            Create Your First Invoice Now
+  </section>
+
+  <!-- NRS 2026 Compliance Band (Calm, Technical, Credible) -->
+  <section class="py-16 sm:py-24 bg-slate-900 text-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7">
+          <p class="text-xs font-semibold uppercase tracking-widest text-teal-400 mb-3">
+            Nigeria Revenue Service (NRS) E-Invoicing
+          </p>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight mb-4">
+            Built for Nigeria's Merchant-Buyer Solution (MBS) standard.
+          </h2>
+          <p class="text-sm sm:text-base text-slate-300 leading-relaxed mb-6 max-w-2xl">
+            As Nigeria transitions from manual invoices to structured digital clearance under the NRS MBS platform, InvoiceApp structures your invoice data to UBL 2.1 standards out of the box.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <a
+              href="/tools/nrs-tin-validator"
+              class="inline-flex items-center justify-center px-5 py-3 bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm rounded-xl transition-colors"
+            >
+              Validate TIN &amp; Generate IRN
+            </a>
+            <a
+              href="/tools/nrs-readiness-assessment"
+              class="inline-flex items-center justify-center px-5 py-3 bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm rounded-xl border border-slate-700 transition-colors"
+            >
+              Take NRS Readiness Audit
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="bg-slate-950 rounded-2xl border border-slate-800 p-5 font-mono text-xs space-y-3">
+            <div class="flex items-center justify-between text-slate-400 pb-2 border-b border-slate-800">
+              <span>NRS MBS Payload Spec</span>
+              <span class="text-teal-400">UBL 2.1 / JSON</span>
+            </div>
+            <div class="space-y-1.5 text-slate-300">
+              <p><span class="text-slate-500">IRN Format:</span> INV001-0C77773D-20261216</p>
+              <p><span class="text-slate-500">Invoice Kind:</span> B2B / B2C / B2G</p>
+              <p><span class="text-slate-500">Tax Logic:</span> 7.5% VAT + WHT (2% / 5% / 10%)</p>
+              <p><span class="text-slate-500">QR Payload:</span> &#123;IRN&#125;.&#123;UnixTimestamp&#125;</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Industry Templates (1-click prefill into /editor) -->
+  <section class="py-16 sm:py-24 bg-[#FAFBF9] border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-widest text-teal-700 mb-2">Ready-to-Use Templates</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            Pre-filled for Nigerian industries.
+          </h2>
+        </div>
+        <a href="/templates" class="text-sm font-semibold text-teal-700 hover:text-teal-800">
+          Browse all templates &rarr;
         </a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {featuredTemplates.map((template) => (
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between hover:border-slate-300 transition-colors">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-teal-700 mb-2">
+                {template.industry}
+              </p>
+              <h3 class="text-base font-bold text-slate-900 mb-2 leading-snug">
+                {template.h1}
+              </h3>
+              <p class="text-xs text-slate-600 leading-relaxed mb-5 line-clamp-3">
+                {template.description}
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-xs font-semibold">
+              <a href={`/editor?template=${template.slug}`} class="text-slate-900 hover:text-teal-700">
+                Use in Editor &rarr;
+              </a>
+              <a href={`/templates/${template.slug}`} class="text-slate-400 hover:text-slate-700">
+                Preview
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Free Tools Row -->
+  <section class="py-16 sm:py-20 bg-white border-b border-slate-100">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="max-w-2xl mb-10">
+        <p class="text-xs font-semibold uppercase tracking-widest text-teal-700 mb-2">Free SME Utilities</p>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          Tax &amp; compliance tools without the spreadsheet headaches.
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <a href="/tools/vat-wht-calculator" class="group p-6 rounded-2xl border border-slate-200 hover:border-teal-500 transition-colors bg-white">
+          <h3 class="text-base font-bold text-slate-900 group-hover:text-teal-700 mb-2">VAT (7.5%) &amp; WHT Calculator</h3>
+          <p class="text-xs text-slate-600 leading-relaxed mb-4">Compute VAT-exclusive or inclusive totals with 2%, 5%, or 10% WHT and send directly to the invoice editor.</p>
+          <span class="text-xs font-semibold text-teal-700">Open calculator &rarr;</span>
+        </a>
+
+        <a href="/tools/nrs-tin-validator" class="group p-6 rounded-2xl border border-slate-200 hover:border-teal-500 transition-colors bg-white">
+          <h3 class="text-base font-bold text-slate-900 group-hover:text-teal-700 mb-2">NRS TIN &amp; IRN Validator</h3>
+          <p class="text-xs text-slate-600 leading-relaxed mb-4">Verify Nigerian TIN formatting and generate compliant MBS Invoice Reference Numbers and QR payloads.</p>
+          <span class="text-xs font-semibold text-teal-700">Open validator &rarr;</span>
+        </a>
+
+        <a href="/integrations" class="group p-6 rounded-2xl border border-slate-200 hover:border-teal-500 transition-colors bg-white">
+          <h3 class="text-base font-bold text-slate-900 group-hover:text-teal-700 mb-2">Payments, Webhooks &amp; Exports</h3>
+          <p class="text-xs text-slate-600 leading-relaxed mb-4">Connect Paystack, Moniepoint, Slack/Zapier webhooks, custom SMTP, and 1-click QuickBooks/Xero CSV exports.</p>
+          <span class="text-xs font-semibold text-teal-700">Explore integrations &rarr;</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Honest, Accurate Pricing -->
+  <section id="pricing" class="py-16 sm:py-24 bg-[#FAFBF9]">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6">
+      <div class="text-center mb-12">
+        <p class="text-xs font-semibold uppercase tracking-widest text-teal-700 mb-2">Pricing</p>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-3">
+          Start free. Upgrade only when you outgrow it.
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600">No credit card required to create and download invoices.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Free Plan -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-7 flex flex-col justify-between">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Free</h3>
+            <p class="text-xs text-slate-500 mt-1 mb-5">For freelancers and solo businesses.</p>
+            <div class="flex items-baseline gap-1 mb-6">
+              <span class="text-3xl font-extrabold text-slate-900">NGN 0</span>
+              <span class="text-xs text-slate-500">/ forever</span>
+            </div>
+            <ul class="space-y-2.5 text-sm text-slate-700 mb-8">
+              <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-600 shrink-0"></span>Unlimited A4 PDF invoice downloads</li>
+              <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-600 shrink-0"></span>7.5% VAT &amp; WHT automatic calculation</li>
+              <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-600 shrink-0"></span>1-click WhatsApp &amp; Client Portal sharing</li>
+              <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-600 shrink-0"></span>QuickBooks &amp; Xero CSV export</li>
+            </ul>
+          </div>
+          <a
+            href="/editor"
+            class="block w-full text-center py-3 px-4 rounded-xl border border-slate-300 text-slate-900 hover:bg-slate-50 font-semibold text-sm transition-colors"
+          >
+            Start Creating Free
+          </a>
+        </div>
+
+        <!-- Pro Plan -->
+        <div class="bg-slate-900 text-white rounded-2xl border border-slate-800 p-7 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-bold">Pro</h3>
+              <span class="text-[11px] font-semibold bg-teal-500/20 text-teal-300 px-2.5 py-0.5 rounded-full">Save 20% yearly</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1 mb-5">For growing SMEs, agencies, and contractors.</p>
+            <div class="flex items-baseline gap-1 mb-6">
+              <span class="text-3xl font-extrabold">NGN 5,000</span>
+              <span class="text-xs text-slate-400">/ month (or NGN 48,000/yr)</span>
+            </div>
+            <ul class="space-y-2.5 text-sm text-slate-200 mb-8">
+              <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-400 shrink-0"></span>Everything in Free + watermark removal</li>
+              <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-400 shrink-0"></span>Unlimited clients &amp; cloud sync across devices</li>
+              <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-400 shrink-0"></span>Automated receipts, recurring &amp; accounting dashboard</li>
+              <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-400 shrink-0"></span>Custom SMTP, Webhooks (Slack/Zapier) &amp; NRS MBS tools</li>
+            </ul>
+          </div>
+          <a
+            href="/editor?auth=1"
+            class="block w-full text-center py-3 px-4 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm transition-colors"
+          >
+            Get Started with Pro
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Clean Closing CTA -->
+  <section class="py-16 sm:py-20 bg-white border-t border-slate-200">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 text-center">
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-3">
+        Your next invoice takes 60 seconds.
+      </h2>
+      <p class="text-sm sm:text-base text-slate-600 mb-7">
+        Open the editor, enter your client and items, and send a clean PDF or WhatsApp link immediately.
+      </p>
+      <a
+        href="/editor"
+        class="inline-flex items-center justify-center px-7 py-3.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm sm:text-base rounded-xl transition-colors"
+      >
+        Open Free Invoice Editor
+      </a>
     </div>
   </section>
 </BaseLayout>
