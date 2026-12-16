@@ -33,6 +33,15 @@ const schema = {
 
 <BaseLayout title={template.title} description={template.description}>
   <script type="application/ld+json" set:html={JSON.stringify(schema)} slot="head" />
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.invoiceapp.ng/" },
+      { "@type": "ListItem", "position": 2, "name": "Templates", "item": "https://www.invoiceapp.ng/templates" },
+      { "@type": "ListItem", "position": 3, "name": template.industry, "item": `https://www.invoiceapp.ng/templates/${template.slug}` }
+    ]
+  })} slot="head" />
   <div class="max-w-6xl mx-auto py-16 px-6">
     <nav class="flex mb-8 text-sm font-medium text-slate-500">
         <a href="/templates" class="hover:text-teal-600 transition-colors">Templates</a>
@@ -76,7 +85,7 @@ const schema = {
 
             <div class="flex flex-col sm:flex-row gap-4">
                 <a 
-                    href={`/templates/${template.slug}`}
+                    href={`/editor?template=${template.slug}`}
                     class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-4 px-8 rounded-2xl text-center transition-all shadow-xl shadow-teal-900/20"
                 >
                     Use This Template

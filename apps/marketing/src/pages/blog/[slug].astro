@@ -39,6 +39,15 @@ const structuredData = {
     article={true}
 >
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} slot="head" />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.invoiceapp.ng/" },
+        { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://www.invoiceapp.ng/blog" },
+        { "@type": "ListItem", "position": 3, "name": entry.data.title, "item": shareUrl }
+      ]
+    })} slot="head" />
 
     {/* Reading Progress Bar */}
     <div id="progress-bar" class="fixed top-0 left-0 h-1 bg-teal-500 z-[60] transition-all duration-150" style="width: 0%"></div>
@@ -88,6 +97,26 @@ const structuredData = {
                 <div class="content-body">
                     <Content />
                 </div>
+            </div>
+
+            {/* Direct Tool & Editor Conversion Box */}
+            <div class="mt-12 p-6 md:p-8 rounded-2xl bg-slate-900 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-widest text-teal-400 mb-1">Free Nigerian SME Tools</p>
+                <h3 class="text-xl font-black mb-1">Put this guide into action right now</h3>
+                <p class="text-sm text-slate-300">Generate an NRS-ready A4 PDF invoice, calculate 7.5% VAT/WHT, or validate your TIN/IRN for free.</p>
+              </div>
+              <div class="flex flex-wrap gap-2 shrink-0">
+                <a href="/editor" class="px-4 py-2.5 bg-teal-500 hover:bg-teal-400 text-slate-950 font-black text-xs rounded-xl transition-colors">
+                  Create Free Invoice
+                </a>
+                <a href="/tools/vat-wht-calculator" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs rounded-xl border border-slate-700 transition-colors">
+                  VAT &amp; WHT Calculator
+                </a>
+                <a href="/tools/nrs-tin-validator" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs rounded-xl border border-slate-700 transition-colors">
+                  NRS TIN/IRN Validator
+                </a>
+              </div>
             </div>
 
             {/* Share Section */}

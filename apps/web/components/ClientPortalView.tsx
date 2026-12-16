@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { toast } from 'sonner';
 import type { Invoice } from '../types';
 import { numberFormatter } from '../utils/formatters';
@@ -79,6 +80,12 @@ export const ClientPortalView: React.FC<PortalProps> = ({ invoice, onConfirmPaym
   if (paymentSuccess) {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
+        <Helmet>
+          <title>Invoice #{invoice.invoiceNumber} Paid | {invoice.user.name}</title>
+          <meta property="og:title" content={`Invoice #${invoice.invoiceNumber} from ${invoice.user.name}`} />
+          <meta property="og:description" content={`Payment confirmed for Invoice #${invoice.invoiceNumber} (${invoice.currency} ${numberFormatter.format(invoice.total || 0)}).`} />
+          <meta property="og:image" content="https://www.invoiceapp.ng/og-image.jpg" />
+        </Helmet>
         <div className="max-w-md w-full bg-white rounded-3xl shadow-xl p-8 text-center border border-slate-100">
             <div className="w-20 h-20 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-6">
                 <svg className="w-10 h-10 text-teal-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">

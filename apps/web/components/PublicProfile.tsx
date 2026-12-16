@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { db } from '../services/firebase';
 import { doc, getDoc } from 'firebase/firestore';
 
@@ -62,6 +63,15 @@ export const PublicProfile: React.FC<PublicProfileProps> = ({ username }) => {
 
   return (
     <div className="min-h-screen bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
+      <Helmet>
+        <title>{profile.businessName || profile.username} | Verified Business on InvoiceApp.ng</title>
+        <meta name="description" content={profile.bio || `View verified business profile for ${profile.businessName || profile.username} on InvoiceApp.ng.`} />
+        <meta property="og:title" content={`${profile.businessName || profile.username} | InvoiceApp.ng`} />
+        <meta property="og:description" content={profile.bio || `Verified Nigerian business profile on InvoiceApp.ng.`} />
+        <meta property="og:type" content="profile" />
+        <meta property="og:image" content="https://www.invoiceapp.ng/og-image.jpg" />
+        <meta name="twitter:card" content="summary_large_image" />
+      </Helmet>
       <div className="max-w-3xl mx-auto">
         <div className="bg-white rounded-3xl shadow-sm overflow-hidden border border-slate-100">
           {/* Header Banner */}

@@ -215,7 +215,7 @@ export const seoTemplates: SEOTemplate[] = [
     ]
   },
   {
-    slug: 'construction-contractor-invoice-nigeria',
+    slug: 'construction-invoice-nigeria',
     industry: 'Construction & Civil Works',
     location: 'Nigeria',
     title: 'Free Construction & Civil Works Invoice Template Nigeria | VAT & WHT Ready',
@@ -224,6 +224,18 @@ export const seoTemplates: SEOTemplate[] = [
     defaultLineItems: [
       { description: 'Foundation & Concrete Structural Works (Milestone 1)', quantity: 1, price: 1850000 },
       { description: 'Site Supervision & Engineering Certification', quantity: 1, price: 350000 }
+    ]
+  },
+  {
+    slug: 'fashion-designer-invoice-nigeria',
+    industry: 'Fashion & Bespoke Tailoring',
+    location: 'Nigeria',
+    title: 'Free Fashion Designer & Tailoring Invoice Template Nigeria | NRS Ready',
+    description: 'Create professional bespoke tailoring, ready-to-wear, and bridal fashion invoices in Nigeria. Includes fabric deposits, fitting milestones, and instant WhatsApp sharing.',
+    h1: 'Fashion Designer Invoice Template for Nigeria',
+    defaultLineItems: [
+      { description: 'Bespoke Agbada / Ceremonial Outfit Tailoring', quantity: 1, price: 180000 },
+      { description: 'Premium Fabric Sourcing & Embroidery Finishing', quantity: 1, price: 95000 }
     ]
   },
   {
@@ -239,7 +251,7 @@ export const seoTemplates: SEOTemplate[] = [
     ]
   },
   {
-    slug: 'logistics-haulage-invoice-nigeria',
+    slug: 'logistics-invoice-nigeria',
     industry: 'Logistics & Haulage',
     location: 'Nigeria',
     title: 'Free Logistics & Haulage Invoice Template Nigeria | NRS & VAT Ready',

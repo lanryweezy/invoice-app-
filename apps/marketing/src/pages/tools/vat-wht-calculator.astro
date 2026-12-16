@@ -1,0 +1,189 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'What is the current VAT rate in Nigeria?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'The standard Value Added Tax (VAT) rate in Nigeria is 7.5% on vatable goods and services.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'How do VAT (7.5%) and Withholding Tax (WHT) work together on a Nigerian invoice?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'VAT (7.5%) is added to the base contract amount (subtotal), while Withholding Tax (typically 5% for contracts/supplies or 10% for professional/consultancy services) is deducted from the base subtotal by the paying client and remitted to NRS/FIRS on your behalf.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Is WHT calculated on the VAT-inclusive total or the subtotal?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Under Nigerian tax rules, WHT is calculated strictly on the base contract value (subtotal) before VAT — never on the VAT amount.',
+      },
+    },
+  ],
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.invoiceapp.ng/' },
+    { '@type': 'ListItem', position: 2, name: 'Tools', item: 'https://www.invoiceapp.ng/tools' },
+    { '@type': 'ListItem', position: 3, name: 'VAT & WHT Calculator', item: 'https://www.invoiceapp.ng/tools/vat-wht-calculator' },
+  ],
+};
+---
+
+<BaseLayout
+  title="Free Nigerian VAT (7.5%) & WHT (5% / 10%) Invoice Calculator | InvoiceApp.ng"
+  description="Calculate Nigerian 7.5% VAT and Withholding Tax (WHT 2%, 5%, 10%) on invoices instantly. Supports VAT-exclusive and VAT-inclusive pricing with 1-click PDF invoice generation."
+>
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} slot="head" />
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} slot="head" />
+
+  <section class="py-16 md:py-20 bg-slate-50">
+    <div class="max-w-4xl mx-auto px-6">
+      <nav aria-label="Breadcrumb" class="text-xs font-medium text-slate-500 mb-6">
+        <a href="/" class="hover:text-teal-700">Home</a> / <a href="/tools" class="hover:text-teal-700">Tools</a> / <span class="text-slate-800">VAT &amp; WHT Calculator</span>
+      </nav>
+
+      <h1 class="text-3xl md:text-5xl font-black text-slate-900 tracking-tight mb-4">
+        Nigerian VAT (7.5%) &amp; WHT Calculator
+      </h1>
+      <p class="text-lg text-slate-600 mb-10">
+        Instantly compute 7.5% Value Added Tax and Withholding Tax (5% contracts / 10% consultancy) to know the exact net payable amount on your Nigerian invoice.
+      </p>
+
+      <div class="grid md:grid-cols-2 gap-6 mb-12">
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+          <div>
+            <label for="calc-amount" class="block text-xs font-bold text-slate-700 uppercase mb-1">Amount (NGN)</label>
+            <input
+              id="calc-amount"
+              type="number"
+              min="0"
+              step="1000"
+              value="500000"
+              class="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-base font-mono font-bold focus:outline-none focus:ring-2 focus:ring-teal-500"
+            />
+          </div>
+
+          <div>
+            <label for="calc-mode" class="block text-xs font-bold text-slate-700 uppercase mb-1">VAT Mode</label>
+            <select id="calc-mode" class="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-sm">
+              <option value="exclusive">Add 7.5% VAT to amount (VAT-Exclusive)</option>
+              <option value="inclusive">Extract 7.5% VAT from amount (VAT-Inclusive)</option>
+              <option value="exempt">VAT Exempt (0%)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="calc-wht" class="block text-xs font-bold text-slate-700 uppercase mb-1">Withholding Tax (WHT) Rate</label>
+            <select id="calc-wht" class="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-sm">
+              <option value="0">0% - No WHT</option>
+              <option value="2">2% - Construction / Building (SME)</option>
+              <option value="5" selected>5% - Contracts, Supplies &amp; Agency</option>
+              <option value="10">10% - Professional, Legal &amp; Consultancy</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-lg flex flex-col justify-between">
+          <div class="space-y-3">
+            <p class="text-xs font-bold uppercase tracking-widest text-teal-400">Invoice Breakdown</p>
+            <div class="flex justify-between text-sm">
+              <span class="text-slate-300">Base Subtotal</span>
+              <span id="out-subtotal" class="font-mono font-bold">NGN 500,000.00</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-slate-300">+ VAT (7.5%)</span>
+              <span id="out-vat" class="font-mono font-bold text-teal-300">NGN 37,500.00</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-slate-300">- WHT Deduction</span>
+              <span id="out-wht" class="font-mono font-bold text-amber-300">-NGN 25,000.00</span>
+            </div>
+            <div class="pt-3 border-t border-slate-700 flex justify-between items-end">
+              <span class="text-sm font-bold text-slate-200">Net Payable by Client</span>
+              <span id="out-net" class="text-2xl font-black font-mono text-white">NGN 512,500.00</span>
+            </div>
+          </div>
+
+          <a
+            id="create-invoice-cta"
+            href="/editor?subtotal=500000&wht=5"
+            class="mt-6 block w-full py-3 bg-teal-500 hover:bg-teal-400 text-slate-950 font-black text-center text-sm rounded-xl transition-colors"
+          >
+            Create Invoice with These Amounts
+          </a>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-8 border border-slate-200 space-y-5">
+        <h2 class="text-2xl font-bold text-slate-900">Nigerian VAT &amp; WHT FAQs</h2>
+        <div>
+          <h3 class="font-bold text-slate-900 mb-1">What is the VAT rate in Nigeria?</h3>
+          <p class="text-sm text-slate-600">Standard VAT is <strong>7.5%</strong> applied to vatable goods and services.</p>
+        </div>
+        <div>
+          <h3 class="font-bold text-slate-900 mb-1">Is WHT calculated before or after VAT?</h3>
+          <p class="text-sm text-slate-600">WHT is always calculated on the <strong>base subtotal before VAT</strong>. Your client deducts the WHT and remits it to NRS/FIRS, issuing you a WHT credit note.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      const amountEl = document.getElementById('calc-amount');
+      const modeEl = document.getElementById('calc-mode');
+      const whtEl = document.getElementById('calc-wht');
+      const outSubtotal = document.getElementById('out-subtotal');
+      const outVat = document.getElementById('out-vat');
+      const outWht = document.getElementById('out-wht');
+      const outNet = document.getElementById('out-net');
+      const cta = document.getElementById('create-invoice-cta');
+
+      const fmt = (n) => 'NGN ' + Number(n || 0).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      function update() {
+        const raw = Math.max(0, parseFloat(amountEl.value) || 0);
+        const mode = modeEl.value;
+        const whtRate = parseFloat(whtEl.value) || 0;
+
+        let subtotal = raw;
+        let vat = 0;
+
+        if (mode === 'exclusive') {
+          vat = raw * 0.075;
+        } else if (mode === 'inclusive') {
+          subtotal = raw / 1.075;
+          vat = raw - subtotal;
+        }
+
+        const wht = subtotal * (whtRate / 100);
+        const net = subtotal + vat - wht;
+
+        outSubtotal.textContent = fmt(subtotal);
+        outVat.textContent = fmt(vat);
+        outWht.textContent = '-' + fmt(wht);
+        outNet.textContent = fmt(net);
+        cta.href = '/editor?subtotal=' + Math.round(subtotal) + '&wht=' + whtRate;
+      }
+
+      amountEl.addEventListener('input', update);
+      modeEl.addEventListener('change', update);
+      whtEl.addEventListener('change', update);
+      update();
+    })();
+  </script>
+</BaseLayout>

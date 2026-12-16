@@ -48,6 +48,7 @@ const InvoiceHistoryDrawer = React.lazy(() => import('./components/InvoiceHistor
 const NrsClearanceModal = React.lazy(() => import('./components/NrsClearanceModal').then(m => ({ default: m.NrsClearanceModal })));
 
 import { getPortalLink } from './utils/portalLinks';
+import { getSEOTemplate } from './data/seoTemplates';
 
 import { numberFormatter } from './utils/formatters';
 
@@ -161,13 +162,62 @@ const App: React.FC = () => {
   const [isOffline, setIsOffline] = useState(!navigator.onLine);
   const [pendingSyncCount, setPendingSyncCount] = useState(0);
 
-  // Check for auth query param on load
+  // Check for auth, template, or calculator query params on load
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
+    let handled = false;
+
     if (urlParams.get('auth') === '1') {
       setIsAuthModalOpen(true);
+      handled = true;
+    }
 
-      // Clean up the URL by removing the query param
+    const templateSlug = urlParams.get('template');
+    if (templateSlug) {
+      const seoTpl = getSEOTemplate(templateSlug);
+      if (seoTpl) {
+        setInvoice((prev) => ({
+          ...prev,
+          currency: 'NGN',
+          taxRate: 7.5,
+          lineItems: seoTpl.defaultLineItems.map((item, idx) => ({
+            id: `tpl-${Date.now()}-${idx}`,
+            description: item.description,
+            quantity: item.quantity,
+            price: item.price,
+            taxCategory: 'Standard',
+          })),
+        }));
+        showToast(`Loaded ${seoTpl.industry} template`);
+        handled = true;
+      }
+    }
+
+    const subtotalParam = urlParams.get('subtotal');
+    const whtParam = urlParams.get('wht');
+    if (subtotalParam && !Number.isNaN(Number(subtotalParam)) && Number(subtotalParam) > 0) {
+      const amount = Number(subtotalParam);
+      const wht = whtParam && !Number.isNaN(Number(whtParam)) ? Number(whtParam) : 0;
+      setInvoice((prev) => ({
+        ...prev,
+        currency: 'NGN',
+        taxRate: 7.5,
+        whtRate: wht,
+        lineItems: [
+          {
+            id: `calc-${Date.now()}`,
+            description: 'Professional Services / Contract Deliverable',
+            quantity: 1,
+            price: amount,
+            taxCategory: 'Standard',
+          },
+        ],
+      }));
+      showToast('Pre-filled invoice from VAT/WHT calculator');
+      handled = true;
+    }
+
+    if (handled) {
       const newUrl = getDecodedPathname();
       window.history.replaceState({}, '', newUrl);
     }

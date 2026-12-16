@@ -29,9 +29,13 @@ const path = Astro.url.pathname;
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalURL} />
 
+    <meta property="og:site_name" content="InvoiceApp" />
+    <meta property="og:locale" content="en_NG" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:type" content={article ? "article" : "website"} />
 
@@ -87,6 +91,10 @@ const path = Astro.url.pathname;
             href="/receipts"
             class="text-xs font-medium text-slate-400 hover:text-white transition-colors"
           >Receipts</a>
+          <a
+            href="/tools"
+            class={`text-xs font-medium transition-colors ${path.startsWith('/tools') ? 'text-white' : 'text-slate-400 hover:text-white'}`}
+          >Free Tools</a>
           <a
             href="/blog"
             class={`text-xs font-medium transition-colors ${path.startsWith('/blog') ? 'text-white' : 'text-slate-400 hover:text-white'}`}
