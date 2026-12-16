@@ -31,11 +31,24 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const TESTER_PRO_EMAILS = new Set(
+  [
+    'lanryweezy@gmail.com',
+    ...(import.meta.env.VITE_ADMIN_EMAILS ? String(import.meta.env.VITE_ADMIN_EMAILS).split(',') : []),
+  ]
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean)
+);
+
+const isTesterProEmail = (email?: string | null): boolean =>
+  Boolean(email && TESTER_PRO_EMAILS.has(email.trim().toLowerCase()));
+
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [plan, setPlan] = useState<SubscriptionPlan>('free');
-  const isPro = plan === 'pro';
-  const isStarter = plan === 'starter' || plan === 'pro';
+  const effectivePlan: SubscriptionPlan = isTesterProEmail(user?.email) ? 'pro' : plan;
+  const isPro = effectivePlan === 'pro';
+  const isStarter = effectivePlan === 'starter' || effectivePlan === 'pro';
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -215,7 +228,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   return (
-    <AuthContext.Provider value={{ user, plan, isStarter, isPro, loading, loginWithGoogle, loginWithEmail, signUpWithEmail, logout, upgradeToPro }}>
+    <AuthContext.Provider value={{ user, plan: effectivePlan, isStarter, isPro, loading, loginWithGoogle, loginWithEmail, signUpWithEmail, logout, upgradeToPro }}>
       {children}
     </AuthContext.Provider>
   );
