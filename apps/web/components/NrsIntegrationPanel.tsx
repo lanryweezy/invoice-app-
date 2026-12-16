@@ -3,6 +3,7 @@
  */
 
 import React, { useState } from 'react';
+import { toast } from 'sonner';
 import { useNrsApi } from '../hooks/useNrsApi';
 import { useRev360 } from '../hooks/useRev360';
 
@@ -23,7 +24,7 @@ export const NrsIntegrationPanel: React.FC<NrsIntegrationPanelProps> = ({ invoic
 
   const handleValidateTin = async () => {
     if (!tin || tin.length !== 11) {
-      alert('Please enter a valid 11-digit TIN');
+      toast.error('Please enter a valid 11-digit TIN');
       return;
     }
     const result = await validateTin(tin);

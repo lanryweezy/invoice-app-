@@ -53,7 +53,19 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
 
     const handleWhatsAppShare = () => {
         trackEvent('share_whatsapp', { invoice_number: invoiceNumber });
-        const text = encodeURIComponent(`${shareText} ${shareUrl}`);
+        const portalUrl = invoice ? createPortalLink(invoice) : shareUrl;
+        const lines: string[] = [
+            `Hello${invoice?.client?.name ? ` ${invoice.client.name}` : ''},`,
+            `Here is your ${documentType || 'Invoice'} #${invoiceNumber}${invoice?.user?.name ? ` from ${invoice.user.name}` : ''}.`,
+            `Amount Due: ${totalAmount}`,
+        ];
+        if (invoice?.dueDate) lines.push(`Due Date: ${invoice.dueDate}`);
+        if (invoice?.user?.bankName && invoice?.user?.accountNumber) {
+            lines.push(`Bank: ${invoice.user.bankName} - ${invoice.user.accountNumber}`);
+        }
+        if (invoice?.nrsIrn) lines.push(`NRS IRN: ${invoice.nrsIrn}`);
+        lines.push(`View & Pay online: ${portalUrl}`);
+        const text = encodeURIComponent(lines.join('\n'));
         window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
     };
 
@@ -264,6 +276,15 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
           </div>
         )}
       </div>
+      <button
+        onClick={handleWhatsAppShare}
+        className="flex-1 lg:flex-none inline-flex items-center justify-center px-3 py-1.5 border border-emerald-200 text-xs font-bold rounded-lg text-emerald-700 bg-emerald-50 hover:bg-emerald-100 hover:border-emerald-300 transition-all shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 active:scale-[0.98]"
+        title="Send invoice summary and portal link via WhatsApp"
+        aria-label="Send via WhatsApp"
+      >
+        <WhatsAppIcon className="w-3.5 h-3.5 mr-1.5" />
+        WhatsApp
+      </button>
       <button
         onClick={onDownloadPdf}
         disabled={isGeneratingPdf}

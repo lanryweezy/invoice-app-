@@ -34,9 +34,18 @@ describe('firebase setup', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
   it('initializes Firebase app with default config when env vars are missing', async () => {
+    vi.stubEnv('VITE_FIREBASE_API_KEY', '');
+    vi.stubEnv('VITE_FIREBASE_AUTH_DOMAIN', '');
+    vi.stubEnv('VITE_FIREBASE_PROJECT_ID', '');
+    vi.stubEnv('VITE_FIREBASE_STORAGE_BUCKET', '');
+    vi.stubEnv('VITE_FIREBASE_MESSAGING_SENDER_ID', '');
+    vi.stubEnv('VITE_FIREBASE_APP_ID', '');
+    vi.stubEnv('VITE_FIREBASE_MEASUREMENT_ID', '');
+
     const { initializeApp } = await import('firebase/app');
     await import('./firebase');
 
@@ -47,7 +56,7 @@ describe('firebase setup', () => {
       storageBucket: "mock-bucket.appspot.com",
       messagingSenderId: "000000",
       appId: "1:0000:web:0000",
-      measurementId: undefined
+      measurementId: ""
     });
   });
 

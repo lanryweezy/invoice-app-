@@ -43,6 +43,11 @@ const PaymentModal = React.lazy(() => import('./components/PaymentModal').then(m
 const PrivacyModal = React.lazy(() => import('./components/PrivacyModal').then(m => ({ default: m.PrivacyModal })));
 const TermsModal = React.lazy(() => import('./components/TermsModal').then(m => ({ default: m.TermsModal })));
 const SmtpSettingsModal = React.lazy(() => import('./components/SmtpSettingsModal').then(m => ({ default: m.SmtpSettingsModal })));
+const ClientPortalView = React.lazy(() => import('./components/ClientPortalView').then(m => ({ default: m.ClientPortalView })));
+const InvoiceHistoryDrawer = React.lazy(() => import('./components/InvoiceHistoryDrawer').then(m => ({ default: m.InvoiceHistoryDrawer })));
+const NrsClearanceModal = React.lazy(() => import('./components/NrsClearanceModal').then(m => ({ default: m.NrsClearanceModal })));
+
+import { getPortalLink } from './utils/portalLinks';
 
 import { numberFormatter } from './utils/formatters';
 
@@ -54,6 +59,44 @@ const PublicProfileRoute: React.FC = () => {
 const TemplatePageRoute: React.FC<{ onGoHome: () => void }> = ({ onGoHome }) => {
   const { slug = '' } = useParams<{ slug: string }>();
   return <TemplatePage slug={slug} onGoHome={onGoHome} />;
+};
+
+const ClientPortalRoute: React.FC<{
+  savedInvoices: Invoice[];
+  currentInvoice: Invoice;
+  onConfirmPayment: (inv: Invoice) => void;
+}> = ({ savedInvoices, currentInvoice, onConfirmPayment }) => {
+  const { token = '' } = useParams<{ token: string }>();
+  const stored = getPortalLink(token);
+  const resolvedInvoice: Invoice | undefined =
+    stored?.invoice ||
+    savedInvoices.find((i) => i.portalToken === token || (stored?.invoiceNumber && i.invoiceNumber === stored.invoiceNumber)) ||
+    (currentInvoice.portalToken === token ? currentInvoice : undefined);
+
+  if (!resolvedInvoice) {
+    return (
+      <div className="min-h-full flex items-center justify-center bg-slate-50 p-6">
+        <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200 p-8 text-center shadow-sm">
+          <h2 className="text-xl font-bold text-slate-900 mb-2">Invoice Link Not Found</h2>
+          <p className="text-sm text-slate-500 mb-6">
+            This client portal link may have expired or was generated on another device before cloud sync.
+          </p>
+          <a href="/editor" className="inline-block px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold rounded-lg">
+            Create an Invoice
+          </a>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="h-full overflow-y-auto">
+      <ClientPortalView
+        invoice={resolvedInvoice}
+        onConfirmPayment={() => onConfirmPayment(resolvedInvoice)}
+      />
+    </div>
+  );
 };
 
 const App: React.FC = () => {
@@ -102,11 +145,9 @@ const App: React.FC = () => {
   const [isTermsModalOpen, setIsTermsModalOpen] = useState(false);
   const [pricingModalContent, setPricingModalContent] = useState({ title: 'Upgrade to Pro', message: 'Unlock advanced features to supercharge your business.' });
 
-  // NRS Compliance State
-  const [isComplianceOpen, setIsComplianceOpen] = useState(false);
-  const [isQRCodeOpen, setIsQRCodeOpen] = useState(false);
-  const [isPaymentDetailsOpen, setIsPaymentDetailsOpen] = useState(false);
-  const [complianceScore, setComplianceScore] = useState(0);
+  // NRS Compliance & History Drawer State
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [isNrsModalOpen, setIsNrsModalOpen] = useState(false);
 
   const showToast = useCallback((message: string, type: 'success' | 'error' = 'success') => {
     if (type === 'error') {
@@ -415,6 +456,24 @@ const App: React.FC = () => {
           <div className="flex items-center gap-3">
               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border bg-slate-100 text-slate-800 border-slate-200">{invoice.status}</span>
               <span className="text-sm text-slate-400 font-mono">#{invoice.invoiceNumber}</span>
+              <button
+                type="button"
+                onClick={() => setIsHistoryOpen(true)}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
+              >
+                History ({savedInvoices.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsNrsModalOpen(true)}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold rounded-lg border transition-colors ${
+                  invoice.nrsIrn
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                    : 'bg-teal-50 text-teal-700 border-teal-200 hover:bg-teal-100'
+                }`}
+              >
+                {invoice.nrsIrn ? 'NRS Cleared' : 'NRS e-Invoice'}
+              </button>
           </div>
           <div className="hidden lg:flex flex-1 justify-center">
               <TemplateSelector selectedTemplate={template} onSelectTemplate={setTemplate} />
@@ -520,7 +579,7 @@ const App: React.FC = () => {
         {/* Main Header */}
         <header className="flex-none bg-slate-900 border-b border-slate-800 z-50 text-white">
           <div className="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-            <div className="flex items-center gap-3" onClick={() => window.location.href = '/'} style={{cursor: 'pointer'}}>
+            <div className="flex items-center gap-3" onClick={() => navigate('/editor')} style={{cursor: 'pointer'}}>
               <div className="bg-teal-500 text-white p-2 rounded-xl shadow-lg shadow-teal-900/50 ring-1 ring-white/10">
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 7h6m0 4h6m-6 4h6M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -533,6 +592,35 @@ const App: React.FC = () => {
                 </div>
               </div>
             </div>
+
+            <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-1">
+              {[
+                { to: '/editor', label: 'Editor' },
+                { to: '/accounting', label: 'Accounting' },
+                { to: '/recurring', label: 'Recurring' },
+                { to: '/receipts', label: 'Receipts' },
+                { to: '/integrations', label: 'Integrations' },
+              ].map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  className={({ isActive }) =>
+                    `px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                      isActive ? 'bg-slate-800 text-teal-400' : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
+                    }`
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+              <button
+                type="button"
+                onClick={() => setIsHistoryOpen(true)}
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800/60 transition-colors"
+              >
+                Invoices ({savedInvoices.length})
+              </button>
+            </nav>
 
             <div className="flex items-center gap-2 sm:gap-4">
                {isOffline && (
@@ -647,6 +735,36 @@ const App: React.FC = () => {
               <Route path="/terms" element={<TermsPage />} />
               <Route path="/support" element={<SupportPage />} />
               <Route path="/p/:username" element={<PublicProfileRoute />} />
+              <Route
+                path="/portal/:token"
+                element={
+                  <ClientPortalRoute
+                    savedInvoices={savedInvoices}
+                    currentInvoice={invoice}
+                    onConfirmPayment={(paidInv) => {
+                      const updated: Invoice = {
+                        ...paidInv,
+                        status: 'Paid',
+                        paymentConfirmedByClient: true,
+                        paymentConfirmedAt: new Date().toISOString(),
+                      };
+                      saveInvoice(updated);
+                      if (paidInv.invoiceNumber === invoice.invoiceNumber) {
+                        setInvoice(updated);
+                      }
+                      addReceipt({
+                        invoiceNumber: updated.invoiceNumber,
+                        paymentMethod: 'Client Portal Payment',
+                        transactionReference: `PORTAL-${Date.now()}`,
+                        paymentDate: getTodayISODate(),
+                        amountPaid: updated.total || 0,
+                        invoice: updated,
+                      });
+                      showToast(`Invoice #${updated.invoiceNumber} marked as Paid and receipt generated`);
+                    }}
+                  />
+                }
+              />
               <Route path="/templates/:slug" element={<TemplatePageRoute onGoHome={() => navigate('/')} />} />
               <Route path="/settings" element={<div className="p-8 w-full h-full overflow-y-auto"><SettingsModal isOpen={true} onClose={() => navigate('/')} user={user} isPro={isPro} logout={logout} /></div>} />
             </Routes>
@@ -723,6 +841,58 @@ const App: React.FC = () => {
               receipt={viewingReceipt}
               template={template}
               onClose={() => setViewingReceipt(null)}
+            />
+          )}
+          {isHistoryOpen && (
+            <InvoiceHistoryDrawer
+              isOpen={isHistoryOpen}
+              onClose={() => setIsHistoryOpen(false)}
+              invoices={savedInvoices}
+              currentInvoiceNumber={invoice.invoiceNumber}
+              onSelectInvoice={(inv) => {
+                setInvoice(inv);
+                navigate('/editor');
+                showToast(`Opened Invoice #${inv.invoiceNumber}`);
+              }}
+              onDuplicateInvoice={(inv) => {
+                const nextNum = generateSequentialInvoiceNumber();
+                setInvoice({
+                  ...inv,
+                  id: undefined,
+                  invoiceNumber: nextNum,
+                  issueDate: getTodayISODate(),
+                  status: 'Draft',
+                  nrsIrn: undefined,
+                  nrsCsid: undefined,
+                  nrsQrData: undefined,
+                  nrsClearedAt: undefined,
+                  nrsStatus: 'None',
+                });
+                navigate('/editor');
+                showToast(`Duplicated as Invoice #${nextNum}`);
+              }}
+              onMarkPaid={(inv) => {
+                setInvoice({ ...inv, status: 'Paid' });
+                setIsPaymentModalOpen(true);
+              }}
+            />
+          )}
+          {isNrsModalOpen && (
+            <NrsClearanceModal
+              isOpen={isNrsModalOpen}
+              onClose={() => setIsNrsModalOpen(false)}
+              invoice={{ ...invoice, ...totals }}
+              user={user}
+              isPro={isPro}
+              onUpdateInvoice={updateInvoice}
+              onUpgrade={() => {
+                setPricingModalContent({
+                  title: 'Unlock NRS MBS e-Invoicing',
+                  message: 'Upgrade to Pro for live NRS MBS clearance, IRN/CSID stamping, and bulk tax filing.',
+                });
+                setIsPricingModalOpen(true);
+              }}
+              onLogin={() => setIsAuthModalOpen(true)}
             />
           )}
         </Suspense>

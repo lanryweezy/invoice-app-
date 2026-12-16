@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { toast } from 'sonner';
 import type { Invoice } from '../types';
 import { numberFormatter } from '../utils/formatters';
 
@@ -34,7 +35,7 @@ export const ClientPortalView: React.FC<PortalProps> = ({ invoice, onConfirmPaym
     const loaded = await loadPaystack();
     if (!loaded || !(window as any).PaystackPop) {
       setPaying(false);
-      alert('Payment system failed to load. Please check your connection and try again.');
+      toast.error('Payment system failed to load. Please check your connection and try again.');
       return;
     }
     const amount = (invoice.total || 0) * 100;

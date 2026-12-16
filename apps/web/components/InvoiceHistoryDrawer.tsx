@@ -1,0 +1,203 @@
+import React, { useState, useMemo, useEffect } from 'react';
+import type { Invoice } from '../types';
+import { numberFormatter } from '../utils/formatters';
+import { createPortalLink } from '../utils/portalLinks';
+import { toast } from 'sonner';
+
+interface InvoiceHistoryDrawerProps {
+  isOpen: boolean;
+  onClose: () => void;
+  invoices: Invoice[];
+  currentInvoiceNumber: string;
+  onSelectInvoice: (invoice: Invoice) => void;
+  onDuplicateInvoice: (invoice: Invoice) => void;
+  onMarkPaid: (invoice: Invoice) => void;
+}
+
+export const InvoiceHistoryDrawer: React.FC<InvoiceHistoryDrawerProps> = ({
+  isOpen,
+  onClose,
+  invoices,
+  currentInvoiceNumber,
+  onSelectInvoice,
+  onDuplicateInvoice,
+  onMarkPaid,
+}) => {
+  const [search, setSearch] = useState('');
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', handler);
+    return () => document.removeEventListener('keydown', handler);
+  }, [isOpen, onClose]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = [...invoices].reverse();
+    if (!q) return list;
+    return list.filter(
+      (inv) =>
+        (inv.invoiceNumber || '').toLowerCase().includes(q) ||
+        (inv.client?.name || '').toLowerCase().includes(q) ||
+        (inv.status || '').toLowerCase().includes(q)
+    );
+  }, [invoices, search]);
+
+  if (!isOpen) return null;
+
+  const handleCopyPortalLink = async (inv: Invoice) => {
+    const link = createPortalLink(inv);
+    try {
+      await navigator.clipboard.writeText(link);
+      toast.success(`Portal link copied for #${inv.invoiceNumber}`);
+    } catch {
+      toast.error('Could not copy link to clipboard');
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-slate-900/50 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="invoice-history-title"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-md bg-white h-full shadow-2xl flex flex-col border-l border-slate-200"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="p-5 border-b border-slate-200 flex items-center justify-between">
+          <div>
+            <h2 id="invoice-history-title" className="text-lg font-bold text-slate-900">
+              Invoices History
+            </h2>
+            <p className="text-xs text-slate-500">{invoices.length} saved invoice{invoices.length === 1 ? '' : 's'}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close invoice history"
+            className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+          >
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div className="p-4 border-b border-slate-100">
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by invoice #, client, or status..."
+            className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+          />
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-4 space-y-3">
+          {filtered.length === 0 ? (
+            <div className="text-center py-12 text-slate-400 text-sm">
+              {invoices.length === 0
+                ? 'No saved invoices yet. Download or email an invoice to save it here.'
+                : 'No invoices match your search.'}
+            </div>
+          ) : (
+            filtered.map((inv, idx) => {
+              const isCurrent = inv.invoiceNumber === currentInvoiceNumber;
+              const statusColor =
+                inv.status === 'Paid'
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                  : inv.status === 'Overdue'
+                  ? 'bg-rose-50 text-rose-700 border-rose-200'
+                  : inv.status === 'Sent'
+                  ? 'bg-blue-50 text-blue-700 border-blue-200'
+                  : 'bg-slate-100 text-slate-700 border-slate-200';
+
+              return (
+                <div
+                  key={inv.id || `${inv.invoiceNumber}-${idx}`}
+                  className={`p-4 rounded-xl border transition-all ${
+                    isCurrent ? 'border-teal-400 bg-teal-50/30' : 'border-slate-200 hover:border-slate-300 bg-white'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2 mb-2">
+                    <div>
+                      <p className="text-sm font-bold text-slate-900">
+                        #{inv.invoiceNumber || 'Draft'}
+                        {inv.nrsIrn && (
+                          <span className="ml-2 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-teal-100 text-teal-800">
+                            NRS
+                          </span>
+                        )}
+                      </p>
+                      <p className="text-xs text-slate-600 truncate max-w-[200px]">
+                        {inv.client?.name || 'Unnamed client'}
+                      </p>
+                    </div>
+                    <span className={`px-2 py-0.5 text-[11px] font-semibold rounded-full border ${statusColor}`}>
+                      {inv.status}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between text-xs text-slate-500 mb-3">
+                    <span>Due: {inv.dueDate || 'N/A'}</span>
+                    <span className="font-bold text-slate-900 text-sm">
+                      {inv.currency} {numberFormatter.format(inv.total || 0)}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectInvoice(inv);
+                        onClose();
+                      }}
+                      className="px-2.5 py-1 text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 rounded-md transition-colors"
+                    >
+                      Open
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onDuplicateInvoice(inv);
+                        onClose();
+                      }}
+                      className="px-2.5 py-1 text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-md transition-colors"
+                    >
+                      Duplicate
+                    </button>
+                    {inv.status !== 'Paid' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onMarkPaid(inv);
+                          onClose();
+                        }}
+                        className="px-2.5 py-1 text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-md transition-colors"
+                      >
+                        Mark Paid
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleCopyPortalLink(inv)}
+                      className="px-2.5 py-1 text-xs font-semibold bg-teal-50 text-teal-700 hover:bg-teal-100 rounded-md transition-colors"
+                    >
+                      Portal Link
+                    </button>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

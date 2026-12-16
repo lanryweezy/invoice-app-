@@ -23,6 +23,7 @@ export function createPortalLink(invoice: Invoice): string {
     currency: invoice.currency,
     status: invoice.status,
     createdAt: new Date().toISOString(),
+    invoice,
   };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(links));
 

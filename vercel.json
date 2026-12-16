@@ -133,6 +133,10 @@
       "destination": "/app.html"
     },
     {
+      "source": "/portal/:match*",
+      "destination": "/app.html"
+    },
+    {
       "source": "/privacy",
       "destination": "/app.html"
     },
