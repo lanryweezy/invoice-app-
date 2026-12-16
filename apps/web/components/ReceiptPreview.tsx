@@ -20,23 +20,12 @@ export const ReceiptPreview: React.FC<ReceiptPreviewProps> = ({ receipt, templat
         if (!receiptRef.current) return;
 
         try {
-            const html2canvas = (await import('html2canvas')).default;
-            const { jsPDF } = await import('jspdf');
-
-            const canvas = await html2canvas(receiptRef.current, { scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff' });
-            const imgData = canvas.toDataURL('image/jpeg', 1.0);
-
-            // Get dimensions for aspect ratio
-            const img = new Image();
-            img.src = imgData;
-            await new Promise((resolve) => { img.onload = resolve; });
-
-            const pdf = new jsPDF('p', 'mm', 'a4');
-            const pdfWidth = pdf.internal.pageSize.getWidth();
-            const pdfHeight = (img.height * pdfWidth) / img.width;
-
-            pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
-            pdf.save(`Receipt_${receipt.id}.pdf`);
+            const { exportElementToPdf } = await import('../utils/pdfGenerator');
+            await exportElementToPdf(receiptRef.current, {
+                filename: `Receipt_${receipt.id}.pdf`,
+                quality: 0.98,
+                scale: 2,
+            });
         } catch (error) {
             console.error("Failed to generate PDF", error);
         }

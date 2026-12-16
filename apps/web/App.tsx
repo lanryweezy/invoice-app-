@@ -1,7 +1,7 @@
 ﻿import { getDecodedPathname } from "./utils/routing";
 import { toast } from 'sonner';
 
-import { useLocation, useNavigate, Routes, Route, Navigate, useSearchParams, Link, NavLink } from 'react-router-dom';
+import { useLocation, useNavigate, useParams, Routes, Route, Navigate, useSearchParams, Link, NavLink } from 'react-router-dom';
 import React, { useState, useCallback, useMemo, useEffect, Suspense, useRef } from 'react';
 
 import { InvoiceForm } from './components/InvoiceForm';
@@ -62,7 +62,18 @@ const InvoicePreview = React.lazy(() => import('./components/InvoicePreview').th
 
 import { numberFormatter } from './utils/formatters';
 
+const PublicProfileRoute: React.FC = () => {
+  const { username = '' } = useParams<{ username: string }>();
+  return <PublicProfile username={username} />;
+};
+
+const TemplatePageRoute: React.FC<{ onGoHome: () => void }> = ({ onGoHome }) => {
+  const { slug = '' } = useParams<{ slug: string }>();
+  return <TemplatePage slug={slug} onGoHome={onGoHome} />;
+};
+
 const App: React.FC = () => {
+  const navigate = useNavigate();
   const {
     invoice,
     setInvoice,
@@ -113,18 +124,12 @@ const App: React.FC = () => {
   const [isPaymentDetailsOpen, setIsPaymentDetailsOpen] = useState(false);
   const [complianceScore, setComplianceScore] = useState(0);
 
-  // Toast State
-  const [toast, setToast] = useState<{ message: string; isVisible: boolean; type?: 'success' | 'error' }>({
-    message: '',
-    isVisible: false
-  });
-
-    const showToast = useCallback((message: string, type: 'success' | 'error' = 'success') => {
-      if (type === 'error') {
-          toast.error(message);
-      } else {
-          toast.success(message);
-      }
+  const showToast = useCallback((message: string, type: 'success' | 'error' = 'success') => {
+    if (type === 'error') {
+      toast.error(message);
+    } else {
+      toast.success(message);
+    }
   }, []);
 
   // Offline Sync State
@@ -228,7 +233,7 @@ const App: React.FC = () => {
     const updateScale = () => {
       if (!previewContainerRef.current) return;
       const containerWidth = previewContainerRef.current.offsetWidth;
-      // A4 width ÃƒÆ’Ã†'Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†'Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°ÃƒÆ’Ã†'ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¹ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â  794px at 96dpi
+      // A4 width is ~794px at 96dpi
       const a4Width = 794;
 
       const availableWidth = containerWidth - 32;
@@ -240,7 +245,7 @@ const App: React.FC = () => {
 
     const handleResize = () => {
       clearTimeout(timeoutId);
-      timeoutId = setTimeout(updateScale, 50); // ÃƒÆ’Ã†'Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†'ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†'ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ Bolt: Debounce resize event to prevent rapid re-renders
+      timeoutId = setTimeout(updateScale, 50); // Debounce resize event to prevent rapid re-renders
     };
 
     timeoutId = setTimeout(updateScale, 10);
@@ -333,7 +338,7 @@ const App: React.FC = () => {
       }
   }, [isPro, savedClients, saveClient]);
 
-  // ÃƒÆ’Ã†'Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†'ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†'ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ Bolt: Memoize updateInvoice handler to prevent InvoiceForm from re-rendering on every App state change
+  // Memoize updateInvoice handler to prevent InvoiceForm from re-rendering on every App state change
   const handleUpdateInvoice = useCallback((key: keyof Invoice, value: any) => {
       if (key === 'status' && value === 'Paid' && invoice.status !== 'Paid') {
           setIsPaymentModalOpen(true);
@@ -341,7 +346,7 @@ const App: React.FC = () => {
       updateInvoice(key, value);
   }, [invoice.status, updateInvoice]);
 
-  // ÃƒÆ’Ã†'Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†'ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†'ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ Bolt: Memoize saveBusinessProfile handler to prevent InvoiceForm from re-rendering on every App state change
+  // Memoize saveBusinessProfile handler to prevent InvoiceForm from re-rendering on every App state change
   const handleSaveBusinessProfile = useCallback((profile: any) => {
       saveBusinessProfile(profile);
       showToast('Business profile saved!');
@@ -350,10 +355,13 @@ const App: React.FC = () => {
   const handleProFeatureClick = useCallback((featureName: 'Branches' | 'Accounting' | 'Recurring' | 'Receipts' | 'Integrations') => {
       if (!isPro) {
           setGatedFeature(featureName);
+          const content = getProFeatureContent(featureName);
+          setPricingModalContent({ title: content.headline, message: content.subhead });
+          setIsPricingModalOpen(true);
       } else {
-          window.location.href='/receipts';
+          navigate(`/${featureName.toLowerCase()}`);
       }
-  }, [isPro]);
+  }, [isPro, navigate]);
 
   const handleProFeatureRecurring = useCallback(() => {
       handleProFeatureClick('Recurring');
@@ -396,23 +404,14 @@ const App: React.FC = () => {
       showToast('Generating PDF...', 'success');
       trackEvent('download_pdf_start', { invoice_id: invoice.invoiceNumber });
 
-      const html2canvas = (await import('html2canvas')).default;
-      const { jsPDF } = await import('jspdf');
-
-      const canvas = await html2canvas(sourceElement, {
+      const { exportElementToPdf } = await import('./utils/pdfGenerator');
+      await exportElementToPdf(sourceElement, {
+        filename: `Invoice-${invoice.invoiceNumber || 'draft'}.pdf`,
+        quality: 0.95,
         scale: 2,
-        useCORS: true,
-        logging: false,
-        backgroundColor: '#ffffff'
+        windowWidth: 794,
       });
 
-      const imgData = canvas.toDataURL('image/jpeg', 0.95);
-
-      const pdf = new jsPDF('p', 'mm', 'a4');
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = pdf.internal.pageSize.getHeight();
-      pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
-      pdf.save(`Invoice-${invoice.invoiceNumber}.pdf`);
       saveInvoice({ ...invoice, ...totals });
       showToast('PDF Downloaded!');
       trackEvent('download_pdf_success', { invoice_id: invoice.invoiceNumber });
@@ -435,13 +434,100 @@ const App: React.FC = () => {
     }
   };
 
+  const editorView = (
+    <div className="flex flex-col h-full w-full">
+      {/* Editor Specific Command Bar */}
+      <div className="flex-none z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm transition-all px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-3">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border bg-slate-100 text-slate-800 border-slate-200">{invoice.status}</span>
+              <span className="text-sm text-slate-400 font-mono">#{invoice.invoiceNumber}</span>
+          </div>
+          <div className="hidden lg:flex flex-1 justify-center">
+              <TemplateSelector selectedTemplate={template} onSelectTemplate={setTemplate} />
+          </div>
+          <div className="flex items-center gap-2">
+              <ActionButtons
+                  onGenerateEmail={handleGenerateEmail}
+                  onDownloadPdf={handleDownloadPdf}
+                  isMobile={false}
+                  invoiceNumber={invoice.invoiceNumber}
+                  totalAmount={`${invoice.currency} ${numberFormatter.format(totals.total)}`}
+                  documentType={invoice.documentType}
+                  onConvertToInvoice={handleConvertToInvoice}
+                  invoice={invoice}
+                  isGeneratingPdf={isGeneratingPdf}
+                  onNewInvoice={resetInvoice}
+              />
+          </div>
+      </div>
+
+      {/* Mobile Edit / Preview Tabs */}
+      <div className="flex md:hidden border-b border-slate-200 bg-white">
+        <button
+          type="button"
+          onClick={() => setActiveMobileTab('edit')}
+          className={`flex-1 py-2.5 text-sm font-semibold flex items-center justify-center gap-2 border-b-2 transition-colors ${activeMobileTab === 'edit' ? 'border-teal-600 text-teal-700 bg-teal-50/40' : 'border-transparent text-slate-500'}`}
+        >
+          <EditIcon className="w-4 h-4" /> Edit
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveMobileTab('preview')}
+          className={`flex-1 py-2.5 text-sm font-semibold flex items-center justify-center gap-2 border-b-2 transition-colors ${activeMobileTab === 'preview' ? 'border-teal-600 text-teal-700 bg-teal-50/40' : 'border-transparent text-slate-500'}`}
+        >
+          <EyeIcon className="w-4 h-4" /> Preview
+        </button>
+      </div>
+
+      {/* Editor Split View */}
+      <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
+        <div className={`w-full md:w-[45%] lg:w-[40%] bg-white md:border-r border-slate-200 h-full overflow-y-auto custom-scrollbar flex-col ${activeMobileTab === 'edit' ? 'flex' : 'hidden md:flex'}`}>
+          <div className="p-4 sm:p-6 lg:p-8 flex-1">
+            <div className="max-w-xl mx-auto pb-8">
+              <InvoiceForm
+                invoice={invoice}
+                updateInvoice={handleUpdateInvoice}
+                addLineItem={addLineItem}
+                removeLineItem={removeLineItem}
+                updateLineItem={updateLineItem}
+                savedClients={savedClients}
+                onSaveClient={handleSaveClient}
+                businessProfiles={businessProfiles}
+                onSaveBusinessProfile={handleSaveBusinessProfile}
+                onSaveRecurring={handleSaveRecurringWrapper}
+                onSaveInvoice={saveInvoice}
+                isPro={isPro}
+                onProFeatureClick={handleProFeatureRecurring}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Preview Panel */}
+        <div className={`w-full md:w-[55%] lg:w-[60%] bg-slate-100 h-full overflow-y-auto relative custom-scrollbar ${activeMobileTab === 'preview' ? 'block' : 'hidden md:block'}`}>
+          <div className="absolute inset-0 p-4 sm:p-8 flex flex-col items-center min-h-max" ref={previewContainerRef}>
+              <div style={{ transform: `scale(${previewScale})`, transformOrigin: 'top center', transition: 'transform 0.15s ease-out', paddingBottom: '4rem', width: '210mm' }}>
+                <div id="invoice-preview-container" className="bg-white text-slate-900 shadow-2xl shadow-slate-400/30 rounded-sm min-h-[297mm] w-[210mm] border border-slate-200/60">
+                  <div className="p-8 md:p-12 h-full flex flex-col relative">
+                    <Suspense fallback={<div className="w-full min-h-[260mm] bg-white animate-pulse flex items-center justify-center text-slate-400">Loading preview...</div>}>
+                      <InvoicePreview invoice={invoice} totals={totals} template={template} isPro={isPro} />
+                    </Suspense>
+                  </div>
+                </div>
+              </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <>
       <div className="h-screen flex flex-col bg-slate-50 text-slate-800 font-sans overflow-hidden selection:bg-teal-100 selection:text-teal-900">
         <CommandPaletteProvider
           onNavigate={(view) => {
             if (view === 'blog') window.location.href = '/blog';
-            else window.location.href = `/${view}`;
+            else navigate(`/${view}`);
           }}
           onAction={(action) => {
             if (action === 'settings') setIsSettingsModalOpen(true);
@@ -494,7 +580,7 @@ const App: React.FC = () => {
                      </button>
                    )}
                    <div className="flex items-center gap-3 pl-3 border-l border-slate-700">
-                       <button onClick={() => window.location.href='/settings'} className="text-xs text-slate-400 hover:text-white transition-colors" title={user.email || ''}>{user.displayName || 'Settings'}</button>
+                       <button onClick={() => navigate('/settings')} className="text-xs text-slate-400 hover:text-white transition-colors" title={user.email || ''}>{user.displayName || 'Settings'}</button>
                        <button onClick={logout} className="text-xs text-slate-400 hover:text-red-400 transition-colors">Sign Out</button>
                    </div>
                  </div>
@@ -507,102 +593,157 @@ const App: React.FC = () => {
         <div className="flex-1 overflow-hidden relative flex flex-row h-full">
           <div className="flex-1 overflow-hidden h-full">
             <Routes>
-              
-            <Route path="/" element={
-              <div className="flex flex-col h-full w-full">
-                {/* Editor Specific Command Bar */}
-                <div className="flex-none z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm transition-all px-6 py-3 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border bg-slate-100 text-slate-800 border-slate-200">{invoice.status}</span>
-                        <span className="text-sm text-slate-400 font-mono">#{invoice.invoiceNumber}</span>
-                    </div>
-                    <div className="flex-1 flex justify-center">
-                        <TemplateSelector selectedTemplate={template} onSelectTemplate={setTemplate} />
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <ActionButtons
-                            onGenerateEmail={handleGenerateEmail}
-                            onDownloadPdf={handleDownloadPdf}
-                            isMobile={false}
-                            invoiceNumber={invoice.invoiceNumber}
-                            totalAmount={`\${invoice.currency} \${numberFormatter.format(totals.total)}`}
-                            documentType={invoice.documentType}
-                            onConvertToInvoice={handleConvertToInvoice}
-                            invoice={invoice}
-                            isGeneratingPdf={isGeneratingPdf}
-                            onNewInvoice={resetInvoice}
-                        />
-                    </div>
-                </div>
-                
-                {/* Editor Split View */}
-                <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
-                  <div className="w-full md:w-[45%] lg:w-[40%] bg-white md:border-r border-slate-200 h-full overflow-y-auto custom-scrollbar flex flex-col block">
-                    <div className="p-4 sm:p-6 lg:p-8 flex-1">
-                      <div className="max-w-xl mx-auto pb-8">
-                        <InvoiceForm
-                          invoice={invoice}
-                          updateInvoice={handleUpdateInvoice}
-                          addLineItem={addLineItem}
-                          removeLineItem={removeLineItem}
-                          updateLineItem={updateLineItem}
-                          savedClients={savedClients}
-                          onSaveClient={handleSaveClient}
-                          businessProfiles={businessProfiles}
-                          onSaveBusinessProfile={handleSaveBusinessProfile}
-                          onSaveRecurring={handleSaveRecurringWrapper}
-                          onSaveInvoice={saveInvoice}
-                          isPro={isPro}
-                          onProFeatureClick={handleProFeatureRecurring}
-                        />
-                      </div>
-                    </div>
+              <Route path="/" element={editorView} />
+              <Route path="/editor" element={editorView} />
+              <Route
+                path="/accounting"
+                element={
+                  <div className="p-4 sm:p-8 h-full overflow-y-auto">
+                    <AccountingDashboard
+                      invoices={savedInvoices}
+                      expenses={expenses}
+                      onAddExpense={addExpense}
+                      onRemoveExpense={removeExpense}
+                      isPro={isPro}
+                      onUpgrade={() => {
+                        setPricingModalContent({ title: 'Unlock Full Financial History', message: 'Upgrade to Pro to see your full transaction history, download detailed audit logs, and export for NRS bulk filing.' });
+                        setIsPricingModalOpen(true);
+                      }}
+                    />
                   </div>
-                  
-                  {/* Preview Panel */}
-                  <div className="hidden md:block md:w-[55%] lg:w-[60%] bg-slate-100 h-full overflow-y-auto relative custom-scrollbar">
-                    <div className="absolute inset-0 p-8 flex flex-col items-center min-h-max" ref={previewContainerRef}>
-                        <div style={{ transform: `scale(${previewScale})`, transformOrigin: 'top center', transition: 'transform 0.15s ease-out', paddingBottom: '4rem', width: '210mm' }}>
-                          <Suspense fallback={<div className="w-[210mm] min-h-[297mm] bg-white shadow-xl animate-pulse flex items-center justify-center text-slate-400">Loading preview...</div>}>
-                            <InvoicePreview invoice={invoice} totals={totals} template={template} />
-                          </Suspense>
-                        </div>
-                    </div>
+                }
+              />
+              <Route
+                path="/recurring"
+                element={
+                  <div className="p-4 sm:p-8 h-full overflow-y-auto">
+                    <RecurringManager
+                      recurringInvoices={recurringInvoices}
+                      isPro={isPro}
+                      onUpgrade={() => {
+                        setPricingModalContent({ title: 'Recurring Invoices', message: 'Upgrade to Pro to automate recurring invoices.' });
+                        setIsPricingModalOpen(true);
+                      }}
+                      onGoToEditor={() => navigate('/')}
+                      onGenerateNext={(inv) => {
+                        const nextNumber = generateSequentialInvoiceNumber();
+                        setInvoice({ ...inv, invoiceNumber: nextNumber, issueDate: getTodayISODate(), status: 'Draft' });
+                        showToast(`Generated Invoice #${nextNumber}`, 'success');
+                        navigate('/');
+                      }}
+                      onRemove={removeRecurringInvoice}
+                      onToggleActive={toggleRecurringActive}
+                    />
                   </div>
-                </div>
-              </div>
-            } />
-            <Route path="/accounting" element={<AccountingDashboard expenses={expenses} addExpense={addExpense} removeExpense={removeExpense} invoiceTotals={totals.total} onBack={() => window.location.href='/'} />} />
-            <Route path="/recurring" element={<RecurringManager recurringInvoices={recurringInvoices} onEdit={(inv) => { setInvoice(inv); window.location.href='/'; }} onDelete={removeRecurringInvoice} onToggleActive={toggleRecurringActive} onBack={() => window.location.href='/'} />} />
-            <Route path="/receipts" element={<ReceiptsManager receipts={receipts} savedInvoices={savedInvoices} onAddReceipt={addReceipt} onDeleteReceipt={removeReceipt} onBack={() => window.location.href='/'} onViewReceipt={setViewingReceipt} />} />
-            <Route path="/integrations" element={<IntegrationsView />} />
-            <Route path="/cli" element={<CLIAccessView />} />
-            <Route path="/privacy" element={<PrivacyPage />} />
-            <Route path="/terms" element={<TermsPage />} />
-            <Route path="/support" element={<SupportPage />} />
-            <Route path="/p/:username" element={<PublicProfile username={''} />} />
-            <Route path="/templates/:slug" element={<TemplatePage slug={''} onGoHome={() => window.location.href='/'} />} />
-            <Route path="/settings" element={<div className="p-8 w-full h-full overflow-y-auto"><SettingsModal isOpen={true} onClose={() => window.location.href='/'} user={user} isPro={isPro} logout={logout} /></div>} />
-          
+                }
+              />
+              <Route
+                path="/receipts"
+                element={
+                  <div className="p-4 sm:p-8 h-full overflow-y-auto">
+                    <ReceiptsManager
+                      receipts={receipts}
+                      onViewReceipt={setViewingReceipt}
+                      onRemoveReceipt={removeReceipt}
+                      isPro={isPro}
+                      onUpgrade={() => {
+                        setPricingModalContent({ title: 'Unlock Professional Receipts', message: 'Upgrade to Pro to automatically generate and manage receipts.' });
+                        setIsPricingModalOpen(true);
+                      }}
+                    />
+                  </div>
+                }
+              />
+              <Route
+                path="/integrations"
+                element={
+                  <div className="p-4 sm:p-8 h-full overflow-y-auto">
+                    <IntegrationsView
+                      onUpgrade={() => {
+                        setPricingModalContent({ title: 'Unlock Integrations', message: 'Upgrade to Pro to connect payment gateways, accounting software, and more.' });
+                        setIsPricingModalOpen(true);
+                      }}
+                    />
+                  </div>
+                }
+              />
+              <Route path="/cli" element={<CLIAccessView />} />
+              <Route path="/privacy" element={<PrivacyPage />} />
+              <Route path="/terms" element={<TermsPage />} />
+              <Route path="/support" element={<SupportPage />} />
+              <Route path="/p/:username" element={<PublicProfileRoute />} />
+              <Route path="/templates/:slug" element={<TemplatePageRoute onGoHome={() => navigate('/')} />} />
+              <Route path="/settings" element={<div className="p-8 w-full h-full overflow-y-auto"><SettingsModal isOpen={true} onClose={() => navigate('/')} user={user} isPro={isPro} logout={logout} /></div>} />
             </Routes>
           </div>
         </div>
 
         {/* Global Modals */}
-        <EmailModal isOpen={isEmailModalOpen} onClose={() => setIsEmailModalOpen(false)} onSend={async () => {}} generatedEmail={generatedEmail} emailTemplate={emailTemplate} onTemplateChange={setEmailTemplate} invoiceNumber={invoice.invoiceNumber} clientName={invoice.client.name} amount={`\${invoice.currency} \${numberFormatter.format(totals.total)}`} documentType={invoice.documentType} smtpSettings={smtpSettings} onOpenSmtpSettings={() => setIsSmtpModalOpen(true)} isPro={isPro} onProFeatureClick={() => handleProFeatureClick('Email Delivery')} />
-        <PricingModal isOpen={isPricingModalOpen} onClose={() => setIsPricingModalOpen(false)} onUpgrade={upgradeToPro} user={user} loading={loading} content={pricingModalContent} />
-        <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} onGoogleLogin={loginWithGoogle} onEmailLogin={loginWithEmail} onEmailSignUp={signUpWithEmail} loading={loading} />
+        <EmailModal
+          isOpen={isEmailModalOpen}
+          onClose={() => setIsEmailModalOpen(false)}
+          emailContent={generatedEmail}
+          onTemplateChange={(type) => handleGenerateEmail(type)}
+          activeTemplate={emailTemplate}
+          recipientEmail={invoice.client.email}
+          smtpSettings={smtpSettings}
+          onOpenSmtpSettings={() => { setIsEmailModalOpen(false); setIsSmtpModalOpen(true); }}
+        />
+        <PricingModal
+          isOpen={isPricingModalOpen}
+          onClose={() => setIsPricingModalOpen(false)}
+          onUpgrade={upgradeToPro}
+          onLogin={() => { setIsPricingModalOpen(false); setIsAuthModalOpen(true); }}
+          user={user}
+          title={pricingModalContent.title}
+          message={pricingModalContent.message}
+        />
+        <AuthModal
+          isOpen={isAuthModalOpen}
+          onClose={() => setIsAuthModalOpen(false)}
+          onLoginWithGoogle={loginWithGoogle}
+          onLoginWithEmail={loginWithEmail}
+          onSignUpWithEmail={signUpWithEmail}
+        />
         <PrivacyModal isOpen={isPrivacyModalOpen} onClose={() => setIsPrivacyModalOpen(false)} />
         <TermsModal isOpen={isTermsModalOpen} onClose={() => setIsTermsModalOpen(false)} />
-        <SmtpSettingsModal isOpen={isSmtpModalOpen} onClose={() => setIsSmtpModalOpen(false)} onSmtpSaved={setSmtpSettings} />
-        
+        <SmtpSettingsModal
+          isOpen={isSmtpModalOpen}
+          onClose={() => setIsSmtpModalOpen(false)}
+          user={user}
+          isPro={isPro}
+          onSmtpSaved={setSmtpSettings}
+          onUpgrade={() => {
+            setIsSmtpModalOpen(false);
+            setPricingModalContent({ title: 'Unlock Direct Email', message: 'Send invoices straight from your inbox to your clients with no copy-pasting.' });
+            setIsPricingModalOpen(true);
+          }}
+        />
+        {isPaymentModalOpen && (
+          <PaymentModal
+            isOpen={isPaymentModalOpen}
+            onClose={() => setIsPaymentModalOpen(false)}
+            invoice={invoice}
+            totalAmount={totals.total}
+            onSubmit={(paymentDetails) => {
+              addReceipt({
+                invoiceNumber: invoice.invoiceNumber,
+                ...paymentDetails,
+                invoice,
+              });
+              setIsPaymentModalOpen(false);
+              showToast('Receipt generated successfully');
+              navigate('/receipts');
+            }}
+          />
+        )}
+
         {viewingReceipt && (
-            <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-                <div className="bg-white rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto relative">
-                    <button onClick={() => setViewingReceipt(null)} aria-label="Close receipt preview" className="absolute top-4 right-4 p-2 bg-slate-100 hover:bg-slate-200 rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-slate-500 z-10"><svg className="w-5 h-5 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg></button>
-                    <ReceiptPreview receipt={viewingReceipt} invoice={savedInvoices.find(i => i.id === viewingReceipt.invoiceId)}  />
-                </div>
-            </div>
+          <ReceiptPreview
+            receipt={viewingReceipt}
+            template={template}
+            onClose={() => setViewingReceipt(null)}
+          />
         )}
       </div>
     </>

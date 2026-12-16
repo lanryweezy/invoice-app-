@@ -2,7 +2,12 @@ import React, { useState, useEffect, useRef } from 'react';
 
 declare global {
   interface Window {
-    turnstile?: { render: (container: string | HTMLElement, options: any) => string; getResponse: (widgetId: string) => string | undefined; reset: (widgetId: string) => void };
+    turnstile?: {
+      render: (container: string | HTMLElement, options: any) => string;
+      getResponse: (widgetId: string) => string | undefined;
+      reset: (widgetId: string) => void;
+      remove?: (widgetId: string) => void;
+    };
   }
 }
 
@@ -17,6 +22,32 @@ interface AuthModalProps {
 const TURNSTILE_SITEKEY = import.meta.env.VITE_TURNSTILE_SITEKEY || '';
 const TURNSTILE_ENABLED = !!TURNSTILE_SITEKEY;
 
+const formatAuthError = (err: any, fallback: string): string => {
+  const code = err?.code || '';
+  switch (code) {
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+      return 'Invalid email or password. Please check your credentials and try again.';
+    case 'auth/email-already-in-use':
+      return 'An account with this email already exists. Try logging in instead.';
+    case 'auth/weak-password':
+      return 'Password should be at least 6 characters.';
+    case 'auth/invalid-email':
+      return 'Please enter a valid email address.';
+    case 'auth/too-many-requests':
+      return 'Too many failed attempts. Please wait a moment and try again.';
+    case 'auth/popup-closed-by-user':
+      return 'Sign-in popup was closed before completing.';
+    case 'auth/popup-blocked':
+      return 'Sign-in popup was blocked by your browser. Please allow popups and try again.';
+    case 'auth/network-request-failed':
+      return 'Network error. Please check your internet connection.';
+    default:
+      return err?.message || fallback;
+  }
+};
+
 export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginWithGoogle, onLoginWithEmail, onSignUpWithEmail }) => {
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
@@ -29,17 +60,63 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginWi
   const widgetIdRef = useRef<string>('');
 
   useEffect(() => {
-    if (!isOpen || !TURNSTILE_ENABLED) return;
-    if (window.turnstile && turnstileRef.current) {
+    if (!isOpen) {
+      setError('');
+      setTurnstileToken('');
+      if (widgetIdRef.current && window.turnstile?.remove) {
+        try { window.turnstile.remove(widgetIdRef.current); } catch {}
+        widgetIdRef.current = '';
+      }
+      return;
+    }
+
+    if (isLogin || !TURNSTILE_ENABLED) {
+      setTurnstileToken('');
+      if (widgetIdRef.current && window.turnstile?.remove) {
+        try { window.turnstile.remove(widgetIdRef.current); } catch {}
+        widgetIdRef.current = '';
+      }
+      return;
+    }
+
+    let cancelled = false;
+    const renderWidget = () => {
+      if (cancelled || !window.turnstile || !turnstileRef.current) return false;
+      if (widgetIdRef.current && window.turnstile.remove) {
+        try { window.turnstile.remove(widgetIdRef.current); } catch {}
+        widgetIdRef.current = '';
+      }
       widgetIdRef.current = window.turnstile.render(turnstileRef.current, {
         sitekey: TURNSTILE_SITEKEY,
         callback: (token: string) => setTurnstileToken(token),
         'expired-callback': () => setTurnstileToken(''),
+        'error-callback': () => setTurnstileToken(''),
         theme: 'light',
         size: 'normal',
       });
+      return true;
+    };
+
+    if (!renderWidget()) {
+      const interval = window.setInterval(() => {
+        if (renderWidget()) {
+          window.clearInterval(interval);
+        }
+      }, 250);
+      return () => {
+        cancelled = true;
+        window.clearInterval(interval);
+      };
     }
-  }, [isOpen]);
+
+    return () => {
+      cancelled = true;
+      if (widgetIdRef.current && window.turnstile?.remove) {
+        try { window.turnstile.remove(widgetIdRef.current); } catch {}
+        widgetIdRef.current = '';
+      }
+    };
+  }, [isOpen, isLogin]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -68,7 +145,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginWi
       }
       onClose();
     } catch (err: any) {
-      setError(err.message || 'Authentication failed');
+      setError(formatAuthError(err, 'Authentication failed'));
     } finally {
       setLoading(false);
     }
@@ -81,7 +158,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginWi
       await onLoginWithGoogle();
       onClose();
     } catch (err: any) {
-      setError(err.message || 'Google authentication failed');
+      setError(formatAuthError(err, 'Google authentication failed'));
     } finally {
       setLoading(false);
     }
@@ -167,7 +244,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginWi
           <div className="mt-4 text-center">
             <button
               type="button"
-              onClick={() => setIsLogin(!isLogin)}
+              onClick={() => { setError(''); setIsLogin(!isLogin); }}
               className="text-sm text-slate-600 hover:text-teal-600 font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-teal-500 rounded px-2 py-1 transition-colors"
             >
               {isLogin ? "Don't have an account? Sign up" : "Already have an account? Log in"}

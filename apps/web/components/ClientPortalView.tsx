@@ -60,13 +60,12 @@ export const ClientPortalView: React.FC<PortalProps> = ({ invoice, onConfirmPaym
     if (!el) return;
     setIsGeneratingPdf(true);
     try {
-      const html2canvas = (await import('html2canvas')).default;
-      const { jsPDF } = await import('jspdf');
-      const canvas = await html2canvas(el, { scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff' });
-      const imgData = canvas.toDataURL('image/jpeg', 0.95);
-      const pdf = new jsPDF('p', 'mm', 'a4');
-      pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297);
-      pdf.save(`Invoice-${invoice.invoiceNumber}.pdf`);
+      const { exportElementToPdf } = await import('../utils/pdfGenerator');
+      await exportElementToPdf(el, {
+        filename: `Invoice-${invoice.invoiceNumber}.pdf`,
+        quality: 0.95,
+        scale: 2,
+      });
     } finally {
       setIsGeneratingPdf(false);
     }

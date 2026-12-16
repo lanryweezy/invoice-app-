@@ -104,6 +104,10 @@
       "destination": "/index.html"
     },
     {
+      "source": "/settings",
+      "destination": "/index.html"
+    },
+    {
       "source": "/support",
       "destination": "/index.html"
     }
