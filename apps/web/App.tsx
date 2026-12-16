@@ -20,6 +20,7 @@ import { Helmet } from 'react-helmet-async';
 import { useSubscription } from './hooks/useSubscription';
 import { useExpenses } from './hooks/useExpenses';
 import { AuthModal } from './components/AuthModal';
+import { GoogleOneTap } from './components/GoogleOneTap';
 import { useReceipts } from './hooks/useReceipts';
 import { CommandPaletteProvider } from './components/CommandPaletteProvider';
 import { getProFeatureContent } from './services/proFeatureRegistry';
@@ -848,6 +849,7 @@ const App: React.FC = () => {
         </div>
 
         {/* Global Modals */}
+        <GoogleOneTap />
         <EmailModal
           isOpen={isEmailModalOpen}
           onClose={() => setIsEmailModalOpen(false)}

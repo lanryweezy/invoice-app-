@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { 
-  auth, db, googleProvider, signInWithPopup, signOut, 
+  auth, db, googleProvider, GoogleAuthProvider, signInWithPopup, signInWithCredential, signOut, 
   onAuthStateChanged, doc, setDoc, getDoc, User, 
   createUserWithEmailAndPassword, signInWithEmailAndPassword 
 } from '../services/firebase';
@@ -24,6 +24,7 @@ interface AuthContextType {
   isPro: boolean;
   loading: boolean;
   loginWithGoogle: () => Promise<void>;
+  loginWithGoogleIdToken: (idToken: string) => Promise<void>;
   loginWithEmail: (email: string, password: string) => Promise<void>;
   signUpWithEmail: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -122,6 +123,18 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     } catch (error) {
       console.error("Google Login failed", error);
       try { trackEvent('auth_login_error', { provider: 'google', error: String(error) }); } catch {}
+      throw error;
+    }
+  };
+
+  const loginWithGoogleIdToken = async (idToken: string) => {
+    try {
+      const credential = GoogleAuthProvider.credential(idToken);
+      await signInWithCredential(auth, credential);
+      try { trackEvent('auth_login_success', { provider: 'google_one_tap' }); } catch {}
+    } catch (error) {
+      console.error("Google One Tap Login failed", error);
+      try { trackEvent('auth_login_error', { provider: 'google_one_tap', error: String(error) }); } catch {}
       throw error;
     }
   };
@@ -238,7 +251,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   return (
-    <AuthContext.Provider value={{ user, plan: effectivePlan, isStarter, isPro, loading, loginWithGoogle, loginWithEmail, signUpWithEmail, logout, upgradeToPro }}>
+    <AuthContext.Provider value={{ user, plan: effectivePlan, isStarter, isPro, loading, loginWithGoogle, loginWithGoogleIdToken, loginWithEmail, signUpWithEmail, logout, upgradeToPro }}>
       {children}
     </AuthContext.Provider>
   );
