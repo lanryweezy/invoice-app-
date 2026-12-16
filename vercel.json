@@ -105,6 +105,10 @@
       "destination": "/app.html"
     },
     {
+      "source": "/editor/:match*",
+      "destination": "/app.html"
+    },
+    {
       "source": "/branches",
       "destination": "/app.html"
     },

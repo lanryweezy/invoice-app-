@@ -52,47 +52,47 @@ const path = Astro.url.pathname;
   </head>
   <body class="bg-white min-h-screen font-sans flex flex-col text-slate-900 antialiased overflow-x-hidden selection:bg-teal-100 selection:text-teal-900">
 
-    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+    <header class="sticky top-0 z-50 bg-slate-900 border-b border-slate-800 text-white">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        <a href="/" class="flex items-center gap-2.5 shrink-0">
-          <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 7h6m0 4h6m-6 4h6M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        <a href="/" class="flex items-center gap-3 shrink-0">
+          <div class="bg-teal-500 text-white p-2 rounded-xl shadow-lg shadow-teal-900/50 ring-1 ring-white/10">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 7h6m0 4h6m-6 4h6M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
           </div>
-          <div class="flex items-baseline gap-1">
-            <span class="text-base font-bold tracking-tight text-slate-900">InvoiceApp</span>
-            <span class="text-xs font-semibold text-teal-700">.ng</span>
+          <div>
+            <p class="text-lg font-bold text-white leading-none tracking-tight">InvoiceApp</p>
+            <p class="text-[10px] uppercase tracking-widest text-teal-400 font-bold leading-none mt-1">.ng</p>
           </div>
         </a>
 
         <nav aria-label="Primary" class="hidden md:flex items-center gap-6">
           <a
             href="/templates"
-            class={`text-sm font-medium transition-colors ${path.startsWith('/templates') ? 'text-slate-900' : 'text-slate-600 hover:text-slate-900'}`}
+            class={`text-sm font-medium transition-colors ${path.startsWith('/templates') ? 'text-white' : 'text-slate-300 hover:text-white'}`}
           >Templates</a>
           <a
             href="/tools"
-            class={`text-sm font-medium transition-colors ${path.startsWith('/tools') ? 'text-slate-900' : 'text-slate-600 hover:text-slate-900'}`}
+            class={`text-sm font-medium transition-colors ${path.startsWith('/tools') ? 'text-white' : 'text-slate-300 hover:text-white'}`}
           >Free Tools</a>
           <a
             href="/integrations"
-            class="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors"
+            class="text-sm font-medium text-slate-300 hover:text-white transition-colors"
           >Integrations</a>
           <a
             href="/blog"
-            class={`text-sm font-medium transition-colors ${path.startsWith('/blog') ? 'text-slate-900' : 'text-slate-600 hover:text-slate-900'}`}
+            class={`text-sm font-medium transition-colors ${path.startsWith('/blog') ? 'text-white' : 'text-slate-300 hover:text-white'}`}
           >Guides</a>
         </nav>
 
         <div class="flex items-center gap-2 sm:gap-3">
           <a
             href="/editor?auth=1"
-            class="hidden sm:inline-flex text-sm font-medium text-slate-600 hover:text-slate-900 px-3 py-2 transition-colors"
+            class="hidden sm:inline-flex text-sm font-medium text-slate-300 hover:text-white px-3 py-2 transition-colors"
           >Sign in</a>
           <a
             href="/editor"
-            class="inline-flex items-center justify-center px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap"
+            class="inline-flex items-center justify-center px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-bold text-slate-950 bg-teal-400 hover:bg-teal-300 rounded-lg transition-colors whitespace-nowrap"
           >Create Invoice</a>
           <button
             id="mobile-menu-btn"
@@ -100,7 +100,7 @@ const path = Astro.url.pathname;
             aria-label="Toggle navigation menu"
             aria-expanded="false"
             aria-controls="mobile-menu"
-            class="md:hidden p-2 -mr-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors"
+            class="md:hidden p-2 -mr-1 text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg transition-colors"
           >
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -109,15 +109,15 @@ const path = Astro.url.pathname;
         </div>
       </div>
 
-      <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-200 px-4 py-3 shadow-lg">
-        <nav aria-label="Mobile" class="flex flex-col divide-y divide-slate-100">
-          <a href="/editor" class="py-3 text-sm font-semibold text-teal-700">Open Invoice Editor</a>
-          <a href="/templates" class="py-3 text-sm font-medium text-slate-700 hover:text-slate-900">Industry Templates</a>
-          <a href="/tools/vat-wht-calculator" class="py-3 text-sm font-medium text-slate-700 hover:text-slate-900">VAT (7.5%) &amp; WHT Calculator</a>
-          <a href="/tools/nrs-tin-validator" class="py-3 text-sm font-medium text-slate-700 hover:text-slate-900">NRS TIN &amp; IRN Validator</a>
-          <a href="/integrations" class="py-3 text-sm font-medium text-slate-700 hover:text-slate-900">Integrations &amp; Webhooks</a>
-          <a href="/blog" class="py-3 text-sm font-medium text-slate-700 hover:text-slate-900">Tax &amp; Invoicing Guides</a>
-          <a href="/editor?auth=1" class="py-3 text-sm font-semibold text-slate-900">Sign in / Create Account</a>
+      <div id="mobile-menu" class="hidden md:hidden bg-slate-900 border-t border-slate-800 px-4 py-3 shadow-xl">
+        <nav aria-label="Mobile" class="flex flex-col divide-y divide-slate-800">
+          <a href="/editor" class="py-3 text-sm font-bold text-teal-400">Open Invoice Editor</a>
+          <a href="/templates" class="py-3 text-sm font-medium text-slate-200 hover:text-white">Industry Templates</a>
+          <a href="/tools/vat-wht-calculator" class="py-3 text-sm font-medium text-slate-200 hover:text-white">VAT (7.5%) &amp; WHT Calculator</a>
+          <a href="/tools/nrs-tin-validator" class="py-3 text-sm font-medium text-slate-200 hover:text-white">NRS TIN &amp; IRN Validator</a>
+          <a href="/integrations" class="py-3 text-sm font-medium text-slate-200 hover:text-white">Integrations &amp; Webhooks</a>
+          <a href="/blog" class="py-3 text-sm font-medium text-slate-200 hover:text-white">Tax &amp; Invoicing Guides</a>
+          <a href="/editor?auth=1" class="py-3 text-sm font-bold text-white">Sign in / Create Account</a>
         </nav>
       </div>
     </header>
@@ -131,6 +131,12 @@ const path = Astro.url.pathname;
             const isHidden = menu.classList.toggle('hidden');
             btn.setAttribute('aria-expanded', String(!isHidden));
           });
+        }
+        // Ensure any previously installed PWA service worker updates so /editor is never hijacked
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.getRegistrations().then(function (regs) {
+            regs.forEach(function (reg) { reg.update(); });
+          }).catch(function () {});
         }
       })();
     </script>
