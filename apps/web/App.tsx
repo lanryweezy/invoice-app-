@@ -772,6 +772,7 @@ const App: React.FC = () => {
                 element={
                   <div className="p-4 sm:p-8 h-full overflow-y-auto">
                     <IntegrationsView
+                      invoices={savedInvoices}
                       onUpgrade={() => {
                         setPricingModalContent({ title: 'Unlock Integrations', message: 'Upgrade to Pro to connect payment gateways, accounting software, and more.' });
                         setIsPricingModalOpen(true);
