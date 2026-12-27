@@ -1,5 +1,6 @@
 
 import { trackEvent } from '../utils/analytics';
+import { toast } from 'sonner';
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import type { Invoice, LineItem, Currency, InvoiceStatus, Client } from '../types';
 import { getCurrencyFormatter } from '../utils/formatters';
@@ -373,11 +374,11 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = React.memo(({ invoice, up
     if (file) {
         const validTypes = ['image/jpeg', 'image/png'];
         if (!validTypes.includes(file.type)) {
-            alert("Invalid file type. Only PNG and JPG are allowed.");
+            toast.error("Invalid file type. Only PNG and JPG are allowed.");
             return;
         }
         if (file.size > 5 * 1024 * 1024) {
-            alert("File size too large. Please upload a logo under 5MB.");
+            toast.error("File size too large. Please upload a logo under 5MB.");
             return;
         }
 

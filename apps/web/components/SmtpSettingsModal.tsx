@@ -1,4 +1,4 @@
-﻿import { Tooltip, InfoIcon } from './Tooltip';
+import { Tooltip, InfoIcon } from './Tooltip';
 import React, { useState, useEffect } from "react";
 import { doc, getDoc, updateDoc } from "firebase/firestore";
 import { db, auth } from "../services/firebase";
@@ -33,7 +33,7 @@ interface Preset {
 const PRESETS: Preset[] = [
   {
     name: "Gmail",
-    icon: "âœ‰ï¸",
+    icon: "GM",
     host: "smtp.gmail.com",
     port: "587",
     helpUrl: "https://myaccount.google.com/apppasswords",
@@ -46,7 +46,7 @@ const PRESETS: Preset[] = [
   },
   {
     name: "Outlook / 365",
-    icon: "📨",
+    icon: "OL",
     host: "smtp.office365.com",
     port: "587",
     helpUrl: "https://support.microsoft.com/en-us/office",
@@ -58,7 +58,7 @@ const PRESETS: Preset[] = [
   },
   {
     name: "Yahoo",
-    icon: "📬",
+    icon: "YH",
     host: "smtp.mail.yahoo.com",
     port: "587",
     helpUrl:
@@ -71,7 +71,7 @@ const PRESETS: Preset[] = [
   },
   {
     name: "Zoho",
-    icon: "📮",
+    icon: "ZH",
     host: "smtp.zoho.com",
     port: "587",
     helpUrl: "https://www.zoho.com/mail/help/smtp-authentication.html",
@@ -83,7 +83,7 @@ const PRESETS: Preset[] = [
   },
   {
     name: "Custom",
-    icon: "âš™ï¸",
+    icon: "CU",
     host: "",
     port: "587",
     helpUrl: "",

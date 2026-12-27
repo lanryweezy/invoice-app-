@@ -19,6 +19,24 @@ function resolveUid(data) {
     return field ? field.value : null;
 }
 
+const PLAN_PRICES_KOBO = {
+    starter: { monthly: 99000, yearly: 990000 },
+    pro: { monthly: 500000, yearly: 4800000 },
+};
+
+function resolveBillingMeta(data) {
+    const meta = (data && data.metadata) || {};
+    const fields = Array.isArray(meta.custom_fields) ? meta.custom_fields : [];
+    const findField = (name) => {
+        const f = fields.find(x => x && x.variable_name === name);
+        return f ? String(f.value).toLowerCase() : '';
+    };
+    const rawTier = (meta.tier ? String(meta.tier).toLowerCase() : findField('tier')) || '';
+    const rawCycle = (meta.plan ? String(meta.plan).toLowerCase() : findField('plan')) || 'monthly';
+    const cycle = rawCycle === 'yearly' ? 'yearly' : 'monthly';
+    return { rawTier, cycle };
+}
+
 // Reverse-lookup a uid from a Paystack customer code (used by refund/cancellation events
 // that don't carry our metadata).
 async function uidFromCustomer(db, data) {
@@ -90,15 +108,43 @@ exports.paystackWebhook = functions.runWith({ secrets: ["PAYSTACK_SECRET_KEY"] }
                     console.error('charge.success missing uid', { reference });
                     return res.status(200).send('No uid');
                 }
-                // Re-verify against Paystack before granting Pro.
+                // Re-verify against Paystack before granting paid plan.
                 const verified = await verifyTransaction(reference);
                 if (!verified || verified.status !== 'success') {
                     console.error('Transaction verification failed', { reference });
                     return res.status(200).send('Unverified');
                 }
+                const { rawTier, cycle } = resolveBillingMeta(verified.metadata ? verified : data);
+                const paidKobo = Number(verified.amount) || 0;
+                const currency = String(verified.currency || 'NGN').toUpperCase();
+
+                let grantedPlan = null;
+                if (currency === 'NGN') {
+                    if (rawTier === 'starter' && paidKobo >= PLAN_PRICES_KOBO.starter[cycle]) {
+                        grantedPlan = 'starter';
+                    } else if ((rawTier === 'pro' || !rawTier) && paidKobo >= PLAN_PRICES_KOBO.pro[cycle]) {
+                        grantedPlan = 'pro';
+                    } else if (!rawTier && paidKobo >= PLAN_PRICES_KOBO.starter[cycle]) {
+                        grantedPlan = 'starter';
+                    }
+                }
+
+                if (!grantedPlan) {
+                    console.error('Payment amount did not match any valid plan tier', {
+                        reference,
+                        uid,
+                        rawTier,
+                        cycle,
+                        paidKobo,
+                        currency,
+                    });
+                    return res.status(200).send('Invalid amount');
+                }
+
                 const customerCode = data.customer && data.customer.customer_code;
                 await db.collection('users').doc(uid).set({
-                    plan: 'pro',
+                    plan: grantedPlan,
+                    planType: cycle,
                     paystackRef: reference,
                     paystackCustomerCode: customerCode || null,
                 }, { merge: true });

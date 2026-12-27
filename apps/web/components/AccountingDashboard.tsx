@@ -445,7 +445,7 @@ export const AccountingDashboard: React.FC<AccountingDashboardProps> = ({ invoic
                   <div key={exp.id} className="flex justify-between items-center p-3 bg-slate-50 rounded-xl border border-slate-100">
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-8 h-8 bg-slate-200 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <span className="text-xs">{exp.category === 'Software' ? 'ðŸ’»' : exp.category === 'Marketing' ? 'ðŸ“¢' : exp.category === 'Travel' ? 'âœˆï¸' : 'ðŸ“‹'}</span>
+                        <span className="text-[10px] font-bold text-slate-600">{exp.category === 'Software' ? 'SW' : exp.category === 'Marketing' ? 'MK' : exp.category === 'Travel' ? 'TR' : 'EX'}</span>
                       </div>
                       <div className="min-w-0">
                         <p className="font-bold text-slate-900 text-sm truncate">{exp.description}</p>

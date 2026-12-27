@@ -58,5 +58,26 @@ service cloud.firestore {
       allow delete: if request.auth != null
         && resource.data.uid == request.auth.uid;
     }
+
+    // ============================================================
+    // CLIENT PORTAL LINKS — Readable by exact unguessable token
+    // only (no collection listing), writable by owner.
+    // ============================================================
+    match /portalLinks/{token} {
+      // Allow reading a single document by its 64-char token (never allow listing)
+      allow get: if token.size() >= 32;
+      allow list: if false;
+
+      // Authenticated owner creates or updates their own portal link
+      allow create: if request.auth != null
+        && request.resource.data.ownerUid == request.auth.uid;
+
+      // Owner can update/delete, OR a client can record offline payment confirmation fields only
+      allow update: if (request.auth != null && resource.data.ownerUid == request.auth.uid)
+        || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['paymentConfirmedByClient', 'paymentConfirmedAt']);
+
+      allow delete: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid;
+    }
   }
 }

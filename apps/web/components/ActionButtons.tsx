@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { toast } from 'sonner';
 import { DownloadIcon, MailIcon, WhatsAppIcon, XIcon, ShareIcon } from './Icons';
 import { trackEvent } from '../utils/analytics';
 import { createPortalLink } from '../utils/portalLinks';
@@ -47,7 +48,7 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
             trackEvent('share_link', { invoice_number: invoiceNumber });
             setTimeout(() => setLinkCopied(false), 2000);
         } catch {
-            window.prompt('Copy this link:', link);
+            toast.error('Could not copy link automatically. Try sharing via WhatsApp.');
         }
     };
 

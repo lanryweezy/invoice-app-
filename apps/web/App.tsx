@@ -48,7 +48,7 @@ const ClientPortalView = React.lazy(() => import('./components/ClientPortalView'
 const InvoiceHistoryDrawer = React.lazy(() => import('./components/InvoiceHistoryDrawer').then(m => ({ default: m.InvoiceHistoryDrawer })));
 const NrsClearanceModal = React.lazy(() => import('./components/NrsClearanceModal').then(m => ({ default: m.NrsClearanceModal })));
 
-import { getPortalLink } from './utils/portalLinks';
+import { getPortalLink, fetchPortalLink, confirmPortalPayment } from './utils/portalLinks';
 import { getSEOTemplate } from './data/seoTemplates';
 import { getLastAuthHint } from './utils/authMemory';
 
@@ -67,14 +67,50 @@ const TemplatePageRoute: React.FC<{ onGoHome: () => void }> = ({ onGoHome }) => 
 const ClientPortalRoute: React.FC<{
   savedInvoices: Invoice[];
   currentInvoice: Invoice;
-  onConfirmPayment: (inv: Invoice) => void;
+  onConfirmPayment: (inv: Invoice, token: string) => void;
 }> = ({ savedInvoices, currentInvoice, onConfirmPayment }) => {
   const { token = '' } = useParams<{ token: string }>();
-  const stored = getPortalLink(token);
-  const resolvedInvoice: Invoice | undefined =
-    stored?.invoice ||
-    savedInvoices.find((i) => i.portalToken === token || (stored?.invoiceNumber && i.invoiceNumber === stored.invoiceNumber)) ||
-    (currentInvoice.portalToken === token ? currentInvoice : undefined);
+  const [loadingPortal, setLoadingPortal] = useState(true);
+  const [resolvedInvoice, setResolvedInvoice] = useState<Invoice | undefined>(() => {
+    const stored = getPortalLink(token);
+    return (
+      stored?.invoice ||
+      savedInvoices.find((i) => i.portalToken === token || (stored?.invoiceNumber && i.invoiceNumber === stored.invoiceNumber)) ||
+      (currentInvoice.portalToken === token ? currentInvoice : undefined)
+    );
+  });
+
+  useEffect(() => {
+    let active = true;
+    if (resolvedInvoice) {
+      setLoadingPortal(false);
+      return;
+    }
+    fetchPortalLink(token)
+      .then((record) => {
+        if (!active) return;
+        if (record?.invoice) {
+          setResolvedInvoice({
+            ...record.invoice,
+            paymentConfirmedByClient: record.paymentConfirmedByClient || record.invoice.paymentConfirmedByClient,
+          });
+        }
+      })
+      .finally(() => {
+        if (active) setLoadingPortal(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [token, resolvedInvoice]);
+
+  if (loadingPortal) {
+    return (
+      <div className="min-h-full flex items-center justify-center bg-slate-50 p-6 text-sm text-slate-500">
+        Loading invoice...
+      </div>
+    );
+  }
 
   if (!resolvedInvoice) {
     return (
@@ -82,7 +118,7 @@ const ClientPortalRoute: React.FC<{
         <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200 p-8 text-center shadow-sm">
           <h2 className="text-xl font-bold text-slate-900 mb-2">Invoice Link Not Found</h2>
           <p className="text-sm text-slate-500 mb-6">
-            This client portal link may have expired or was generated on another device before cloud sync.
+            This client portal link may have expired or was not synced to the cloud. Ask the sender to sign in and re-share the link.
           </p>
           <a href="/editor" className="inline-block px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold rounded-lg">
             Create an Invoice
@@ -96,7 +132,7 @@ const ClientPortalRoute: React.FC<{
     <div className="h-full overflow-y-auto">
       <ClientPortalView
         invoice={resolvedInvoice}
-        onConfirmPayment={() => onConfirmPayment(resolvedInvoice)}
+        onConfirmPayment={() => onConfirmPayment(resolvedInvoice, token)}
       />
     </div>
   );
@@ -148,9 +184,10 @@ const App: React.FC = () => {
   const [isTermsModalOpen, setIsTermsModalOpen] = useState(false);
   const [pricingModalContent, setPricingModalContent] = useState({ title: 'Upgrade to Pro', message: 'Unlock advanced features to supercharge your business.' });
 
-  // NRS Compliance & History Drawer State
+  // NRS Compliance, History & Mobile Nav State
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [isNrsModalOpen, setIsNrsModalOpen] = useState(false);
+  const [isMobileMoreOpen, setIsMobileMoreOpen] = useState(false);
 
   const showToast = useCallback((message: string, type: 'success' | 'error' = 'success') => {
     if (type === 'error') {
@@ -817,20 +854,21 @@ const App: React.FC = () => {
                   <ClientPortalRoute
                     savedInvoices={savedInvoices}
                     currentInvoice={invoice}
-                    onConfirmPayment={(paidInv) => {
+                    onConfirmPayment={(paidInv, portalToken) => {
                       const updated: Invoice = {
                         ...paidInv,
                         status: 'Paid',
                         paymentConfirmedByClient: true,
                         paymentConfirmedAt: new Date().toISOString(),
                       };
+                      confirmPortalPayment(portalToken).catch(() => {});
                       saveInvoice(updated);
                       if (paidInv.invoiceNumber === invoice.invoiceNumber) {
                         setInvoice(updated);
                       }
                       addReceipt({
                         invoiceNumber: updated.invoiceNumber,
-                        paymentMethod: 'Client Portal Payment',
+                        paymentMethod: 'Client Portal Transfer',
                         transactionReference: `PORTAL-${Date.now()}`,
                         paymentDate: getTodayISODate(),
                         amountPaid: updated.total || 0,
@@ -847,6 +885,132 @@ const App: React.FC = () => {
             </Suspense>
           </div>
         </div>
+
+        {/* Mobile Bottom Navigation Bar */}
+        <nav
+          aria-label="Mobile navigation"
+          className="lg:hidden flex-none bg-white border-t border-slate-200 px-2 py-1.5 grid grid-cols-5 gap-1 z-40"
+        >
+          <NavLink
+            to="/editor"
+            className={({ isActive }) =>
+              `flex flex-col items-center justify-center py-1 rounded-lg text-[11px] font-semibold ${
+                isActive ? 'text-teal-700 bg-teal-50' : 'text-slate-500'
+              }`
+            }
+          >
+            <EditIcon className="w-4 h-4 mb-0.5" />
+            Editor
+          </NavLink>
+          <button
+            type="button"
+            onClick={() => setIsHistoryOpen(true)}
+            className="flex flex-col items-center justify-center py-1 rounded-lg text-[11px] font-semibold text-slate-500 hover:text-slate-900"
+          >
+            <svg className="w-4 h-4 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            History
+          </button>
+          <NavLink
+            to="/receipts"
+            className={({ isActive }) =>
+              `flex flex-col items-center justify-center py-1 rounded-lg text-[11px] font-semibold ${
+                isActive ? 'text-teal-700 bg-teal-50' : 'text-slate-500'
+              }`
+            }
+          >
+            <svg className="w-4 h-4 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
+            </svg>
+            Receipts
+          </NavLink>
+          <NavLink
+            to="/accounting"
+            className={({ isActive }) =>
+              `flex flex-col items-center justify-center py-1 rounded-lg text-[11px] font-semibold ${
+                isActive ? 'text-teal-700 bg-teal-50' : 'text-slate-500'
+              }`
+            }
+          >
+            <svg className="w-4 h-4 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            Accounts
+          </NavLink>
+          <button
+            type="button"
+            onClick={() => setIsMobileMoreOpen(true)}
+            className="flex flex-col items-center justify-center py-1 rounded-lg text-[11px] font-semibold text-slate-500 hover:text-slate-900"
+          >
+            <svg className="w-4 h-4 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            More
+          </button>
+        </nav>
+
+        {/* Mobile More Drawer */}
+        {isMobileMoreOpen && (
+          <div
+            className="lg:hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end"
+            role="dialog"
+            aria-modal="true"
+            aria-label="More navigation options"
+            onClick={() => setIsMobileMoreOpen(false)}
+          >
+            <div
+              className="w-full bg-white rounded-t-2xl p-5 space-y-2 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+                <span className="text-sm font-bold text-slate-900">More Tools</span>
+                <button
+                  type="button"
+                  onClick={() => setIsMobileMoreOpen(false)}
+                  className="text-xs font-semibold text-slate-500 px-2 py-1"
+                >
+                  Close
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => { setIsMobileMoreOpen(false); setIsNrsModalOpen(true); }}
+                className="w-full text-left px-4 py-3 rounded-xl bg-teal-50 text-teal-800 text-sm font-bold"
+              >
+                NRS MBS e-Invoice Clearance
+              </button>
+              <button
+                type="button"
+                onClick={() => { setIsMobileMoreOpen(false); navigate('/recurring'); }}
+                className="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-50 text-slate-800 text-sm font-semibold"
+              >
+                Recurring Invoices
+              </button>
+              <button
+                type="button"
+                onClick={() => { setIsMobileMoreOpen(false); navigate('/integrations'); }}
+                className="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-50 text-slate-800 text-sm font-semibold"
+              >
+                Integrations &amp; Webhooks
+              </button>
+              <button
+                type="button"
+                onClick={() => { setIsMobileMoreOpen(false); navigate('/settings'); }}
+                className="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-50 text-slate-800 text-sm font-semibold"
+              >
+                Account &amp; Profile Settings
+              </button>
+              <button
+                type="button"
+                onClick={() => { setIsMobileMoreOpen(false); setIsPricingModalOpen(true); }}
+                className="w-full text-left px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-bold"
+              >
+                Plans &amp; Upgrade (from NGN 990/mo)
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Global Modals */}
         <GoogleOneTap />

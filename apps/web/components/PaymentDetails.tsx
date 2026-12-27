@@ -1,5 +1,6 @@
 
 import React, { useState, useCallback, useMemo } from 'react';
+import { toast } from 'sonner';
 import type { Invoice } from '../types';
 import { formatCurrency } from '../utils/formatters';
 
@@ -52,7 +53,7 @@ const PaymentDetails: React.FC<PaymentDetailsProps> = React.memo(({ invoice, upd
       setCopiedField(field);
       setTimeout(() => setCopiedField(null), 2000);
     } catch {
-      window.prompt('Copy this:', text);
+      toast.error('Could not copy to clipboard');
     }
   }, []);
 

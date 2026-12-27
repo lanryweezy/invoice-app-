@@ -109,10 +109,6 @@
       "destination": "/app.html"
     },
     {
-      "source": "/branches",
-      "destination": "/app.html"
-    },
-    {
       "source": "/accounting",
       "destination": "/app.html"
     },
