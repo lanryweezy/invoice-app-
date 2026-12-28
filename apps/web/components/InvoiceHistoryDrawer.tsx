@@ -12,6 +12,7 @@ interface InvoiceHistoryDrawerProps {
   currentInvoiceNumber: string;
   onSelectInvoice: (invoice: Invoice) => void;
   onDuplicateInvoice: (invoice: Invoice) => void;
+  onIssueCreditNote?: (invoice: Invoice) => void;
   onMarkPaid: (invoice: Invoice) => void;
 }
 
@@ -22,9 +23,11 @@ export const InvoiceHistoryDrawer: React.FC<InvoiceHistoryDrawerProps> = ({
   currentInvoiceNumber,
   onSelectInvoice,
   onDuplicateInvoice,
+  onIssueCreditNote,
   onMarkPaid,
 }) => {
   const [search, setSearch] = useState('');
+  const [proofInvoice, setProofInvoice] = useState<Invoice | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -218,6 +221,28 @@ export const InvoiceHistoryDrawer: React.FC<InvoiceHistoryDrawerProps> = ({
                     >
                       Portal Link
                     </button>
+                    {inv.paymentProofImage && (
+                      <button
+                        type="button"
+                        onClick={() => setProofInvoice(inv)}
+                        className="px-2.5 py-1 text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-md transition-colors"
+                      >
+                        View Proof
+                      </button>
+                    )}
+                    {onIssueCreditNote && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onIssueCreditNote(inv);
+                          onClose();
+                        }}
+                        className="px-2.5 py-1 text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 rounded-md transition-colors"
+                        title="Issue an NRS UBL 381 Credit Note referencing this invoice"
+                      >
+                        Credit Note
+                      </button>
+                    )}
                   </div>
                 </div>
               );
@@ -225,6 +250,53 @@ export const InvoiceHistoryDrawer: React.FC<InvoiceHistoryDrawerProps> = ({
           )}
         </div>
       </div>
+
+      {proofInvoice && proofInvoice.paymentProofImage && (
+        <div
+          className="fixed inset-0 z-[60] bg-slate-900/75 flex items-center justify-center p-4"
+          onClick={() => setProofInvoice(null)}
+        >
+          <div
+            className="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900">Transfer Proof — #{proofInvoice.invoiceNumber}</h3>
+                {proofInvoice.paymentReference && (
+                  <p className="text-xs font-mono text-teal-700">Ref: {proofInvoice.paymentReference}</p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setProofInvoice(null)}
+                className="text-xs font-semibold text-slate-500 hover:text-slate-900"
+              >
+                Close
+              </button>
+            </div>
+            <img
+              src={proofInvoice.paymentProofImage}
+              alt={`Transfer receipt for invoice ${proofInvoice.invoiceNumber}`}
+              className="w-full max-h-[60vh] object-contain rounded-xl border border-slate-200 bg-slate-50"
+            />
+            {proofInvoice.status !== 'Paid' && (
+              <button
+                type="button"
+                onClick={() => {
+                  const target = proofInvoice;
+                  setProofInvoice(null);
+                  onMarkPaid(target);
+                  onClose();
+                }}
+                className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl"
+              >
+                Approve &amp; Issue Payment Receipt
+              </button>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

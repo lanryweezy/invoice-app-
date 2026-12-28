@@ -1157,6 +1157,25 @@ const App: React.FC = () => {
                 navigate('/editor');
                 showToast(`Duplicated as Invoice #${nextNum}`);
               }}
+              onIssueCreditNote={(inv) => {
+                const cnNumber = `CN-${(inv.invoiceNumber || '001').replace(/^CN-/i, '')}`;
+                setInvoice({
+                  ...inv,
+                  id: undefined,
+                  invoiceNumber: cnNumber,
+                  issueDate: getTodayISODate(),
+                  status: 'Draft',
+                  invoiceTypeCode: '381',
+                  notes: `Credit Note (UBL 381) reversing Invoice #${inv.invoiceNumber}${inv.nrsIrn ? ` (Original IRN: ${inv.nrsIrn})` : ''}.`,
+                  nrsIrn: undefined,
+                  nrsCsid: undefined,
+                  nrsQrData: undefined,
+                  nrsClearedAt: undefined,
+                  nrsStatus: 'None',
+                });
+                navigate('/editor');
+                showToast(`Created NRS UBL 381 Credit Note #${cnNumber}`);
+              }}
               onMarkPaid={(inv) => {
                 setInvoice({ ...inv, status: 'Paid' });
                 setIsPaymentModalOpen(true);

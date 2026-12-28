@@ -1,6 +1,7 @@
 
 import { trackEvent } from '../utils/analytics';
 import { toast } from 'sonner';
+import { loadLocalIntegrationConfigs } from '../services/integrationsService';
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import type { Invoice, LineItem, Currency, InvoiceStatus, Client } from '../types';
 import { getCurrencyFormatter } from '../utils/formatters';
@@ -135,7 +136,7 @@ const RichTextarea: React.FC<{
                 <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">{label}</label>
                 <button
                     type="button"
-                    onClick={() => insertAtCursor('• ')}
+                    onClick={() => insertAtCursor('â€¢ ')}
                     aria-label="Add bullet point"
                     className="flex items-center gap-1 text-[10px] font-bold text-teal-600 bg-teal-50 hover:bg-teal-100 px-2 py-0.5 rounded border border-teal-100 focus-visible:ring-2 focus-visible:ring-teal-500 focus:outline-none transition-colors"
                 >
@@ -182,7 +183,7 @@ const CollapsibleSection: React.FC<{ title: string; children: React.ReactNode; d
     );
 });
 
-// ⚡ Bolt: Extract LineItem to a memoized component to avoid expensive O(N) re-renders of the entire list when only one item changes
+// âš¡ Bolt: Extract LineItem to a memoized component to avoid expensive O(N) re-renders of the entire list when only one item changes
 const LineItemRow = React.memo(({ item, index, currencySymbol, currencyFormatter, onChange, onRemove }: {
     item: LineItem;
     index: number;
@@ -293,8 +294,8 @@ const LineItemRow = React.memo(({ item, index, currencySymbol, currencyFormatter
     );
 });
 
-// ⚡ Bolt: Wrap InvoiceForm in React.memo to prevent unnecessary re-renders when parent state (like modals) changes
-// ⚡ Bolt: Move static arrays outside of component to avoid recreation on every render
+// âš¡ Bolt: Wrap InvoiceForm in React.memo to prevent unnecessary re-renders when parent state (like modals) changes
+// âš¡ Bolt: Move static arrays outside of component to avoid recreation on every render
 const nigerianBanks = [
     "Access Bank", "Access Bank (Diamond)", "ALAT by WEMA", "ASO Savings and Loans", "Bowen Microfinance Bank",
     "Carbon", "CEMCS Microfinance Bank", "Citibank Nigeria", "Ecobank Nigeria", "Ekondo Microfinance Bank",
@@ -421,7 +422,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = React.memo(({ invoice, up
     }
   }, [invoice.user, updateInvoice]);
 
-  // ⚡ Bolt: Memoize savedClients to a map for O(1) lookups rather than O(N) Array.find
+  // âš¡ Bolt: Memoize savedClients to a map for O(1) lookups rather than O(N) Array.find
   const savedClientsMap = useMemo(() => {
       const map = new Map<string, Client>();
       for (const client of savedClients) {
@@ -430,7 +431,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = React.memo(({ invoice, up
       return map;
   }, [savedClients]);
 
-  // ⚡ Bolt: Memoize businessProfiles to a map for O(1) lookups rather than O(N) Array.find
+  // âš¡ Bolt: Memoize businessProfiles to a map for O(1) lookups rather than O(N) Array.find
   const businessProfilesMap = useMemo(() => {
       const map = new Map<string, any>();
       for (const profile of businessProfiles) {
@@ -468,8 +469,68 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = React.memo(({ invoice, up
   }, [invoice.taxRate, updateInvoice]);
 
   const currencyFormatter = useMemo(() => getCurrencyFormatter(invoice.currency, 'en-US'), [invoice.currency]);
+
+  const [quickMode, setQuickMode] = useState<boolean>(() => {
+      try {
+          return localStorage.getItem('invoiceapp_form_mode') === 'quick';
+      } catch {
+          return false;
+      }
+  });
+
+  const toggleFormMode = useCallback((isQuick: boolean) => {
+      setQuickMode(isQuick);
+      try {
+          localStorage.setItem('invoiceapp_form_mode', isQuick ? 'quick' : 'full');
+      } catch {}
+  }, []);
+
+  const savedIntegrationDefaults = useMemo(() => {
+      const cfgs = loadLocalIntegrationConfigs();
+      const moniepoint = cfgs['moniepoint']?.enabled ? cfgs['moniepoint'].fields : null;
+      const paystack = cfgs['paystack']?.enabled ? cfgs['paystack'].fields : null;
+      const flutterwave = cfgs['flutterwave']?.enabled ? cfgs['flutterwave'].fields : null;
+      const opay = cfgs['opay']?.enabled ? cfgs['opay'].fields : null;
+      const hasAny = Boolean(moniepoint?.accountNumber || paystack?.paymentPageUrl || flutterwave?.paymentLink || opay?.paymentLink);
+      return { moniepoint, paystack, flutterwave, opay, hasAny };
+  }, []);
+
+  const applySavedPaymentIntegrations = useCallback(() => {
+      const { moniepoint, paystack, flutterwave, opay } = savedIntegrationDefaults;
+      const nextUser = { ...invoice.user };
+      const applied: string[] = [];
+
+      if (moniepoint?.accountNumber) {
+          nextUser.bankName = 'Moniepoint MFB';
+          nextUser.accountNumber = moniepoint.accountNumber;
+          if (!nextUser.name && moniepoint.accountName) {
+              nextUser.name = moniepoint.accountName;
+          }
+          applied.push('Moniepoint');
+      }
+      if (paystack?.paymentPageUrl) {
+          nextUser.paymentLink = paystack.paymentPageUrl;
+          nextUser.paymentGateway = 'Paystack';
+          applied.push('Paystack');
+      } else if (flutterwave?.paymentLink) {
+          nextUser.paymentLink = flutterwave.paymentLink;
+          nextUser.paymentGateway = 'Flutterwave';
+          applied.push('Flutterwave');
+      } else if (opay?.paymentLink) {
+          nextUser.paymentLink = opay.paymentLink;
+          nextUser.paymentGateway = 'OPay';
+          applied.push('OPay');
+      }
+
+      if (applied.length > 0) {
+          updateInvoice('user', nextUser);
+          toast.success(`Applied ${applied.join(' + ')} details from Integrations`);
+      } else {
+          toast.info('Connect Paystack or Moniepoint in Integrations to auto-fill payment details.');
+      }
+  }, [savedIntegrationDefaults, invoice.user, updateInvoice]);
   
-  // ⚡ Bolt: Memoize currency symbol to avoid expensive toLocaleString calls on every render (~0.6ms)
+  // âš¡ Bolt: Memoize currency symbol to avoid expensive toLocaleString calls on every render (~0.6ms)
   const currencySymbol = useMemo(() => {
       return (0).toLocaleString('en-US', { style: 'currency', currency: invoice.currency, minimumFractionDigits: 0, maximumFractionDigits: 0 }).replace(/\d/g, '').trim();
   }, [invoice.currency]);
@@ -479,6 +540,190 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = React.memo(({ invoice, up
         <datalist id="nigerian-banks">
             {nigerianBanks.map(bank => <option key={bank} value={bank} />)}
         </datalist>
+
+        {/* Quick Mode vs Full Mode Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+          <div className="inline-flex rounded-lg bg-white border border-slate-200 p-0.5">
+            <button
+              type="button"
+              onClick={() => toggleFormMode(true)}
+              className={`px-3 py-1 text-xs font-bold rounded-md transition-colors ${
+                quickMode ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Quick Mode
+            </button>
+            <button
+              type="button"
+              onClick={() => toggleFormMode(false)}
+              className={`px-3 py-1 text-xs font-bold rounded-md transition-colors ${
+                !quickMode ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Full Mode
+            </button>
+          </div>
+
+          {savedIntegrationDefaults.hasAny && (
+            <button
+              type="button"
+              onClick={applySavedPaymentIntegrations}
+              className="px-2.5 py-1 text-[11px] font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg transition-colors"
+            >
+              Apply Saved Bank / Gateway
+            </button>
+          )}
+        </div>
+
+        {quickMode ? (
+          <div className="space-y-4">
+            <div className="p-4 bg-white border border-slate-200 rounded-xl space-y-3">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">1. Your Business &amp; Bank</p>
+              <InputField
+                label="Business Name"
+                name="name"
+                value={invoice.user.name}
+                onChange={handleUserChange}
+                placeholder="e.g. Street Heart Technologies"
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <InputField
+                  label="Bank Name"
+                  name="bankName"
+                  value={invoice.user.bankName}
+                  onChange={handleUserChange}
+                  placeholder="e.g. GTBank, Moniepoint"
+                  list="nigerian-banks"
+                />
+                <InputField
+                  label="Account Number"
+                  name="accountNumber"
+                  value={invoice.user.accountNumber}
+                  onChange={handleUserChange}
+                  placeholder="0123456789"
+                />
+              </div>
+            </div>
+
+            <div className="p-4 bg-white border border-slate-200 rounded-xl space-y-3">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">2. Bill To (Client)</p>
+                {savedClients.length > 0 && (
+                  <select
+                    onChange={handleSelectClient}
+                    defaultValue=""
+                    className="text-xs font-semibold text-teal-700 bg-teal-50 border border-teal-200 rounded-md px-2 py-1"
+                  >
+                    <option value="" disabled>Load Client...</option>
+                    {savedClients.map((c, i) => (
+                      <option key={`${c.name}-${i}`} value={c.name}>{c.name}</option>
+                    ))}
+                  </select>
+                )}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <InputField
+                  label="Client Name"
+                  name="name"
+                  value={invoice.client.name}
+                  onChange={handleClientChange}
+                  placeholder="e.g. Acme Nigeria Ltd"
+                />
+                <InputField
+                  label="Client Email (optional)"
+                  name="email"
+                  type="email"
+                  value={invoice.client.email}
+                  onChange={handleClientChange}
+                  placeholder="accounts@client.ng"
+                />
+              </div>
+            </div>
+
+            <div className="p-4 bg-white border border-slate-200 rounded-xl space-y-3">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">3. Items ({invoice.lineItems.length})</p>
+                <button
+                  type="button"
+                  onClick={addLineItem}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-lg transition-colors"
+                >
+                  <PlusIcon className="w-3.5 h-3.5" /> Add Item
+                </button>
+              </div>
+              <div className="space-y-3">
+                {invoice.lineItems.map((item) => (
+                  <div key={item.id} className="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-2">
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={item.description}
+                        onChange={(e) => updateLineItem(item.id, 'description', e.target.value)}
+                        placeholder="Item or service description..."
+                        className="flex-1 px-2.5 py-1.5 text-sm font-semibold bg-white border border-slate-200 rounded-md focus:outline-none focus:border-teal-500"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeLineItem(item.id)}
+                        aria-label="Remove item"
+                        className="p-1.5 text-slate-400 hover:text-rose-600 rounded"
+                      >
+                        <TrashIcon className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <input
+                        type="number"
+                        min="1"
+                        value={item.quantity}
+                        onChange={(e) => updateLineItem(item.id, 'quantity', Math.max(1, Number(e.target.value) || 1))}
+                        placeholder="Qty"
+                        className="px-2.5 py-1.5 text-sm bg-white border border-slate-200 rounded-md"
+                      />
+                      <input
+                        type="number"
+                        min="0"
+                        value={item.price}
+                        onChange={(e) => updateLineItem(item.id, 'price', e.target.value === '' ? '' : Number(e.target.value))}
+                        placeholder={`Price (${currencySymbol})`}
+                        className="px-2.5 py-1.5 text-sm bg-white border border-slate-200 rounded-md"
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="p-4 bg-white border border-slate-200 rounded-xl space-y-3">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">4. Tax &amp; Due Date</p>
+              <div className="flex items-center justify-between gap-3">
+                <label className="flex items-center gap-2 text-sm font-semibold text-slate-800 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={invoice.taxRate > 0}
+                    onChange={handleVatToggle}
+                    className="rounded text-teal-600 focus:ring-teal-500"
+                  />
+                  Apply Nigerian VAT (7.5%)
+                </label>
+                <input
+                  type="date"
+                  value={invoice.dueDate}
+                  onChange={(e) => updateInvoice('dueDate', e.target.value)}
+                  className="px-2.5 py-1.5 text-xs font-semibold border border-slate-200 rounded-lg"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => toggleFormMode(false)}
+                className="text-xs font-semibold text-teal-700 hover:underline"
+              >
+                Need TIN, CAC, Logo, WHT, Deposit, or Notes? Switch to Full Mode
+              </button>
+            </div>
+          </div>
+        ) : (
+        <>
         
         {/* Business Info */}
         <CollapsibleSection title="Your Business Info" icon={<BriefcaseIcon className="w-4 h-4"/>}>
@@ -546,7 +791,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = React.memo(({ invoice, up
                                 <UploadIcon className="w-6 h-6 text-slate-400 group-hover:text-teal-500" />
                             </div>
                             <p className="text-sm font-bold text-slate-700 mb-1">Upload Brand Logo</p>
-                            <p className="text-[10px] text-slate-400 uppercase tracking-wide">Max 4MB • PNG/JPG</p>
+                            <p className="text-[10px] text-slate-400 uppercase tracking-wide">Max 4MB â€¢ PNG/JPG</p>
                         </>
                     )}
                 </div>
@@ -790,10 +1035,10 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = React.memo(({ invoice, up
                                 onChange={(e) => updateInvoice('currency', e.target.value as Currency)}
                                 className="block w-full pl-10 pr-8 py-2.5 bg-white border border-slate-200 rounded-lg text-slate-800 text-sm font-semibold shadow-sm focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all cursor-pointer appearance-none"
                             >
-                                <option value="NGN">NGN (₦)</option>
+                                <option value="NGN">NGN (â‚¦)</option>
                                 <option value="USD">USD ($)</option>
-                                <option value="EUR">EUR (€)</option>
-                                <option value="GBP">GBP (£)</option>
+                                <option value="EUR">EUR (â‚¬)</option>
+                                <option value="GBP">GBP (Â£)</option>
                             </select>
                             <ChevronDownIcon className="w-4 h-4 text-slate-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                         </div>
@@ -963,7 +1208,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = React.memo(({ invoice, up
                         <PlusIcon className="w-4 h-4" />
                         Add First Item
                     </button>
-                    <p className="mt-4 text-[10px] text-slate-400 italic">Example: "Logo design — 1 — 150,000"</p>
+                    <p className="mt-4 text-[10px] text-slate-400 italic">Example: "Logo design â€” 1 â€” 150,000"</p>
                 </div>
             ) : (
                 <div className="space-y-4">
@@ -1226,7 +1471,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = React.memo(({ invoice, up
                     </div>
                 </div>
                 <p className="text-[10px] text-slate-400 italic text-center px-4">
-                    InvoiceApp.ng is an accredited Access Point Provider (APP). Real-time transmission ensures your invoices are recognized for tax deductions.
+                    InvoiceApp.ng formats invoices to the NRS MBS UBL 2.1 standard for clearance via sandbox or accredited Access Point Providers (APPs).
                 </p>
                 <div className="flex justify-center gap-4 pt-2">
                     <a href="/nrs-compliance-dossier" target="_blank" rel="noopener noreferrer" className="text-[9px] font-bold text-teal-600 hover:text-teal-700 underline">Technical Dossier</a>
@@ -1234,6 +1479,8 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = React.memo(({ invoice, up
                 </div>
             </div>
         </CollapsibleSection>
+        </>
+        )}
     </div>
   );
 });
