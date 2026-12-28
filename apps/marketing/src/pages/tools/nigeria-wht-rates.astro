@@ -1,0 +1,251 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const whtRates = [
+  { category: 'Construction of Roads, Bridges, Buildings & Power Plants', corporate: 2, individual: 2, notes: 'Reduced 2% rate for construction and civil works contracts.' },
+  { category: 'Supply of Goods / General Contracts (Non-Exempt)', corporate: 2, individual: 2, notes: 'Applies to supply of goods or materials where supplier is not an exempt small business.' },
+  { category: 'Co-location & Telecommunication Tower Services', corporate: 2, individual: 2, notes: 'Applicable to telecom infrastructure & passive tower sharing.' },
+  { category: 'Professional, Consultancy, Technical & Management Services', corporate: 5, individual: 5, notes: 'Applies to resident Nigerian companies and individuals (10% for non-residents).' },
+  { category: 'Brokerage & Agency Fees / Commission', corporate: 5, individual: 5, notes: 'Covers sales commissions, brokerage, and agency retainers.' },
+  { category: 'Rent, Hire of Equipment & Lease Payments', corporate: 10, individual: 10, notes: 'Applies to commercial property rent, plant hire, and vehicle/equipment leases.' },
+  { category: 'Dividends, Interest & Royalties', corporate: 10, individual: 10, notes: 'Standard 10% rate (7.5% where a Double Taxation Treaty applies).' },
+  { category: 'Directors Fees', corporate: 10, individual: 10, notes: 'Deducted on sitting allowances and annual director fees (15% for non-residents).' },
+  { category: 'Across-the-Counter / Retail Sales & Exempt Small Businesses', corporate: 0, individual: 0, notes: 'Small businesses with annual turnover under NGN 25M and valid TIN are exempt from WHT deduction on qualifying transactions under Nigeria WHT Regulations.' },
+];
+
+const faqs = [
+  {
+    q: 'Is Withholding Tax (WHT) calculated before or after 7.5% VAT in Nigeria?',
+    a: 'Withholding Tax in Nigeria is always calculated on the net contract value BEFORE adding 7.5% VAT. You never charge WHT on VAT. InvoiceApp.ng enforces this exact calculation automatically.',
+  },
+  {
+    q: 'Are small businesses in Nigeria exempt from Withholding Tax deductions?',
+    a: 'Under Nigeria’s Deduction of Tax at Source (Withholding) Regulations, small businesses with annual gross turnover of NGN 25 million or less (with a valid TIN) are exempt from WHT deductions on qualifying transactions of NGN 2 million or less per month.',
+  },
+  {
+    q: 'How do I claim WHT deducted by my corporate clients?',
+    a: 'Your client must remit the deducted WHT to the NRS (for companies) or State IRS (for individuals) and issue you a WHT Credit Note. Track all WHT credits suffered in InvoiceApp.ng Accounting and export your NRS TaxPro Max CSV schedule.',
+  },
+];
+
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Nigeria Withholding Tax (WHT) Rates Table & Calculator',
+  url: 'https://www.invoiceapp.ng/tools/nigeria-wht-rates',
+  applicationCategory: 'FinanceApplication',
+  operatingSystem: 'Any',
+  inLanguage: 'en-NG',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'NGN' },
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.invoiceapp.ng/' },
+    { '@type': 'ListItem', position: 2, name: 'Free Tools', item: 'https://www.invoiceapp.ng/tools' },
+    { '@type': 'ListItem', position: 3, name: 'Nigeria WHT Rates', item: 'https://www.invoiceapp.ng/tools/nigeria-wht-rates' },
+  ],
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout
+  title="Nigeria Withholding Tax (WHT) Rates Table & Calculator (2026) | InvoiceApp.ng"
+  description="Look up current Nigerian Withholding Tax (WHT) rates (2%, 5%, 10%, and NGN 25M small business exemption), calculate exact VAT + WHT deductions, and pre-fill your invoice in one click."
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(appSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+
+  <section class="py-12 sm:py-16 bg-[#FAFBF9]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 space-y-10">
+      <div>
+        <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs font-medium text-slate-500 mb-6">
+          <a href="/" class="hover:text-teal-700">Home</a>
+          <span>/</span>
+          <a href="/tools" class="hover:text-teal-700">Free Tools</a>
+          <span>/</span>
+          <span class="text-slate-900">Nigeria WHT Rates</span>
+        </nav>
+
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-teal-100 text-teal-800 mb-3">
+          Nigeria Tax Reference &amp; Calculator
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight mb-3">
+          Nigeria Withholding Tax (WHT) Rates Table &amp; Calculator
+        </h1>
+        <p class="text-base sm:text-lg text-slate-600 max-w-3xl">
+          Search current Nigerian resident WHT rates under the Deduction of Tax at Source Regulations, click any row to calculate net invoice payout with 7.5% VAT, and open your invoice pre-filled.
+        </p>
+      </div>
+
+      {/* Interactive Quick Calculator */}
+      <div class="bg-slate-900 text-white rounded-2xl p-6 sm:p-8 space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label for="wht-sub" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Contract Subtotal (NGN)</label>
+            <input id="wht-sub" type="number" inputmode="decimal" min="0" value="500000" class="w-full px-3.5 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-lg font-bold text-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label for="wht-rate-sel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Selected WHT Rate</label>
+            <select id="wht-rate-sel" class="w-full px-3.5 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-base font-bold text-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <option value="0">0% (Exempt / Small Business)</option>
+              <option value="2">2% (Construction / Goods Supply)</option>
+              <option value="5" selected>5% (Consultancy / Professional / Agency)</option>
+              <option value="10">10% (Rent / Dividends / Royalties / Non-Resident)</option>
+            </select>
+          </div>
+          <div class="flex flex-col justify-end">
+            <a id="wht-open-editor" href="/editor?subtotal=500000&wht=5" class="w-full py-3 px-4 bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm rounded-xl text-center transition-colors">
+              Create Invoice with This WHT &rarr;
+            </a>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4 pt-4 border-t border-slate-800 text-xs sm:text-sm">
+          <div>
+            <p class="text-slate-400">VAT (7.5% on Subtotal)</p>
+            <p id="wht-out-vat" class="text-lg font-bold text-teal-400 font-mono mt-0.5">NGN 37,500.00</p>
+          </div>
+          <div>
+            <p class="text-slate-400">WHT Deducted (Credit)</p>
+            <p id="wht-out-ded" class="text-lg font-bold text-amber-400 font-mono mt-0.5">-NGN 25,000.00</p>
+          </div>
+          <div>
+            <p class="text-slate-400">Net Cash Payable to You</p>
+            <p id="wht-out-net" class="text-lg sm:text-xl font-black text-white font-mono mt-0.5">NGN 512,500.00</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Searchable WHT Table */}
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h2 class="text-base font-extrabold text-slate-900">Resident Nigerian WHT Rate Schedule</h2>
+          <input
+            id="wht-filter"
+            type="search"
+            placeholder="Filter by service (e.g. construction, rent, consultancy)..."
+            class="w-full sm:w-72 px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+          />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-4 font-bold">Transaction / Service Category</th>
+                <th class="py-3 px-4 font-bold text-center">Company</th>
+                <th class="py-3 px-4 font-bold text-center">Individual</th>
+                <th class="py-3 px-4 font-bold text-right">Apply</th>
+              </tr>
+            </thead>
+            <tbody id="wht-tbody" class="divide-y divide-slate-100">
+              {whtRates.map((row) => (
+                <tr class="wht-row hover:bg-slate-50/70" data-text={`${row.category} ${row.notes}`.toLowerCase()}>
+                  <td class="py-3.5 px-4">
+                    <p class="font-bold text-slate-900">{row.category}</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">{row.notes}</p>
+                  </td>
+                  <td class="py-3.5 px-4 text-center font-mono font-bold text-slate-900">{row.corporate}%</td>
+                  <td class="py-3.5 px-4 text-center font-mono font-bold text-slate-700">{row.individual}%</td>
+                  <td class="py-3.5 px-4 text-right">
+                    <button
+                      type="button"
+                      data-rate={row.corporate}
+                      data-cat={row.category}
+                      class="wht-apply px-3 py-1.5 bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 rounded-lg text-xs font-bold transition-colors whitespace-nowrap"
+                    >
+                      Use {row.corporate}%
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="px-5 py-3 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500">
+          Note: Non-resident suppliers generally attract higher WHT rates (e.g. 10% on technical/consultancy services) unless reduced by an applicable Double Taxation Treaty. Always verify with your chartered accountant for complex cross-border contracts.
+        </p>
+      </div>
+
+      {/* FAQs */}
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8">
+        <h2 class="text-xl font-extrabold text-slate-900 mb-4">Withholding Tax FAQs for Nigeria</h2>
+        <div class="divide-y divide-slate-200">
+          {faqs.map((f) => (
+            <div class="py-4">
+              <h3 class="text-sm font-bold text-slate-900 mb-1.5">{f.q}</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      const subEl = document.getElementById('wht-sub');
+      const rateEl = document.getElementById('wht-rate-sel');
+      const vatOut = document.getElementById('wht-out-vat');
+      const dedOut = document.getElementById('wht-out-ded');
+      const netOut = document.getElementById('wht-out-net');
+      const editorBtn = document.getElementById('wht-open-editor');
+      const filterEl = document.getElementById('wht-filter');
+      let selectedDesc = 'Professional Services / Contract Deliverable';
+
+      function fmt(n) {
+        return 'NGN ' + n.toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function recalc() {
+        const sub = Math.max(0, parseFloat(subEl.value) || 0);
+        const rate = parseFloat(rateEl.value) || 0;
+        const vat = sub * 0.075;
+        const wht = sub * (rate / 100);
+        const net = sub + vat - wht;
+        vatOut.textContent = fmt(vat);
+        dedOut.textContent = '-' + fmt(wht);
+        netOut.textContent = fmt(net);
+        editorBtn.href = '/editor?subtotal=' + encodeURIComponent(String(sub)) +
+          '&wht=' + encodeURIComponent(String(rate)) +
+          '&description=' + encodeURIComponent(selectedDesc);
+      }
+
+      subEl.addEventListener('input', recalc);
+      rateEl.addEventListener('change', recalc);
+
+      document.querySelectorAll('.wht-apply').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          rateEl.value = btn.getAttribute('data-rate') || '5';
+          selectedDesc = btn.getAttribute('data-cat') || selectedDesc;
+          recalc();
+          window.scrollTo({ top: 180, behavior: 'smooth' });
+        });
+      });
+
+      filterEl.addEventListener('input', function () {
+        const q = (filterEl.value || '').trim().toLowerCase();
+        document.querySelectorAll('.wht-row').forEach(function (row) {
+          const txt = row.getAttribute('data-text') || '';
+          row.style.display = !q || txt.indexOf(q) !== -1 ? '' : 'none';
+        });
+      });
+
+      recalc();
+    })();
+  </script>
+</BaseLayout>

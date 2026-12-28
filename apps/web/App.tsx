@@ -235,10 +235,17 @@ const App: React.FC = () => {
     if (templateSlug) {
       const seoTpl = getSEOTemplate(templateSlug);
       if (seoTpl) {
+        const inferredDocType = templateSlug.includes('proforma')
+          ? 'Pro-forma'
+          : templateSlug.includes('receipt')
+          ? 'Receipt'
+          : 'Tax Invoice';
         setInvoice((prev) => ({
           ...prev,
           currency: 'NGN',
           taxRate: 7.5,
+          documentType: inferredDocType,
+          status: inferredDocType === 'Receipt' ? 'Paid' : 'Draft',
           lineItems: seoTpl.defaultLineItems.map((item, idx) => ({
             id: `tpl-${Date.now()}-${idx}`,
             description: item.description,
@@ -254,25 +261,35 @@ const App: React.FC = () => {
 
     const subtotalParam = urlParams.get('subtotal');
     const whtParam = urlParams.get('wht');
+    const currencyParam = (urlParams.get('currency') || 'NGN').toUpperCase();
+    const validCurrency = (['NGN', 'USD', 'GBP', 'EUR'].includes(currencyParam) ? currencyParam : 'NGN') as Invoice['currency'];
+    const descParam = urlParams.get('description')?.trim() || 'Professional Services / Contract Deliverable';
+    const docTypeParam = urlParams.get('docType');
+    const validDocType =
+      docTypeParam === 'Receipt' || docTypeParam === 'Pro-forma' || docTypeParam === 'Quote' || docTypeParam === 'Tax Invoice'
+        ? docTypeParam
+        : undefined;
+
     if (subtotalParam && !Number.isNaN(Number(subtotalParam)) && Number(subtotalParam) > 0) {
       const amount = Number(subtotalParam);
       const wht = whtParam && !Number.isNaN(Number(whtParam)) ? Number(whtParam) : 0;
       setInvoice((prev) => ({
         ...prev,
-        currency: 'NGN',
-        taxRate: 7.5,
+        currency: validCurrency,
+        taxRate: validDocType === 'Receipt' ? 0 : 7.5,
         whtRate: wht,
+        ...(validDocType ? { documentType: validDocType, status: validDocType === 'Receipt' ? 'Paid' : 'Draft' } : {}),
         lineItems: [
           {
             id: `calc-${Date.now()}`,
-            description: 'Professional Services / Contract Deliverable',
+            description: descParam,
             quantity: 1,
             price: amount,
             taxCategory: 'Standard',
           },
         ],
       }));
-      showToast('Pre-filled invoice from VAT/WHT calculator');
+      showToast(validDocType === 'Receipt' ? 'Pre-filled receipt from tool' : 'Pre-filled invoice from calculator');
       handled = true;
     }
 
