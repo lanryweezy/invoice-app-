@@ -1,4 +1,4 @@
-const functions = require('firebase-functions');
+const functions = require('firebase-functions/v1');
 const admin = require('firebase-admin');
 const crypto = require('crypto');
 
@@ -7,7 +7,9 @@ admin.initializeApp();
 // ============================================================
 // Paystack Webhook
 // ============================================================
-const PAYSTACK_SECRET_KEY = process.env.PAYSTACK_SECRET_KEY;
+function getPaystackSecretKey() {
+    return process.env.PAYSTACK_SECRET_KEY || '';
+}
 
 // Resolve the Firebase uid from a Paystack event payload.
 // Prefers the top-level metadata.uid, falling back to the custom_fields array.
@@ -48,13 +50,13 @@ async function uidFromCustomer(db, data) {
 
 // Independently confirm a transaction with Paystack's API — never trust the webhook body alone.
 async function verifyTransaction(reference) {
-    // 🌱 Flora: Add timeout to prevent the external Paystack API call from hanging indefinitely
+    const secretKey = getPaystackSecretKey();
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
 
     try {
         const resp = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
-            headers: { Authorization: `Bearer ${PAYSTACK_SECRET_KEY}` },
+            headers: { Authorization: `Bearer ${secretKey}` },
             signal: controller.signal,
         });
         clearTimeout(timeout);
@@ -69,11 +71,12 @@ async function verifyTransaction(reference) {
 }
 
 exports.paystackWebhook = functions.runWith({ secrets: ["PAYSTACK_SECRET_KEY"] }).https.onRequest(async (req, res) => {
-    if (!PAYSTACK_SECRET_KEY) {
+    const secretKey = getPaystackSecretKey();
+    if (!secretKey) {
         console.error("PAYSTACK_SECRET_KEY not set");
         return res.status(500).send('Configuration error');
     }
-    const hash = crypto.createHmac('sha512', PAYSTACK_SECRET_KEY).update(req.rawBody).digest('hex');
+    const hash = crypto.createHmac('sha512', secretKey).update(req.rawBody).digest('hex');
     const signature = req.headers['x-paystack-signature'] || '';
 
     const hashBuffer = Buffer.from(hash, 'hex');
@@ -263,13 +266,15 @@ exports.onInvoicePaid = functions.firestore
     const before = change.before.data();
     const after = change.after.data();
 
-    if (before.status !== 'paid' && after.status === 'paid') {
+    const beforeStatus = String(before.status || '').toLowerCase();
+    const afterStatus = String(after.status || '').toLowerCase();
+    if (beforeStatus !== 'paid' && afterStatus === 'paid') {
       const amount = after.total || after.amount || 0;
       const currency = after.currency || 'NGN';
 
       await sendPushNotification(
         uid,
-        'Payment Received! 💰',
+        'Payment Received',
         `${currency} ${amount.toLocaleString()} payment received for Invoice #${after.invoiceNumber} from ${after.client?.name || 'client'}.`,
         '/editor'
       );
@@ -286,7 +291,7 @@ exports.checkOverdueInvoices = functions.pubsub
     const today = new Date().toISOString().split('T')[0];
 
     const invoicesSnap = await db.collectionGroup('invoices')
-      .where('status', 'in', ['sent', 'pending'])
+      .where('status', 'in', ['Sent', 'Pending', 'sent', 'pending'])
       .where('dueDate', '<', today)
       .get();
 
@@ -316,14 +321,13 @@ exports.checkOverdueInvoices = functions.pubsub
     for (let i = 0; i < entries.length; i += chunkSize) {
       const chunk = entries.slice(i, i + chunkSize);
 
-      // 🌱 Flora: Replaced Promise.all with Promise.allSettled to ensure a single notification failure doesn't reject the entire batch
-      // 🌱 Flora: Replace Promise.all with Promise.allSettled so a single failure doesn't drop the rest of the chunk
+      // Use Promise.allSettled so a single failure doesn't drop the rest of the chunk
       const results = await Promise.allSettled(
         chunk.map(async ([uid, stats]) => {
           if (stats.count > 0) {
             await sendPushNotification(
               uid,
-              `⚠️ ${stats.count} Overdue Invoice${stats.count > 1 ? 's' : ''}`,
+              `${stats.count} Overdue Invoice${stats.count > 1 ? 's' : ''}`,
               `You have ${stats.count} overdue invoice${stats.count > 1 ? 's' : ''} totaling ${stats.currency} ${stats.total.toLocaleString()}. Send reminders now!`,
               '/editor'
             );
