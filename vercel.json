@@ -28,6 +28,24 @@
           "value": "camera=(), microphone=(), geolocation=()"
         }
       ]
+    },
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "</openapi.json>; rel=\"describedby\"; type=\"application/openapi+json\", </.well-known/mcp.json>; rel=\"service-meta\"; type=\"application/json\", </llms.txt>; rel=\"alternate\"; type=\"text/plain\""
+        }
+      ]
+    },
+    {
+      "source": "/(openapi\\.json|\\.well-known/mcp\\.json|llms\\.txt)",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
     }
   ],
   "redirects": [

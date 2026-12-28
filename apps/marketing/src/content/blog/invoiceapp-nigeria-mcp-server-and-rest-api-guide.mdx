@@ -1,0 +1,53 @@
+---
+title: "Introducing the InvoiceApp.ng REST API & Remote MCP Server for Nigerian Invoicing"
+slug: "invoiceapp-nigeria-mcp-server-and-rest-api-guide"
+excerpt: "Connect Claude, Cursor, Antigravity, or your Nigerian fintech/ERP backend to InvoiceApp.ng via our OpenAPI 3.1 REST API and Streamable HTTP Model Context Protocol (MCP) server."
+category: "Software & Tools"
+readTime: "6 min read"
+date: "December 28, 2026"
+imageUrl: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1000&q=80"
+---
+
+Modern Nigerian businesses do not only send invoices manually from a browser — developers, fintechs, logistics platforms, and AI coding agents increasingly need programmatic access to accurate Nigerian tax math, legal Naira wording, and NRS MBS UBL 2.1 compliance payloads.
+
+Today, we are launching the **InvoiceApp.ng Public REST API v1** and **Nigeria's first Streamable HTTP Model Context Protocol (MCP) Server**, backed by an official OpenAPI 3.1 specification and interactive documentation at [/docs](/docs).
+
+## Connect Any AI Agent in 10 Seconds (Remote MCP)
+
+Our remote MCP server lives at `https://www.invoiceapp.ng/api/mcp` using the **MCP `2025-03-26` Streamable HTTP** transport. Add this snippet to Claude Desktop, Cursor, Antigravity, or Windsurf to unlock Nigerian invoicing and tax tools immediately — no API key required for public tools:
+
+```json
+{
+  "mcpServers": {
+    "invoiceapp-nigeria": {
+      "url": "https://www.invoiceapp.ng/api/mcp"
+    }
+  }
+}
+```
+
+### 8 Built-In MCP Tools
+1. **`calculate_nigerian_invoice_tax`** — Calculates 7.5% VAT (exclusive or inclusive), pre-VAT WHT (2%/5%/10%), deposits, Balance Due, and Naira/FX Amount in Words.
+2. **`convert_amount_to_words`** — Converts figures into formal Nigerian legal wording (`Naira / Kobo`, `USD`, `GBP`, `EUR`).
+3. **`validate_nigerian_tin_and_irn`** — Validates NRS/FIRS (`8-4`) and JTB (`10`-digit) TINs and generates/validates MBS IRNs and QR payloads.
+4. **`generate_nrs_ubl_invoice`** — Produces structured NRS MBS UBL 2.1 JSON for Commercial Invoices (`380`) and Credit Notes (`381`).
+5. **`lookup_nigeria_wht_rates`** — Searches resident/non-resident Nigerian WHT rates and the NGN 25M small business exemption rules.
+6. **`create_invoice_link`** — Returns a pre-filled [InvoiceApp.ng Editor](/editor) URL and a formatted WhatsApp share URL.
+7. **`list_user_invoices`** & **`create_user_invoice`** — Pass your personal token from [/cli](/cli) in `Authorization: Bearer <TOKEN>` to list or create live invoices with shareable Client Portal URLs directly from your AI assistant.
+
+## Clean OpenAPI 3.1 REST Endpoints for Backends & ERPs
+
+Building a SaaS app, school portal, logistics platform, or custom ERP in Nigeria? Call our REST API directly:
+
+- `POST /api/v1/calculate` — Nigerian VAT, WHT, deposit balance, and Amount in Words.
+- `POST /api/v1/nrs-ubl` — TIN/IRN validation + full NRS MBS UBL 2.1 payload generator.
+- `GET /api/v1/wht-rates?q=...` — Edge-cached Nigerian WHT schedule lookup.
+- `GET / POST /api/v1/invoices` — Authenticated cloud invoice listing and creation with automatic Client Portal URLs.
+
+## Explore the Interactive Playground & Machine-Readable Specs
+
+- Interactive Docs & Live Playground: [https://www.invoiceapp.ng/docs](/docs)
+- OpenAPI 3.1 JSON Spec: `/openapi.json`
+- MCP Discovery Manifest: `/.well-known/mcp.json`
+- AI Search Profile: `/llms.txt`
+- Generate Your API / CLI Key: [/cli](/cli)

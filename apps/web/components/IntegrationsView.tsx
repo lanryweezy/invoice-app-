@@ -475,6 +475,50 @@ export const IntegrationsView: React.FC<IntegrationsViewProps> = ({ onUpgrade, i
         </div>
       </div>
 
+      {/* Developer REST API & Remote MCP Server Banner */}
+      <div className="mb-6 bg-slate-900 text-white rounded-2xl p-5 border border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-teal-500/20 text-teal-300 border border-teal-500/30">
+              MCP &amp; REST API v1
+            </span>
+            <span className="text-xs font-mono text-slate-400">https://www.invoiceapp.ng/api/mcp</span>
+          </div>
+          <p className="text-sm font-bold">Connect Claude, Cursor, Antigravity, or your own Nigerian ERP / backend</p>
+          <p className="text-xs text-slate-300">
+            8 MCP tools (7.5% VAT &amp; WHT math, Naira to Words, TIN/IRN validation, NRS UBL 2.1, cloud invoices) + OpenAPI 3.1 REST endpoints.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              const snippet = JSON.stringify(
+                { mcpServers: { 'invoiceapp-nigeria': { url: 'https://www.invoiceapp.ng/api/mcp' } } },
+                null,
+                2
+              );
+              navigator.clipboard.writeText(snippet).then(() => toast.success('Copied MCP server JSON config'));
+            }}
+            className="px-3.5 py-2 bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs rounded-xl transition-colors"
+          >
+            Copy MCP Config
+          </button>
+          <a
+            href="/docs"
+            className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 font-bold text-xs rounded-xl transition-colors"
+          >
+            API &amp; MCP Docs
+          </a>
+          <a
+            href="/cli"
+            className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-teal-300 border border-slate-700 font-bold text-xs rounded-xl transition-colors"
+          >
+            Get API Key
+          </a>
+        </div>
+      </div>
+
       {/* Search & Category Filters */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-6">
         <div className="flex gap-1.5 overflow-x-auto pb-1">
