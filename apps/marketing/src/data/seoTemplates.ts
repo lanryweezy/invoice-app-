@@ -261,6 +261,125 @@ export const seoTemplates: SEOTemplate[] = [
       { description: 'Interstate Freight Haulage (Lagos to Abuja - 10 Ton Truck)', quantity: 1, price: 650000 },
       { description: 'Goods-in-Transit Insurance & Handling Fee', quantity: 1, price: 45000 }
     ]
+  },
+  {
+    slug: 'vat-invoice-template-nigeria',
+    industry: 'VAT Tax Invoice',
+    location: 'Nigeria',
+    title: 'Free 7.5% VAT Invoice Template Nigeria (PDF & NRS Ready) | InvoiceApp.ng',
+    description: 'Download a compliant Nigerian 7.5% VAT tax invoice template with TIN, CAC, WHT deduction, Amount in Words, and NRS MBS UBL 2.1 readiness.',
+    h1: 'Nigerian 7.5% VAT Tax Invoice Template',
+    defaultLineItems: [
+      { description: 'Supply of Commercial Equipment (Taxable at 7.5% VAT)', quantity: 2, price: 350000 },
+      { description: 'Delivery, Installation & Testing', quantity: 1, price: 100000 }
+    ]
+  },
+  {
+    slug: 'proforma-invoice-template-nigeria',
+    industry: 'Proforma Invoice',
+    location: 'Nigeria',
+    title: 'Free Proforma Invoice Template Nigeria (Convert to Tax Invoice) | InvoiceApp.ng',
+    description: 'Create professional Nigerian proforma invoices and quotes in seconds. Includes 7.5% VAT preview, deposit terms, and 1-click conversion to final Tax Invoice.',
+    h1: 'Proforma Invoice Template for Nigerian Businesses',
+    defaultLineItems: [
+      { description: 'Office Furniture Supply (Estimated Batch - 10 Workstations)', quantity: 10, price: 145000 },
+      { description: 'Logistics & Assembly (Lagos Metro)', quantity: 1, price: 85000 }
+    ]
+  },
+  {
+    slug: 'payment-receipt-template-nigeria',
+    industry: 'Payment Receipt',
+    location: 'Nigeria',
+    title: 'Free Online Payment Receipt Template Nigeria (PDF & WhatsApp) | InvoiceApp.ng',
+    description: 'Generate official Nigerian payment receipts with Amount in Words, bank transfer reference, PAID watermark, and instant WhatsApp PDF sharing.',
+    h1: 'Official Payment Receipt Template for Nigeria',
+    defaultLineItems: [
+      { description: 'Full Payment Received for Supply & Delivery Services', quantity: 1, price: 450000 }
+    ]
+  },
+  {
+    slug: 'oil-and-gas-contractor-invoice-nigeria',
+    industry: 'Oil & Gas Contracting',
+    location: 'Port Harcourt & Lagos',
+    title: 'Free Oil & Gas Contractor Invoice Template Nigeria | VAT, WHT & NRS Ready',
+    description: 'Structured corporate invoice template for Nigerian oil and gas servicing contractors. Includes PO reference, 7.5% VAT, 5%/10% WHT, TIN, and Amount in Words.',
+    h1: 'Oil & Gas Contractor Invoice Template for Nigeria',
+    defaultLineItems: [
+      { description: 'Pipeline Integrity Inspection & NDT Testing (PO #OG-4412)', quantity: 1, price: 4200000 },
+      { description: 'HSE Compliance Documentation & Field Mobilization', quantity: 1, price: 850000 }
+    ]
+  },
+  {
+    slug: 'law-firm-legal-invoice-nigeria',
+    industry: 'Legal Services',
+    location: 'Nigeria',
+    title: 'Free Law Firm & Legal Services Invoice Template Nigeria | Retainer & Fees',
+    description: 'Create polished legal fee notes and retainer invoices for Nigerian law firms and corporate counsel. Includes 7.5% VAT, 10% WHT, and Amount in Words.',
+    h1: 'Law Firm & Legal Fee Note Invoice Template Nigeria',
+    defaultLineItems: [
+      { description: 'Corporate Retainer & Commercial Contract Review', quantity: 1, price: 750000 },
+      { description: 'CAC Post-Incorporation Filing & Regulatory Advisory', quantity: 1, price: 250000 }
+    ]
+  },
+  {
+    slug: 'medical-clinic-invoice-nigeria',
+    industry: 'Healthcare & Clinic',
+    location: 'Nigeria',
+    title: 'Free Medical Clinic & Hospital Invoice Template Nigeria | Receipt & Bill',
+    description: 'Generate clean hospital, clinic, laboratory, and pharmacy invoices in Nigeria. Supports VAT-exempt medical items, HMO references, and instant PDF receipts.',
+    h1: 'Medical Clinic & Hospital Bill Template for Nigeria',
+    defaultLineItems: [
+      { description: 'Specialist Consultation & General Checkup (VAT Exempt)', quantity: 1, price: 35000 },
+      { description: 'Comprehensive Blood Panel & Diagnostic Lab Tests', quantity: 1, price: 65000 }
+    ]
+  },
+  {
+    slug: 'cleaning-service-invoice-nigeria',
+    industry: 'Cleaning & Facility Management',
+    location: 'Nigeria',
+    title: 'Free Cleaning & Facility Management Invoice Template Nigeria | NRS Ready',
+    description: 'Create recurring office cleaning, post-construction cleaning, and fumigation invoices in Nigeria with 7.5% VAT, Moniepoint/Paystack bank details, and WhatsApp share.',
+    h1: 'Cleaning & Facility Management Invoice Template Nigeria',
+    defaultLineItems: [
+      { description: 'Post-Construction Deep Cleaning (4-Bedroom Duplex)', quantity: 1, price: 220000 },
+      { description: 'Commercial Fumigation & Pest Control Treatment', quantity: 1, price: 65000 }
+    ]
+  },
+  {
+    slug: 'car-rental-transport-invoice-nigeria',
+    industry: 'Car Hire & Transport',
+    location: 'Nigeria',
+    title: 'Free Car Rental & Chauffeur Invoice Template Nigeria | Lagos & Abuja',
+    description: 'Generate corporate car hire, airport pickup, and fleet charter invoices in Nigeria. Includes daily rates, chauffeur allowance, 7.5% VAT, and instant WhatsApp PDF.',
+    h1: 'Car Hire & Executive Transport Invoice Template Nigeria',
+    defaultLineItems: [
+      { description: 'Executive SUV Charter with Chauffeur (Lagos Island - 3 Days)', quantity: 3, price: 150000 },
+      { description: 'Airport Protocol & Security Escort Coordination', quantity: 1, price: 80000 }
+    ]
+  },
+  {
+    slug: 'school-fees-invoice-nigeria',
+    industry: 'Schools & Training Academies',
+    location: 'Nigeria',
+    title: 'Free School Fees & Training Academy Invoice Template Nigeria | Receipt Ready',
+    description: 'Create clear termly tuition, training bootcamp, and school fees invoices in Nigeria with bank account details, deposit tracking, and official PDF receipts.',
+    h1: 'School Fees & Academy Invoice Template for Nigeria',
+    defaultLineItems: [
+      { description: 'Termly Tuition Fee (VAT Exempt Education Service)', quantity: 1, price: 280000 },
+      { description: 'Textbooks, Uniforms & Digital Learning Portal Access', quantity: 1, price: 45000 }
+    ]
+  },
+  {
+    slug: 'hotel-hospitality-invoice-nigeria',
+    industry: 'Hotel & Hospitality',
+    location: 'Nigeria',
+    title: 'Free Hotel & Guest House Invoice Template Nigeria | Folio & Receipt',
+    description: 'Generate professional hotel accommodation, conference hall, and short-let invoices in Nigeria with 7.5% VAT, itemized nights, and instant PDF/WhatsApp receipts.',
+    h1: 'Hotel & Hospitality Invoice Template for Nigeria',
+    defaultLineItems: [
+      { description: 'Executive Suite Accommodation (3 Nights, Bed & Breakfast)', quantity: 3, price: 95000 },
+      { description: 'Conference Hall Rental & Audio-Visual Package', quantity: 1, price: 250000 }
+    ]
   }
 ];
 

@@ -2,57 +2,107 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { seoTemplates } from '../../data/seoTemplates';
 
-const industries = [...new Set(seoTemplates.map(t => t.industry))];
+const collectionSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Free Invoice Templates for Nigerian Businesses',
+  description: '30+ free industry-specific Nigerian invoice, proforma, VAT, and payment receipt templates ready for PDF download and WhatsApp sharing.',
+  url: 'https://www.invoiceapp.ng/templates',
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.invoiceapp.ng/' },
+    { '@type': 'ListItem', position: 2, name: 'Invoice Templates', item: 'https://www.invoiceapp.ng/templates' },
+  ],
+};
 ---
 
-<BaseLayout title="Free NRS-Compliant Invoice Templates for Nigerian Businesses">
-  <div class="max-w-6xl mx-auto py-20 px-6">
-    <div class="text-center mb-16">
-        <h1 class="text-4xl md:text-6xl font-extrabold text-slate-900 mb-6 tracking-tight">
-            Professional <span className="text-teal-600">Invoice Templates</span>
-        </h1>
-        <p class="text-xl text-slate-600 max-w-2xl mx-auto">
-            Free, industry-specific, and fully NRS-compliant templates designed for the 2026 Nigerian tax regime.
-        </p>
+<BaseLayout
+  title="Free Invoice Templates for Nigeria (PDF, VAT, WHT & NRS Ready) | InvoiceApp.ng"
+  description="Browse 30+ free Nigerian invoice, proforma, VAT, and payment receipt templates for contractors, freelancers, clinics, law firms, fashion designers, and SMEs."
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(collectionSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <div class="max-w-6xl mx-auto py-12 sm:py-20 px-4 sm:px-6">
+    <div class="text-center max-w-3xl mx-auto mb-12">
+      <span class="inline-block px-3 py-1 bg-teal-50 text-teal-700 text-xs font-bold uppercase tracking-widest rounded-full mb-4 border border-teal-100">
+        {seoTemplates.length} Ready-to-Use Nigerian Templates
+      </span>
+      <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 mb-4 tracking-tight">
+        Free <span class="text-teal-600">Invoice Templates</span> for Nigeria
+      </h1>
+      <p class="text-base sm:text-lg text-slate-600">
+        Pre-filled for Nigerian industries with 7.5% VAT, WHT deductions, Amount in Words, and NRS MBS readiness. Pick one and customize in the editor in seconds.
+      </p>
+      <div class="mt-6 max-w-md mx-auto">
+        <input
+          id="template-search"
+          type="search"
+          placeholder="Search industry or city (e.g. VAT, construction, Lagos, clinic)..."
+          class="w-full px-4 py-3 text-sm bg-white border border-slate-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+        />
+      </div>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {seoTemplates.map(template => (
-            <a 
-                href={`/templates/${template.slug}`}
-                class="group bg-white p-8 rounded-3xl border border-slate-200 hover:border-teal-500 hover:shadow-2xl hover:shadow-teal-900/10 transition-all duration-300"
-            >
-                <div class="flex items-center justify-between mb-6">
-                    <span class="px-3 py-1 bg-teal-50 text-teal-700 text-[10px] font-bold uppercase tracking-widest rounded-full border border-teal-100">
-                        {template.industry}
-                    </span>
-                    <span class="text-slate-400 group-hover:text-teal-500 transition-colors">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
-                    </span>
-                </div>
-                <h3 class="text-xl font-bold text-slate-900 mb-3 group-hover:text-teal-600 transition-colors">{template.h1}</h3>
-                <p class="text-sm text-slate-500 leading-relaxed line-clamp-2">
-                    {template.description}
-                </p>
-                <div class="mt-6 pt-6 border-t border-slate-50 flex items-center gap-2">
-                    <div class="flex -space-x-2">
-                        {[1,2,3].map(i => <div class="w-6 h-6 rounded-full bg-slate-100 border-2 border-white"></div>)}
-                    </div>
-                    <span class="text-[10px] font-bold text-slate-400 uppercase">Used by {template.location} SMEs</span>
-                </div>
+    <div id="template-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {seoTemplates.map((template) => (
+        <div
+          class="template-card bg-white p-6 rounded-2xl border border-slate-200 hover:border-teal-500 hover:shadow-lg transition-all flex flex-col justify-between"
+          data-search={`${template.industry} ${template.location} ${template.h1} ${template.description}`.toLowerCase()}
+        >
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-2.5 py-1 bg-teal-50 text-teal-700 text-[10px] font-bold uppercase tracking-wider rounded-full border border-teal-100">
+                {template.industry}
+              </span>
+              <span class="text-[11px] font-semibold text-slate-400">{template.location}</span>
+            </div>
+            <h2 class="text-lg font-bold text-slate-900 mb-2 leading-snug">{template.h1}</h2>
+            <p class="text-xs sm:text-sm text-slate-500 leading-relaxed line-clamp-3 mb-5">
+              {template.description}
+            </p>
+          </div>
+          <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
+            <a href={`/editor?template=${template.slug}`} class="text-teal-700 hover:text-teal-800">
+              Use in Editor &rarr;
             </a>
-        ))}
-    </div>
-
-    <div class="mt-20 bg-slate-900 rounded-[3rem] p-12 text-center text-white relative overflow-hidden">
-        <div class="absolute top-0 right-0 w-64 h-64 bg-teal-500/10 rounded-full -mr-32 -mt-32 blur-3xl"></div>
-        <div class="relative z-10">
-            <h2 class="text-3xl font-bold mb-4">Don't see your industry?</h2>
-            <p class="text-slate-400 mb-8 max-w-lg mx-auto">Our AI-powered engine is generating 500+ specialized templates for every Nigerian business sector.</p>
-            <a href="/" class="inline-block bg-teal-600 hover:bg-teal-500 text-white font-bold py-4 px-10 rounded-2xl transition-all shadow-xl shadow-teal-900/40">
-                Create Custom Invoice Now
+            <a href={`/templates/${template.slug}`} class="text-slate-500 hover:text-slate-900">
+              Preview Template
             </a>
+          </div>
         </div>
+      ))}
+    </div>
+
+    <div class="mt-16 bg-slate-900 rounded-3xl p-8 sm:p-12 text-center text-white">
+      <h2 class="text-2xl sm:text-3xl font-bold mb-3">Need a custom layout for your business?</h2>
+      <p class="text-slate-300 text-sm sm:text-base mb-7 max-w-xl mx-auto">
+        Open the free invoice editor, save your frequently billed services to your catalog, and export A4 PDFs or WhatsApp invoices anytime.
+      </p>
+      <a href="/editor" class="inline-block bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold py-3.5 px-8 rounded-xl transition-colors text-sm sm:text-base">
+        Open Free Invoice Editor
+      </a>
     </div>
   </div>
+
+  <script is:inline>
+    (function () {
+      const input = document.getElementById('template-search');
+      const cards = document.querySelectorAll('.template-card');
+      if (!input) return;
+      input.addEventListener('input', function () {
+        const q = (input.value || '').trim().toLowerCase();
+        cards.forEach(function (card) {
+          const hay = card.getAttribute('data-search') || '';
+          card.style.display = !q || hay.indexOf(q) !== -1 ? '' : 'none';
+        });
+      });
+    })();
+  </script>
 </BaseLayout>

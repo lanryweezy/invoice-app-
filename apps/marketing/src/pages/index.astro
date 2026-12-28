@@ -12,12 +12,88 @@ const prioritySlugs = [
 const featuredTemplates = prioritySlugs
   .map((slug) => seoTemplates.find((t) => t.slug === slug))
   .filter((t): t is (typeof seoTemplates)[number] => Boolean(t));
+
+const homepageFaqs = [
+  {
+    q: 'What is the best free invoice app in Nigeria?',
+    a: 'InvoiceApp.ng is built specifically for Nigerian freelancers, contractors, and SMEs. You can create unlimited A4 PDF invoices for free with 7.5% VAT, 2%/5%/10% WHT deductions, Amount in Words, Moniepoint/Paystack/OPay bank details, and 1-tap WhatsApp sharing without signing up.',
+  },
+  {
+    q: 'How do I calculate 7.5% VAT and Withholding Tax (WHT) on a Nigerian invoice?',
+    a: 'In InvoiceApp.ng, VAT (7.5%) and WHT (2%, 5%, or 10%) are calculated automatically on your net subtotal before tax. You can also preview exact figures with our free Nigerian VAT & WHT Calculator and send the breakdown straight into the invoice editor.',
+  },
+  {
+    q: 'Can I send invoices and payment receipts directly on WhatsApp?',
+    a: 'Yes. Every invoice has a 1-tap WhatsApp button that shares the PDF file on mobile or sends a formatted summary with your bank details and a live Client Portal link. Clients can upload bank transfer proof, and you can issue WhatsApp payment receipts and Client Statements of Account in one click.',
+  },
+  {
+    q: 'Does InvoiceApp.ng support Nigeria NRS e-invoicing (Merchant-Buyer Solution / MBS)?',
+    a: 'Yes. InvoiceApp.ng structures invoice data to UBL 2.1 standards, validates Nigerian TINs, generates NRS Invoice Reference Numbers (IRN), supports UBL 381 Credit Notes, and exports NRS TaxPro Max VAT/WHT CSV schedules.',
+  },
+  {
+    q: 'How much does InvoiceApp.ng cost in Naira?',
+    a: 'Creating and downloading unlimited A4 PDF invoices is free forever (NGN 0). Starter is NGN 990/month (or NGN 9,900/year) for cloud sync, unlimited clients, receipts, and watermark removal. Pro is NGN 5,000/month (or NGN 48,000/year) for NRS MBS clearance tools, accounting, recurring invoices, SMTP email, and webhooks.',
+  },
+];
+
+const softwareSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'InvoiceApp.ng',
+  alternateName: 'InvoiceApp Nigeria',
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Web, Android, iOS',
+  url: 'https://www.invoiceapp.ng',
+  inLanguage: 'en-NG',
+  description:
+    'Free invoice app in Nigeria for freelancers, contractors, and SMEs. Generate A4 PDF invoices with 7.5% VAT, WHT, Amount in Words, WhatsApp PDF sharing, Client Portal transfer proofs, and NRS MBS UBL 2.1 support.',
+  offers: [
+    { '@type': 'Offer', name: 'Free Plan', price: '0', priceCurrency: 'NGN' },
+    { '@type': 'Offer', name: 'Starter Plan', price: '990', priceCurrency: 'NGN' },
+    { '@type': 'Offer', name: 'Pro Plan', price: '5000', priceCurrency: 'NGN' },
+  ],
+  featureList: [
+    'Unlimited A4 PDF Invoice Downloads',
+    'Automatic Nigerian 7.5% VAT and 2%/5%/10% WHT Calculations',
+    'Amount in Words (Naira & Kobo)',
+    '1-Tap WhatsApp PDF Sharing & Payment Reminders',
+    'Live Client Portal with Bank Transfer Proof Upload',
+    'NRS MBS UBL 2.1 e-Invoicing, IRN & QR Code Readiness',
+    'Paystack, Moniepoint, OPay & Bank Transfer Support',
+    'Clients Directory, Statements of Account & Payment Receipts',
+  ],
+};
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'InvoiceApp.ng',
+  url: 'https://www.invoiceapp.ng',
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: homepageFaqs.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.a,
+    },
+  })),
+};
 ---
 
 <BaseLayout
-  title="Free Invoice Generator for Nigeria — VAT, WHT & NRS MBS Ready"
-  description="Create clean A4 PDF invoices, calculate 7.5% VAT and WHT, share via WhatsApp with Paystack payment links, and prepare for Nigeria's NRS MBS e-invoicing mandate."
+  title="Invoice App in Nigeria — Free PDF Invoice Generator (VAT, WHT & NRS) | InvoiceApp.ng"
+  description="The #1 free invoice app in Nigeria for freelancers, contractors, and SMEs. Create A4 PDF invoices with 7.5% VAT, WHT, Amount in Words, WhatsApp PDF sharing, Paystack/Moniepoint links, and NRS MBS readiness."
 >
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(softwareSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
   <!-- Editorial Split Hero -->
   <section class="bg-[#FAFBF9] border-b border-slate-200/80">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-20 lg:py-24">
@@ -25,13 +101,13 @@ const featuredTemplates = prioritySlugs
         <!-- Left Copy -->
         <div class="lg:col-span-6">
           <p class="text-xs font-semibold uppercase tracking-widest text-teal-700 mb-4">
-            Invoicing for Nigerian Freelancers &amp; SMEs
+            #1 Free Invoice App in Nigeria for Freelancers &amp; SMEs
           </p>
           <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.12] mb-5">
-            Send invoices Nigerian clients actually pay on time.
+            The invoice app in Nigeria built to get you paid on time.
           </h1>
           <p class="text-base sm:text-lg text-slate-600 leading-relaxed mb-8 max-w-xl">
-            Draft a clean A4 PDF invoice in under a minute with 7.5% VAT, WHT deductions, Paystack checkout links, and NRS MBS e-invoicing readiness. No account required to start.
+            Draft a clean A4 PDF invoice in under a minute with 7.5% VAT, WHT deductions, Amount in Words, Moniepoint &amp; Paystack links, WhatsApp PDF sharing, and NRS MBS e-invoicing readiness. No account required to start.
           </p>
 
           <div class="flex flex-col sm:flex-row gap-3 mb-8">
@@ -301,10 +377,111 @@ const featuredTemplates = prioritySlugs
           <span class="text-xs font-semibold text-teal-700">Open validator &rarr;</span>
         </a>
 
-        <a href="/integrations" class="group p-6 rounded-2xl border border-slate-200 hover:border-teal-500 transition-colors bg-white">
-          <h3 class="text-base font-bold text-slate-900 group-hover:text-teal-700 mb-2">Payments, Webhooks &amp; Exports</h3>
-          <p class="text-xs text-slate-600 leading-relaxed mb-4">Connect Paystack, Moniepoint, Slack/Zapier webhooks, custom SMTP, and 1-click QuickBooks/Xero CSV exports.</p>
-          <span class="text-xs font-semibold text-teal-700">Explore integrations &rarr;</span>
+        <a href="/tools/naira-to-words" class="group p-6 rounded-2xl border border-slate-200 hover:border-teal-500 transition-colors bg-white">
+          <h3 class="text-base font-bold text-slate-900 group-hover:text-teal-700 mb-2">Naira Amount in Words Converter</h3>
+          <p class="text-xs text-slate-600 leading-relaxed mb-4">Convert figures to legal Naira &amp; Kobo wording for Nigerian invoices, cheques, and receipts, then send straight to the editor.</p>
+          <span class="text-xs font-semibold text-teal-700">Convert amount &rarr;</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Nigerian Invoice App Comparison Table -->
+  <section class="py-16 sm:py-20 bg-[#FAFBF9] border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="max-w-2xl mb-10">
+        <p class="text-xs font-semibold uppercase tracking-widest text-teal-700 mb-2">Built Locally, Priced in Naira</p>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          Why Nigerian SMEs switch from Excel and foreign apps.
+        </h2>
+      </div>
+
+      <div class="overflow-x-auto bg-white rounded-2xl border border-slate-200 shadow-sm">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50 text-slate-500 uppercase text-[11px] tracking-wider">
+              <th class="py-3.5 px-4 font-bold">Feature</th>
+              <th class="py-3.5 px-4 font-bold text-teal-800 bg-teal-50/70">InvoiceApp.ng</th>
+              <th class="py-3.5 px-4 font-bold">Excel / Word</th>
+              <th class="py-3.5 px-4 font-bold">Foreign Apps (USD)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="py-3.5 px-4 font-semibold text-slate-900">Nigerian 7.5% VAT + WHT (2% / 5% / 10%)</td>
+              <td class="py-3.5 px-4 font-bold text-teal-700 bg-teal-50/30">Automatic</td>
+              <td class="py-3.5 px-4 text-slate-500">Manual formulas</td>
+              <td class="py-3.5 px-4 text-slate-500">Manual / No WHT</td>
+            </tr>
+            <tr>
+              <td class="py-3.5 px-4 font-semibold text-slate-900">Naira Amount in Words on PDFs &amp; Receipts</td>
+              <td class="py-3.5 px-4 font-bold text-teal-700 bg-teal-50/30">Built-in</td>
+              <td class="py-3.5 px-4 text-slate-500">Manual typing</td>
+              <td class="py-3.5 px-4 text-slate-500">Not supported</td>
+            </tr>
+            <tr>
+              <td class="py-3.5 px-4 font-semibold text-slate-900">WhatsApp PDF Share, Reminders &amp; Statements</td>
+              <td class="py-3.5 px-4 font-bold text-teal-700 bg-teal-50/30">1-Tap Native</td>
+              <td class="py-3.5 px-4 text-slate-500">Save &amp; attach manually</td>
+              <td class="py-3.5 px-4 text-slate-500">Email-only</td>
+            </tr>
+            <tr>
+              <td class="py-3.5 px-4 font-semibold text-slate-900">Bank Transfer Proof Upload &amp; Moniepoint/Paystack</td>
+              <td class="py-3.5 px-4 font-bold text-teal-700 bg-teal-50/30">Included</td>
+              <td class="py-3.5 px-4 text-slate-500">WhatsApp screenshots lost</td>
+              <td class="py-3.5 px-4 text-slate-500">Stripe-focused</td>
+            </tr>
+            <tr>
+              <td class="py-3.5 px-4 font-semibold text-slate-900">NRS MBS UBL 2.1, IRN, QR &amp; TaxPro Max CSV</td>
+              <td class="py-3.5 px-4 font-bold text-teal-700 bg-teal-50/30">Ready</td>
+              <td class="py-3.5 px-4 text-slate-500">Not supported</td>
+              <td class="py-3.5 px-4 text-slate-500">Not supported</td>
+            </tr>
+            <tr>
+              <td class="py-3.5 px-4 font-semibold text-slate-900">Local Naira Pricing</td>
+              <td class="py-3.5 px-4 font-bold text-teal-700 bg-teal-50/30">NGN 0 / NGN 990 / NGN 5,000</td>
+              <td class="py-3.5 px-4 text-slate-500">Office license</td>
+              <td class="py-3.5 px-4 text-slate-500">$15–$40/mo (USD card)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Nigerian Invoicing & Tax Guides -->
+  <section class="py-16 sm:py-20 bg-white border-b border-slate-100">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-widest text-teal-700 mb-2">Practical Nigerian Guides</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            Master VAT, WHT, and NRS e-invoicing.
+          </h2>
+        </div>
+        <a href="/blog" class="text-sm font-semibold text-teal-700 hover:text-teal-800">Read all guides &rarr;</a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <a href="/blog/how-to-write-an-invoice-in-nigeria-step-by-step-guide-for-small-businesses-and-freelancers" class="p-5 rounded-2xl border border-slate-200 hover:border-teal-500 transition-colors bg-white">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-teal-700 mb-2">Guide</p>
+          <h3 class="text-sm font-bold text-slate-900 leading-snug mb-2">How to Write a Professional Invoice in Nigeria</h3>
+          <span class="text-xs font-semibold text-slate-500">Read guide &rarr;</span>
+        </a>
+        <a href="/blog/firs-e-invoicing-2026-guide" class="p-5 rounded-2xl border border-slate-200 hover:border-teal-500 transition-colors bg-white">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-teal-700 mb-2">NRS MBS</p>
+          <h3 class="text-sm font-bold text-slate-900 leading-snug mb-2">Complete Guide to Nigeria's NRS E-Invoicing Mandate</h3>
+          <span class="text-xs font-semibold text-slate-500">Read guide &rarr;</span>
+        </a>
+        <a href="/blog/understanding-vat-in-nigeria-what-you-need-to-know" class="p-5 rounded-2xl border border-slate-200 hover:border-teal-500 transition-colors bg-white">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-teal-700 mb-2">Taxation</p>
+          <h3 class="text-sm font-bold text-slate-900 leading-snug mb-2">Understanding 7.5% VAT &amp; WHT in Nigeria</h3>
+          <span class="text-xs font-semibold text-slate-500">Read guide &rarr;</span>
+        </a>
+        <a href="/blog/top-10-invoice-software-for-nigerian-small-businesses" class="p-5 rounded-2xl border border-slate-200 hover:border-teal-500 transition-colors bg-white">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-teal-700 mb-2">Comparison</p>
+          <h3 class="text-sm font-bold text-slate-900 leading-snug mb-2">Best Invoice Software for Nigerian Small Businesses</h3>
+          <span class="text-xs font-semibold text-slate-500">Read guide &rarr;</span>
         </a>
       </div>
     </div>
@@ -403,8 +580,31 @@ const featuredTemplates = prioritySlugs
     </div>
   </section>
 
-  <!-- Clean Closing CTA -->
+  <!-- Frequently Asked Questions (matches FAQPage JSON-LD 1:1) -->
   <section class="py-16 sm:py-20 bg-white border-t border-slate-200">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6">
+      <div class="text-center mb-10">
+        <p class="text-xs font-semibold uppercase tracking-widest text-teal-700 mb-2">FAQ</p>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          Frequently asked questions about invoicing in Nigeria
+        </h2>
+      </div>
+      <div class="divide-y divide-slate-200 border-y border-slate-200">
+        {homepageFaqs.map((item) => (
+          <details class="group py-5">
+            <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-bold text-slate-900 text-sm sm:text-base">
+              <span>{item.q}</span>
+              <span class="text-teal-700 font-mono text-lg shrink-0 group-open:rotate-45 transition-transform">+</span>
+            </summary>
+            <p class="mt-3 text-sm text-slate-600 leading-relaxed pr-6">{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Clean Closing CTA -->
+  <section class="py-16 sm:py-20 bg-[#FAFBF9] border-t border-slate-200">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 text-center">
       <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-3">
         Your next invoice takes 60 seconds.

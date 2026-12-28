@@ -1,0 +1,264 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const faqs = [
+  {
+    q: 'Why do Nigerian invoices and cheques require Amount in Words?',
+    a: 'Corporate procurement teams, Nigerian banks, government MDAs, and auditors verify both figures and legal wording (Naira and Kobo) to prevent tampering or ambiguity on invoices, payment receipts, and cheques.',
+  },
+  {
+    q: 'How do you write Naira and Kobo in words correctly?',
+    a: 'Write the whole Naira amount first, followed by "Naira", then a comma and the Kobo portion followed by "Kobo Only". When there are no Kobo, end with "Naira Only" (for example, "Two Hundred and Fifty Thousand Naira Only").',
+  },
+  {
+    q: 'Can I generate an invoice directly with Amount in Words included?',
+    a: 'Yes. InvoiceApp.ng automatically prints Amount in Words on every PDF invoice and official payment receipt in NGN, USD, GBP, and EUR. Click "Create Invoice for This Amount" below to open the free editor pre-filled.',
+  },
+];
+
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Nigerian Naira Amount in Words Converter',
+  url: 'https://www.invoiceapp.ng/tools/naira-to-words',
+  applicationCategory: 'FinanceApplication',
+  operatingSystem: 'Any',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'NGN' },
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.invoiceapp.ng/' },
+    { '@type': 'ListItem', position: 2, name: 'Free Tools', item: 'https://www.invoiceapp.ng/tools' },
+    { '@type': 'ListItem', position: 3, name: 'Naira to Words Converter', item: 'https://www.invoiceapp.ng/tools/naira-to-words' },
+  ],
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout
+  title="Naira Amount in Words Converter (Free Nigerian Cheque & Invoice Tool) | InvoiceApp.ng"
+  description="Convert figures to Naira and Kobo in words instantly. Free Nigerian amount-to-words converter for invoices, cheques, payment receipts, and contracts in NGN, USD, GBP, and EUR."
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(appSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+
+  <section class="py-12 sm:py-20 bg-[#FAFBF9]">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs font-medium text-slate-500 mb-6">
+        <a href="/" class="hover:text-teal-700">Home</a>
+        <span>/</span>
+        <a href="/tools" class="hover:text-teal-700">Free Tools</a>
+        <span>/</span>
+        <span class="text-slate-900">Naira to Words</span>
+      </nav>
+
+      <div class="mb-10">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-teal-100 text-teal-800 mb-3">
+          Free Nigerian Finance Utility
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight mb-3">
+          Naira Amount in Words Converter
+        </h1>
+        <p class="text-base sm:text-lg text-slate-600 max-w-2xl">
+          Convert any figure into formal Naira &amp; Kobo wording for Nigerian invoices, cheques, contracts, and payment receipts.
+        </p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sm:col-span-2">
+            <label for="n2w-amount" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+              Enter Amount
+            </label>
+            <input
+              id="n2w-amount"
+              type="number"
+              inputmode="decimal"
+              step="0.01"
+              min="0"
+              value="250000"
+              placeholder="e.g. 250000.50"
+              class="w-full px-4 py-3 text-xl font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
+            />
+          </div>
+          <div>
+            <label for="n2w-currency" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+              Currency
+            </label>
+            <select
+              id="n2w-currency"
+              class="w-full px-4 py-3 text-base font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
+            >
+              <option value="NGN" selected>NGN (Naira / Kobo)</option>
+              <option value="USD">USD (Dollars / Cents)</option>
+              <option value="GBP">GBP (Pounds / Pence)</option>
+              <option value="EUR">EUR (Euros / Cents)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-preset="50000" class="n2w-preset px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 hover:bg-teal-50 hover:text-teal-800 text-slate-700 transition-colors">NGN 50,000</button>
+          <button type="button" data-preset="250000" class="n2w-preset px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 hover:bg-teal-50 hover:text-teal-800 text-slate-700 transition-colors">NGN 250,000</button>
+          <button type="button" data-preset="1500000" class="n2w-preset px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 hover:bg-teal-50 hover:text-teal-800 text-slate-700 transition-colors">NGN 1,500,000</button>
+          <button type="button" data-preset="4850750.50" class="n2w-preset px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 hover:bg-teal-50 hover:text-teal-800 text-slate-700 transition-colors">NGN 4,850,750.50</button>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-slate-900 text-white space-y-3">
+          <p class="text-[11px] font-bold uppercase tracking-widest text-teal-400">Amount in Words</p>
+          <p id="n2w-output" class="text-xl sm:text-2xl font-bold leading-snug">
+            Two Hundred and Fifty Thousand Naira Only
+          </p>
+          <div class="flex flex-wrap gap-3 pt-3 border-t border-slate-800">
+            <button
+              id="n2w-copy"
+              type="button"
+              class="px-4 py-2.5 bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs rounded-xl transition-colors"
+            >
+              Copy Words
+            </button>
+            <a
+              id="n2w-editor-link"
+              href="/editor?subtotal=250000"
+              class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs rounded-xl border border-slate-700 transition-colors"
+            >
+              Create Invoice for This Amount &rarr;
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Related Tools & FAQ -->
+      <div class="mt-14 space-y-10">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <a href="/tools/vat-wht-calculator" class="p-5 bg-white rounded-2xl border border-slate-200 hover:border-teal-500 transition-colors">
+            <p class="text-xs font-bold text-teal-700 uppercase mb-1">Next Tool</p>
+            <h2 class="text-base font-bold text-slate-900 mb-1">Nigerian VAT (7.5%) &amp; WHT Calculator</h2>
+            <p class="text-xs text-slate-600">Compute VAT and 2%/5%/10% WHT deductions automatically.</p>
+          </a>
+          <a href="/tools/nrs-tin-validator" class="p-5 bg-white rounded-2xl border border-slate-200 hover:border-teal-500 transition-colors">
+            <p class="text-xs font-bold text-teal-700 uppercase mb-1">Compliance Tool</p>
+            <h2 class="text-base font-bold text-slate-900 mb-1">NRS TIN &amp; IRN Validator</h2>
+            <p class="text-xs text-slate-600">Validate Nigerian TINs and generate MBS Invoice Reference Numbers.</p>
+          </a>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8">
+          <h2 class="text-xl font-extrabold text-slate-900 mb-4">Frequently Asked Questions</h2>
+          <div class="divide-y divide-slate-200">
+            {faqs.map((f) => (
+              <div class="py-4">
+                <h3 class="text-sm font-bold text-slate-900 mb-1.5">{f.q}</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">{f.a}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      const ONES = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+      const TENS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+      const SCALES = ['', 'Thousand', 'Million', 'Billion', 'Trillion'];
+      const UNITS = {
+        NGN: ['Naira', 'Naira', 'Kobo', 'Kobo'],
+        USD: ['Dollar', 'Dollars', 'Cent', 'Cents'],
+        GBP: ['Pound', 'Pounds', 'Penny', 'Pence'],
+        EUR: ['Euro', 'Euros', 'Cent', 'Cents'],
+      };
+
+      function hundreds(n) {
+        const out = [];
+        const h = Math.floor(n / 100);
+        const r = n % 100;
+        if (h > 0) out.push(ONES[h] + ' Hundred');
+        if (r > 0) {
+          if (h > 0) out.push('and');
+          if (r < 20) out.push(ONES[r]);
+          else {
+            const t = Math.floor(r / 10);
+            const o = r % 10;
+            out.push(o > 0 ? TENS[t] + '-' + ONES[o] : TENS[t]);
+          }
+        }
+        return out.join(' ');
+      }
+
+      function intWords(n) {
+        if (n === 0) return 'Zero';
+        const groups = [];
+        let rem = Math.floor(n);
+        let idx = 0;
+        while (rem > 0 && idx < SCALES.length) {
+          const chunk = rem % 1000;
+          if (chunk > 0) {
+            const w = hundreds(chunk);
+            groups.unshift(SCALES[idx] ? w + ' ' + SCALES[idx] : w);
+          }
+          rem = Math.floor(rem / 1000);
+          idx++;
+        }
+        return groups.join(', ');
+      }
+
+      function convert(amount, curr) {
+        const safe = isFinite(amount) && amount > 0 ? amount : 0;
+        const cents = Math.round(safe * 100);
+        const whole = Math.floor(cents / 100);
+        const frac = cents % 100;
+        const u = UNITS[curr] || UNITS.NGN;
+        const major = intWords(whole) + ' ' + (whole === 1 ? u[0] : u[1]);
+        if (frac === 0) return major + ' Only';
+        const minor = intWords(frac) + ' ' + (frac === 1 ? u[2] : u[3]);
+        return major + ', ' + minor + ' Only';
+      }
+
+      const amountEl = document.getElementById('n2w-amount');
+      const currEl = document.getElementById('n2w-currency');
+      const outEl = document.getElementById('n2w-output');
+      const copyBtn = document.getElementById('n2w-copy');
+      const editorLink = document.getElementById('n2w-editor-link');
+
+      function update() {
+        const val = parseFloat(amountEl.value) || 0;
+        const curr = currEl.value || 'NGN';
+        outEl.textContent = convert(val, curr);
+        editorLink.href = '/editor?subtotal=' + encodeURIComponent(String(val));
+      }
+
+      amountEl.addEventListener('input', update);
+      currEl.addEventListener('change', update);
+      document.querySelectorAll('.n2w-preset').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          amountEl.value = btn.getAttribute('data-preset') || '0';
+          update();
+        });
+      });
+      copyBtn.addEventListener('click', function () {
+        navigator.clipboard.writeText(outEl.textContent || '').then(function () {
+          copyBtn.textContent = 'Copied!';
+          setTimeout(function () { copyBtn.textContent = 'Copy Words'; }, 1800);
+        });
+      });
+      update();
+    })();
+  </script>
+</BaseLayout>

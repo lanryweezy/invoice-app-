@@ -65,6 +65,11 @@
       "source": "/blog/how-to-prepare-your-business-for-nigerias-e-invoicing-system",
       "destination": "/blog/how-to-prepare-business-nigeria-e-invoicing-system",
       "permanent": true
+    },
+    {
+      "source": "/tools/vat-calculator",
+      "destination": "/tools/vat-wht-calculator",
+      "permanent": true
     }
   ],
   "rewrites": [
