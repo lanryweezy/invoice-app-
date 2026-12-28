@@ -1,0 +1,133 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { comparisonPages } from '../../data/seoComparisons';
+
+export function getStaticPaths() {
+  return comparisonPages.map((page) => ({
+    params: { slug: page.slug },
+    props: { page },
+  }));
+}
+
+const { page } = Astro.props;
+const others = comparisonPages.filter((p) => p.slug !== page.slug);
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.invoiceapp.ng/' },
+    { '@type': 'ListItem', position: 2, name: 'Compare', item: 'https://www.invoiceapp.ng/compare' },
+    { '@type': 'ListItem', position: 3, name: page.eyebrow, item: `https://www.invoiceapp.ng/compare/${page.slug}` },
+  ],
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: page.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout title={page.title} description={page.description}>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+
+  <section class="py-12 sm:py-20 bg-[#FAFBF9]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 space-y-12">
+      <div>
+        <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs font-medium text-slate-500 mb-6">
+          <a href="/" class="hover:text-teal-700">Home</a>
+          <span>/</span>
+          <a href="/compare" class="hover:text-teal-700">Compare</a>
+          <span>/</span>
+          <span class="text-slate-900">{page.eyebrow}</span>
+        </nav>
+
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-teal-100 text-teal-800 mb-4">
+          {page.eyebrow}
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight mb-4">
+          {page.h1}
+        </h1>
+        <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-3xl mb-7">
+          {page.intro}
+        </p>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <a href="/editor" class="inline-flex items-center justify-center px-6 py-3.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm rounded-xl transition-colors">
+            Try InvoiceApp.ng Free
+          </a>
+          <a href="/tools/vat-wht-calculator" class="inline-flex items-center justify-center px-6 py-3.5 bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-bold text-sm rounded-xl transition-colors">
+            Free VAT &amp; WHT Calculator
+          </a>
+        </div>
+      </div>
+
+      {/* Comparison Table */}
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
+              <th class="py-4 px-5 font-bold">Feature</th>
+              <th class="py-4 px-5 font-bold text-teal-800 bg-teal-50/70">InvoiceApp.ng</th>
+              <th class="py-4 px-5 font-bold">{page.competitorName}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {page.rows.map((row) => (
+              <tr>
+                <td class="py-4 px-5 font-semibold text-slate-900">{row.feature}</td>
+                <td class="py-4 px-5 font-bold text-teal-700 bg-teal-50/30">{row.invoiceApp}</td>
+                <td class="py-4 px-5 text-slate-600">{row.competitor}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Bottom Line Verdict */}
+      <div class="bg-slate-900 text-white rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest text-teal-400 mb-1">Bottom Line for Nigeria</p>
+          <p class="text-sm sm:text-base text-slate-200 leading-relaxed max-w-2xl">{page.verdict}</p>
+        </div>
+        <a href="/editor" class="px-5 py-3 bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm rounded-xl shrink-0 text-center transition-colors">
+          Open Free Editor &rarr;
+        </a>
+      </div>
+
+      {/* FAQ */}
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8">
+        <h2 class="text-xl font-extrabold text-slate-900 mb-4">Frequently Asked Questions</h2>
+        <div class="divide-y divide-slate-200">
+          {page.faqs.map((f) => (
+            <div class="py-4">
+              <h3 class="text-sm font-bold text-slate-900 mb-1.5">{f.q}</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Other Comparisons */}
+      <div>
+        <h2 class="text-lg font-extrabold text-slate-900 mb-4">More Nigeria Invoice App Comparisons</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {others.map((o) => (
+            <a href={`/compare/${o.slug}`} class="p-5 bg-white rounded-xl border border-slate-200 hover:border-teal-500 transition-colors">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-teal-700 mb-1">{o.eyebrow}</p>
+              <p class="text-sm font-bold text-slate-900">{o.h1}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

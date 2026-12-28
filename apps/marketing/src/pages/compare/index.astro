@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { comparisonPages } from '../../data/seoComparisons';
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.invoiceapp.ng/' },
+    { '@type': 'ListItem', position: 2, name: 'Compare Invoice Apps in Nigeria', item: 'https://www.invoiceapp.ng/compare' },
+  ],
+};
+---
+
+<BaseLayout
+  title="Compare Invoice Apps in Nigeria — InvoiceApp.ng vs Wave, Zoho & Excel"
+  description="Side-by-side comparisons of InvoiceApp.ng against Wave, Zoho Invoice, Excel/Word templates, and foreign invoice generators for Nigerian SMEs and freelancers."
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <section class="py-14 sm:py-20 bg-[#FAFBF9]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+      <div class="text-center max-w-3xl mx-auto mb-12">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-teal-100 text-teal-800 mb-3">
+          Honest Comparisons for Nigeria
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight mb-4">
+          Compare Invoice Apps in Nigeria
+        </h1>
+        <p class="text-base sm:text-lg text-slate-600">
+          See how InvoiceApp.ng stacks up against foreign billing apps and manual spreadsheets on Nigerian VAT, WHT, WhatsApp sharing, Naira pricing, and NRS e-invoicing.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {comparisonPages.map((page) => (
+          <a
+            href={`/compare/${page.slug}`}
+            class="group bg-white p-7 rounded-2xl border border-slate-200 hover:border-teal-500 hover:shadow-lg transition-all flex flex-col justify-between"
+          >
+            <div>
+              <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-2.5 py-1 rounded-md mb-3">
+                {page.eyebrow}
+              </span>
+              <h2 class="text-xl font-bold text-slate-900 group-hover:text-teal-700 transition-colors mb-2">
+                {page.h1}
+              </h2>
+              <p class="text-sm text-slate-600 leading-relaxed mb-5">
+                {page.intro}
+              </p>
+            </div>
+            <span class="text-xs font-bold text-teal-700">Read side-by-side comparison &rarr;</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

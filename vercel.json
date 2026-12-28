@@ -70,6 +70,21 @@
       "source": "/tools/vat-calculator",
       "destination": "/tools/vat-wht-calculator",
       "permanent": true
+    },
+    {
+      "source": "/blog/3-invoicing-mistakes-costing-sme-millions",
+      "destination": "/blog/common-invoicing-mistakes-nigerian-smes-make",
+      "permanent": true
+    },
+    {
+      "source": "/blog/how-to-create-a-professional-invoice-in-nigeria-2026-guide",
+      "destination": "/blog/how-to-write-an-invoice-in-nigeria-step-by-step-guide-for-small-businesses-and-freelancers",
+      "permanent": true
+    },
+    {
+      "source": "/blog/the-silent-revenue-killer-manual-financial-operations",
+      "destination": "/blog/the-hidden-cost-of-manual-bookkeeping-how-african-smes-lose-money-from-poor-financial-systems",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -96,6 +111,18 @@
     {
       "source": "/tools/:match*",
       "destination": "/tools/:match*"
+    },
+    {
+      "source": "/compare",
+      "destination": "/compare/index.html"
+    },
+    {
+      "source": "/compare/:match*",
+      "destination": "/compare/:match*"
+    },
+    {
+      "source": "/nigeria/:match*",
+      "destination": "/nigeria/:match*"
     },
     {
       "source": "/nrs-compliance-dossier",
