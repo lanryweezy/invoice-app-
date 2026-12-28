@@ -50,6 +50,7 @@ const SmtpSettingsModal = React.lazy(() => import('./components/SmtpSettingsModa
 const ClientPortalView = React.lazy(() => import('./components/ClientPortalView').then(m => ({ default: m.ClientPortalView })));
 const InvoiceHistoryDrawer = React.lazy(() => import('./components/InvoiceHistoryDrawer').then(m => ({ default: m.InvoiceHistoryDrawer })));
 const NrsClearanceModal = React.lazy(() => import('./components/NrsClearanceModal').then(m => ({ default: m.NrsClearanceModal })));
+const ClientsManager = React.lazy(() => import('./components/ClientsManager').then(m => ({ default: m.ClientsManager })));
 
 import { getPortalLink, fetchPortalLink, confirmPortalPayment } from './utils/portalLinks';
 import { buildPaymentChaserMessage, buildWhatsAppChaserUrl } from './utils/paymentChaser';
@@ -156,6 +157,7 @@ const App: React.FC = () => {
     saveInvoice,
     savedClients,
     saveClient,
+    removeClient,
     businessProfiles,
     saveBusinessProfile,
     recurringInvoices,
@@ -718,9 +720,11 @@ const App: React.FC = () => {
             else navigate(`/${view}`);
           }}
           onAction={(action) => {
-            if (action === 'settings') setIsSettingsModalOpen(true);
+            if (action === 'settings') navigate('/settings');
+            if (action === 'history') setIsHistoryOpen(true);
+            if (action === 'nrs') setIsNrsModalOpen(true);
             if (action === 'upgrade') {
-              setPricingModalContent({ title: 'Upgrade to Pro', message: 'Unlock advanced features to supercharge your business.' });
+              setPricingModalContent({ title: 'Upgrade to Starter or Pro', message: 'Unlock cloud sync, unlimited clients, receipts, accounting, and NRS MBS tools.' });
               setIsPricingModalOpen(true);
             }
           }}
@@ -751,6 +755,7 @@ const App: React.FC = () => {
             <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-1">
               {[
                 { to: '/editor', label: 'Editor' },
+                { to: '/clients', label: 'Clients' },
                 { to: '/accounting', label: 'Accounting' },
                 { to: '/recurring', label: 'Recurring' },
                 { to: '/receipts', label: 'Receipts' },
@@ -836,6 +841,40 @@ const App: React.FC = () => {
             <Routes>
               <Route path="/" element={editorView} />
               <Route path="/editor" element={editorView} />
+              <Route
+                path="/clients"
+                element={
+                  <div className="p-4 sm:p-8 h-full overflow-y-auto">
+                    <ClientsManager
+                      savedClients={savedClients}
+                      invoices={savedInvoices}
+                      businessUser={invoice.user}
+                      onSaveClient={handleSaveClient}
+                      onRemoveClient={removeClient}
+                      onCreateInvoiceForClient={(client) => {
+                        const nextNumber = generateSequentialInvoiceNumber();
+                        const today = getTodayISODate();
+                        setInvoice({
+                          ...invoice,
+                          id: undefined,
+                          invoiceNumber: nextNumber,
+                          issueDate: today,
+                          status: 'Draft',
+                          client,
+                          amountPaid: 0,
+                          nrsIrn: undefined,
+                          nrsCsid: undefined,
+                          nrsQrData: undefined,
+                          nrsClearedAt: undefined,
+                          nrsStatus: 'None',
+                        });
+                        navigate('/editor');
+                        showToast(`New Invoice #${nextNumber} started for ${client.name}`);
+                      }}
+                    />
+                  </div>
+                }
+              />
               <Route
                 path="/accounting"
                 element={
@@ -1042,6 +1081,13 @@ const App: React.FC = () => {
                   Close
                 </button>
               </div>
+              <button
+                type="button"
+                onClick={() => { setIsMobileMoreOpen(false); navigate('/clients'); }}
+                className="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-50 text-slate-800 text-sm font-semibold"
+              >
+                Clients Directory &amp; Statements
+              </button>
               <button
                 type="button"
                 onClick={() => { setIsMobileMoreOpen(false); setIsNrsModalOpen(true); }}

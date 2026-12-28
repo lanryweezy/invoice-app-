@@ -11,7 +11,7 @@ function generateToken(): string {
 }
 
 const CLI_COMMANDS = [
-  { command: 'npm install -g invoiceapp-cli', description: 'Install the CLI globally', highlight: true },
+  { command: 'npm install -g @invoiceapp/cli', description: 'Install the CLI globally', highlight: true },
   { command: 'invoiceapp init', description: 'Initialize your config (creates ~/.invoiceapp/config.json)' },
   { command: 'invoiceapp auth login --token <token>', description: 'Authenticate with your CLI token' },
   { command: 'invoiceapp create', description: 'Create a new invoice interactively' },
@@ -22,7 +22,7 @@ const CLI_COMMANDS = [
 ];
 
 const QUICK_START = `# Install InvoiceApp CLI
-npm install -g invoicecli
+npm install -g @invoiceapp/cli
 
 # Initialize (first time only)
 invoiceapp init

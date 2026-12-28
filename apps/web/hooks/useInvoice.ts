@@ -349,6 +349,16 @@ const useEntityManagement = (
     return true;
   }, [syncToCloud, setSavedClients]);
 
+  const removeClient = useCallback((clientName: string) => {
+    const normalized = clientName.trim().toLowerCase();
+    setSavedClients(prev => {
+      const next = prev.filter(c => c.name.trim().toLowerCase() !== normalized);
+      localStorage.setItem('invoiceSavedClients', JSON.stringify(next));
+      syncToCloud({ savedClients: next }).catch(console.error);
+      return next;
+    });
+  }, [syncToCloud, setSavedClients]);
+
   const saveRecurringInvoice = useCallback((invoiceToSave: Invoice) => {
     setRecurringInvoices(prev => {
         // Prevent duplicates based on some identifier, maybe client + invoice structure, or just add.
@@ -434,6 +444,7 @@ const useEntityManagement = (
 
   return {
     saveClient,
+    removeClient,
     saveRecurringInvoice,
     removeRecurringInvoice,
     toggleRecurringActive,

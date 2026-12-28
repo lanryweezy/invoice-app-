@@ -113,6 +113,10 @@
       "destination": "/app.html"
     },
     {
+      "source": "/clients",
+      "destination": "/app.html"
+    },
+    {
       "source": "/recurring",
       "destination": "/app.html"
     },
