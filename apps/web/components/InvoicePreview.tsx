@@ -2,6 +2,7 @@ import React, { useMemo, useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import type { Invoice, TemplateId, InvoiceStatus, DocumentType } from '../types';
 import { getCurrencyFormatter } from '../utils/formatters';
+import { amountToWords } from '../utils/amountInWords';
 import { getTemplateStrategy } from './invoiceTemplateRegistry';
 
 interface InvoicePreviewProps {
@@ -29,7 +30,7 @@ const StatusBadge: React.FC<{ status: InvoiceStatus; template: TemplateId }> = (
     );
 };
 
-// ⚡ Bolt: Wrap InvoicePreview in React.memo to prevent unnecessary re-renders when parent state (like modals) changes
+// Wrap InvoicePreview in React.memo to prevent unnecessary re-renders when parent state changes
 export const InvoicePreview: React.FC<InvoicePreviewProps> = React.memo(({ invoice, totals, template, isPro = false }) => {
   const { user, client, issueDate, dueDate, lineItems, notes, terms, taxRate, whtRate, discountRate, shippingAmount, currency, status, documentType, digitalSignature, nrsIrn, nrsCsid, nrsQrData, nrsClearedAt } = invoice;
   const [nrsQrImageUrl, setNrsQrImageUrl] = useState<string>('');
@@ -55,6 +56,8 @@ export const InvoicePreview: React.FC<InvoicePreviewProps> = React.memo(({ invoi
   const styles = strategy.getTemplateStyles();
 
   const currencyFormatter = useMemo(() => getCurrencyFormatter(currency, 'en-US'), [currency]);
+  const balanceDue = Math.max(0, total - (Number(invoice.amountPaid) || 0));
+  const balanceWords = useMemo(() => amountToWords(balanceDue, currency), [balanceDue, currency]);
 
   const isMinimalist = template === 'minimalist';
   const isCenterAligned = template === 'minimalist' || template === 'elegant';
@@ -180,13 +183,19 @@ export const InvoicePreview: React.FC<InvoicePreviewProps> = React.memo(({ invoi
             <div className={styles.totalBox}>
                 <div className={`flex justify-between items-end px-4 pb-2 ${isCenterAligned ? 'flex-col items-center gap-2' : ''}`}>
                     <span className={styles.totalLabel}>{(Number(invoice.amountPaid) || 0) > 0 ? 'Balance Due' : 'Total Due'}</span>
-                    <span className={styles.totalValue}>{currencyFormatter.format(Math.max(0, total - (Number(invoice.amountPaid) || 0)))}</span>
+                    <span className={styles.totalValue}>{currencyFormatter.format(balanceDue)}</span>
                 </div>
             </div>
         </div>
       </section>
 
       {/* Footer */}
+      {balanceDue > 0 && (
+        <div className={`mb-6 px-4 text-[11px] text-slate-500 ${isCenterAligned ? 'text-center' : 'text-right'}`}>
+          <span className="font-bold uppercase tracking-wider text-[10px] text-slate-400 mr-1.5">Amount in words:</span>
+          <span className="font-semibold text-slate-700">{balanceWords}</span>
+        </div>
+      )}
       <footer className="mt-auto relative z-10">
           <div className="pt-6 border-t border-slate-200">
             <div className={`grid ${isCenterAligned ? 'grid-cols-1 text-center gap-6' : 'grid-cols-2 gap-8'} text-sm`}>
@@ -206,7 +215,7 @@ export const InvoicePreview: React.FC<InvoicePreviewProps> = React.memo(({ invoi
                                 className="inline-flex items-center gap-2 px-5 py-2.5 bg-teal-600 text-white text-xs font-bold rounded-lg shadow-md shadow-teal-600/20 hover:bg-teal-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 active:scale-[0.98] transition-colors"
                             >
                                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>
-                                Pay {invoice.currency} {(invoice.total || 0).toLocaleString()}
+                                Pay {currencyFormatter.format(balanceDue)}
                             </a>
                         </div>
                     )}

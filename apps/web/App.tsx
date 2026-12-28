@@ -1136,16 +1136,28 @@ const App: React.FC = () => {
               invoice={invoice}
               totalAmount={totals.total}
               onSubmit={(paymentDetails) => {
-                const paidInv: Invoice = { ...invoice, ...totals, status: 'Paid', amountPaid: paymentDetails.amountPaid || totals.total };
-                saveInvoice(paidInv);
-                fireIntegrationEvent('invoice.paid', paidInv);
+                const previousPaid = Math.max(0, Number(invoice.amountPaid) || 0);
+                const newCumulativePaid = previousPaid + (Number(paymentDetails.amountPaid) || 0);
+                const fullyPaid = newCumulativePaid >= totals.total;
+                const updatedInv: Invoice = {
+                  ...invoice,
+                  ...totals,
+                  status: fullyPaid ? 'Paid' : 'Sent',
+                  amountPaid: newCumulativePaid,
+                  ...(paymentDetails.transactionReference ? { paymentReference: paymentDetails.transactionReference } : {}),
+                };
+                setInvoice(updatedInv);
+                saveInvoice(updatedInv);
+                if (fullyPaid) {
+                  fireIntegrationEvent('invoice.paid', updatedInv);
+                }
                 addReceipt({
                   invoiceNumber: invoice.invoiceNumber,
                   ...paymentDetails,
-                  invoice: paidInv,
+                  invoice: updatedInv,
                 });
                 setIsPaymentModalOpen(false);
-                showToast('Receipt generated successfully');
+                showToast(fullyPaid ? 'Full payment recorded and receipt generated' : 'Partial payment recorded and receipt generated');
                 navigate('/receipts');
               }}
             />

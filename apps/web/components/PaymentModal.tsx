@@ -16,7 +16,9 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({ isOpen, onClose, onS
     const [paymentMethod, setPaymentMethod] = useState('Bank Transfer');
     const [transactionReference, setTransactionReference] = useState('');
     const [paymentDate, setPaymentDate] = useState(getTodayISODate());
-    const [amountPaid, setAmountPaid] = useState(totalAmount);
+    const alreadyPaid = Math.max(0, Number(invoice.amountPaid) || 0);
+    const remainingBeforeThis = Math.max(0, totalAmount - alreadyPaid);
+    const [amountPaid, setAmountPaid] = useState(remainingBeforeThis || totalAmount);
     const [showAllMethods, setShowAllMethods] = useState(false);
     const [loading, setLoading] = useState(false);
 
@@ -29,20 +31,23 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({ isOpen, onClose, onS
 
     useEffect(() => {
         if (isOpen) {
-            setAmountPaid(totalAmount);
+            const existingPaid = Math.max(0, Number(invoice.amountPaid) || 0);
+            const rem = Math.max(0, totalAmount - existingPaid);
+            setAmountPaid(rem > 0 ? rem : totalAmount);
             setPaymentMethod('Bank Transfer');
             setTransactionReference('');
             setPaymentDate(getTodayISODate());
             setShowAllMethods(false);
             setLoading(false);
         }
-    }, [isOpen, totalAmount]);
+    }, [isOpen, totalAmount, invoice.amountPaid]);
 
     if (!isOpen) return null;
 
-    const isFullPayment = amountPaid >= totalAmount;
-    const isPartial = amountPaid > 0 && amountPaid < totalAmount;
-    const remaining = Math.max(0, totalAmount - amountPaid);
+    const effectiveTarget = remainingBeforeThis > 0 ? remainingBeforeThis : totalAmount;
+    const isFullPayment = amountPaid >= effectiveTarget;
+    const isPartial = amountPaid > 0 && amountPaid < effectiveTarget;
+    const remaining = Math.max(0, effectiveTarget - amountPaid);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -108,11 +113,11 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({ isOpen, onClose, onS
                             ) : isPartial ? (
                                 <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-600 bg-amber-50 px-2 py-1 rounded-full">
                                     <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01" /></svg>
-                                    Partial — ₦{numberFormatter.format(remaining)} remaining
+                                    Partial — {invoice.currency} {numberFormatter.format(remaining)} remaining
                                 </span>
                             ) : null}
-                            {amountPaid > totalAmount && (
-                                <span className="text-xs text-slate-400">Overpayment of ₦{numberFormatter.format(amountPaid - totalAmount)}</span>
+                            {amountPaid > effectiveTarget && (
+                                <span className="text-xs text-slate-400">Overpayment of {invoice.currency} {numberFormatter.format(amountPaid - effectiveTarget)}</span>
                             )}
                         </div>
                     </div>
@@ -133,7 +138,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({ isOpen, onClose, onS
                                             : 'border-slate-200 hover:border-slate-300 bg-white'
                                     }`}
                                 >
-                                    <span className="text-sm">{m.icon}</span>
+                                    <span className="inline-block text-[10px] font-extrabold tracking-wider uppercase px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">{m.icon}</span>
                                     <p className="text-[10px] font-bold text-slate-900 mt-0.5">{m.value}</p>
                                 </button>
                             ))}

@@ -53,6 +53,15 @@ export const EmailModal: React.FC<EmailModalProps> = ({
   }, [isOpen]);
 
   useEffect(() => {
+    if (!isOpen) return;
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
+  }, [isOpen, onClose]);
+
+  useEffect(() => {
     setSelectedTemplate(activeTemplate);
   }, [activeTemplate]);
 
@@ -74,7 +83,7 @@ export const EmailModal: React.FC<EmailModalProps> = ({
     setSending(true);
     setSendResult(null);
 
-    // 🌱 Flora: Wraps native fetch with AbortController to prevent indefinite UI hangs if the external SMTP server is unresponsive
+    // Wrap fetch with AbortController to prevent indefinite hangs if the SMTP server is unresponsive
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 15000);
     try {
@@ -258,8 +267,8 @@ export const EmailModal: React.FC<EmailModalProps> = ({
               </div>
             )}
           </div>
-          <div className="bg-slate-50 px-6 py-4 flex flex-row-reverse gap-3 border-t border-slate-100">
-            {hasSmtp && (
+          <div className="bg-slate-50 px-6 py-4 flex flex-wrap flex-row-reverse gap-2 sm:gap-3 border-t border-slate-100">
+            {hasSmtp ? (
               <button
                 type="button"
                 disabled={sending || !recipientEmail}
@@ -290,6 +299,13 @@ export const EmailModal: React.FC<EmailModalProps> = ({
                   "Send Email"
                 )}
               </button>
+            ) : (
+              <a
+                href={`mailto:${encodeURIComponent(recipientEmail || "")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`}
+                className="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2.5 text-sm font-bold text-white shadow-md hover:bg-teal-700 transition-all"
+              >
+                Open in Mail App
+              </a>
             )}
             <button
               type="button"
