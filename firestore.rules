@@ -72,9 +72,9 @@ service cloud.firestore {
       allow create: if request.auth != null
         && request.resource.data.ownerUid == request.auth.uid;
 
-      // Owner can update/delete, OR a client can record offline payment confirmation fields only
+      // Owner can update/delete, OR a client can record offline payment confirmation & transfer proof fields only
       allow update: if (request.auth != null && resource.data.ownerUid == request.auth.uid)
-        || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['paymentConfirmedByClient', 'paymentConfirmedAt']);
+        || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['paymentConfirmedByClient', 'paymentConfirmedAt', 'paymentReference', 'paymentProofImage']);
 
       allow delete: if request.auth != null
         && resource.data.ownerUid == request.auth.uid;

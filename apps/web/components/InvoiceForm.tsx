@@ -883,6 +883,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = React.memo(({ invoice, up
                                 onChange={(e) => updateInvoice('whtRate', Number(e.target.value))}
                             >
                                 <option value={0}>None</option>
+                                <option value={2}>2% (Construction SME)</option>
                                 <option value={5}>5%</option>
                                 <option value={10}>10%</option>
                             </select>
@@ -890,6 +891,52 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = React.memo(({ invoice, up
                     </div>
                 </div>
             </div>
+        </CollapsibleSection>
+
+        {/* Deposit / Partial Payment */}
+        <CollapsibleSection title="Deposit & Partial Payment" icon={<WalletIcon className="w-4 h-4"/>}>
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <label htmlFor="amountPaid-input" className="block text-xs font-bold text-slate-600">
+                Deposit / Amount Already Paid ({currencySymbol})
+              </label>
+              <div className="flex gap-1.5">
+                {[50, 60, 70].map((pct) => (
+                  <button
+                    key={pct}
+                    type="button"
+                    onClick={() => {
+                      const sub = invoice.lineItems.reduce((s, i) => s + (Number(i.quantity) || 0) * (Number(i.price) || 0), 0);
+                      const disc = invoice.discountType === 'percentage' ? (sub * (Number(invoice.discountRate) || 0)) / 100 : (Number(invoice.discountRate) || 0);
+                      const taxable = Math.max(0, sub - disc);
+                      const vat = taxable * ((Number(invoice.taxRate) || 0) / 100);
+                      const wht = taxable * ((Number(invoice.whtRate) || 0) / 100);
+                      const ship = Number(invoice.shippingAmount) || 0;
+                      const estTotal = Math.max(0, taxable + vat - wht + ship);
+                      updateInvoice('amountPaid', Math.round((estTotal * pct) / 100));
+                    }}
+                    className="px-2 py-1 text-[11px] font-bold rounded-md bg-slate-100 hover:bg-teal-100 text-slate-700 hover:text-teal-800 transition-colors"
+                    title={`Set ${pct}% mobilization deposit`}
+                  >
+                    {pct}%
+                  </button>
+                ))}
+              </div>
+            </div>
+            <input
+              id="amountPaid-input"
+              type="number"
+              min="0"
+              step="100"
+              placeholder="0.00"
+              value={invoice.amountPaid || ''}
+              onChange={(e) => updateInvoice('amountPaid', e.target.value === '' ? 0 : Math.max(0, Number(e.target.value)))}
+              className="block w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-slate-900 text-sm font-bold focus:outline-none focus:border-teal-500 transition-all"
+            />
+            <p className="text-[11px] text-slate-500">
+              Enter any upfront deposit (e.g. 60% mobilization). The invoice PDF and Client Portal will automatically show Balance Due.
+            </p>
+          </div>
         </CollapsibleSection>
 
         {/* Line Items */}

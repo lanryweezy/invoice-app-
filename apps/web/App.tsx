@@ -49,6 +49,7 @@ const InvoiceHistoryDrawer = React.lazy(() => import('./components/InvoiceHistor
 const NrsClearanceModal = React.lazy(() => import('./components/NrsClearanceModal').then(m => ({ default: m.NrsClearanceModal })));
 
 import { getPortalLink, fetchPortalLink, confirmPortalPayment } from './utils/portalLinks';
+import { buildPaymentChaserMessage, buildWhatsAppChaserUrl } from './utils/paymentChaser';
 import { getSEOTemplate } from './data/seoTemplates';
 import { getLastAuthHint } from './utils/authMemory';
 
@@ -67,7 +68,7 @@ const TemplatePageRoute: React.FC<{ onGoHome: () => void }> = ({ onGoHome }) => 
 const ClientPortalRoute: React.FC<{
   savedInvoices: Invoice[];
   currentInvoice: Invoice;
-  onConfirmPayment: (inv: Invoice, token: string) => void;
+  onConfirmPayment: (inv: Invoice, token: string, proof?: { paymentReference?: string; paymentProofImage?: string }) => void;
 }> = ({ savedInvoices, currentInvoice, onConfirmPayment }) => {
   const { token = '' } = useParams<{ token: string }>();
   const [loadingPortal, setLoadingPortal] = useState(true);
@@ -132,7 +133,7 @@ const ClientPortalRoute: React.FC<{
     <div className="h-full overflow-y-auto">
       <ClientPortalView
         invoice={resolvedInvoice}
-        onConfirmPayment={() => onConfirmPayment(resolvedInvoice, token)}
+        onConfirmPayment={(proof) => onConfirmPayment(resolvedInvoice, token, proof)}
       />
     </div>
   );
@@ -538,6 +539,46 @@ const App: React.FC = () => {
     }
   };
 
+  const handleSharePdfWhatsApp = async () => {
+    const fullInvoice: Invoice = { ...invoice, ...totals };
+    saveInvoice(fullInvoice);
+
+    let sourceElement = document.getElementById('invoice-preview-container');
+    if (!sourceElement && activeMobileTab === 'edit' && window.innerWidth < 768) {
+      setActiveMobileTab('preview');
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      sourceElement = document.getElementById('invoice-preview-container');
+    }
+
+    if (sourceElement && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      setIsGeneratingPdf(true);
+      try {
+        const { shareElementAsPdfFile } = await import('./utils/pdfGenerator');
+        const result = await shareElementAsPdfFile(sourceElement, {
+          filename: `Invoice-${invoice.invoiceNumber || 'draft'}.pdf`,
+          quality: 0.95,
+          scale: 2,
+          windowWidth: 794,
+          title: `Invoice #${invoice.invoiceNumber} from ${invoice.user.name || 'InvoiceApp'}`,
+          text: buildPaymentChaserMessage(fullInvoice, 'gentle'),
+        });
+        if (result === 'shared') {
+          showToast('Invoice PDF shared');
+          trackEvent('share_whatsapp_pdf_file', { invoice_id: invoice.invoiceNumber });
+          return;
+        }
+        if (result === 'cancelled') return;
+      } catch (e) {
+        console.warn('[App] Direct PDF share failed, falling back to wa.me:', e);
+      } finally {
+        setIsGeneratingPdf(false);
+      }
+    }
+
+    window.open(buildWhatsAppChaserUrl(fullInvoice, 'gentle'), '_blank', 'noopener,noreferrer');
+    trackEvent('share_whatsapp', { invoice_number: invoice.invoiceNumber });
+  };
+
   const editorView = (
     <div className="flex flex-col h-full w-full">
       {/* Editor Specific Command Bar */}
@@ -571,6 +612,7 @@ const App: React.FC = () => {
               <ActionButtons
                   onGenerateEmail={handleGenerateEmail}
                   onDownloadPdf={handleDownloadPdf}
+                  onSharePdfWhatsApp={handleSharePdfWhatsApp}
                   isMobile={false}
                   invoiceNumber={invoice.invoiceNumber}
                   totalAmount={`${invoice.currency} ${numberFormatter.format(totals.total)}`}
@@ -854,14 +896,16 @@ const App: React.FC = () => {
                   <ClientPortalRoute
                     savedInvoices={savedInvoices}
                     currentInvoice={invoice}
-                    onConfirmPayment={(paidInv, portalToken) => {
+                    onConfirmPayment={(paidInv, portalToken, proof) => {
                       const updated: Invoice = {
                         ...paidInv,
                         status: 'Paid',
                         paymentConfirmedByClient: true,
                         paymentConfirmedAt: new Date().toISOString(),
+                        ...(proof?.paymentReference ? { paymentReference: proof.paymentReference } : {}),
+                        ...(proof?.paymentProofImage ? { paymentProofImage: proof.paymentProofImage } : {}),
                       };
-                      confirmPortalPayment(portalToken).catch(() => {});
+                      confirmPortalPayment(portalToken, proof).catch(() => {});
                       saveInvoice(updated);
                       if (paidInv.invoiceNumber === invoice.invoiceNumber) {
                         setInvoice(updated);
@@ -869,7 +913,7 @@ const App: React.FC = () => {
                       addReceipt({
                         invoiceNumber: updated.invoiceNumber,
                         paymentMethod: 'Client Portal Transfer',
-                        transactionReference: `PORTAL-${Date.now()}`,
+                        transactionReference: proof?.paymentReference || `PORTAL-${Date.now()}`,
                         paymentDate: getTodayISODate(),
                         amountPaid: updated.total || 0,
                         invoice: updated,

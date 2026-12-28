@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import type { Invoice } from '../types';
 import { numberFormatter } from '../utils/formatters';
 import { createPortalLink } from '../utils/portalLinks';
+import { buildWhatsAppChaserUrl, getBalanceDue, detectChaserTone } from '../utils/paymentChaser';
 import { toast } from 'sonner';
 
 interface InvoiceHistoryDrawerProps {
@@ -145,9 +146,21 @@ export const InvoiceHistoryDrawer: React.FC<InvoiceHistoryDrawerProps> = ({
                   </div>
 
                   <div className="flex items-center justify-between text-xs text-slate-500 mb-3">
-                    <span>Due: {inv.dueDate || 'N/A'}</span>
+                    <div>
+                      <span>Due: {inv.dueDate || 'N/A'}</span>
+                      {(inv.amountPaid || 0) > 0 && inv.status !== 'Paid' && (
+                        <span className="ml-2 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
+                          Paid {inv.currency} {numberFormatter.format(inv.amountPaid || 0)}
+                        </span>
+                      )}
+                      {inv.paymentReference && (
+                        <span className="block text-[10px] text-teal-700 font-mono mt-0.5">
+                          Ref: {inv.paymentReference}
+                        </span>
+                      )}
+                    </div>
                     <span className="font-bold text-slate-900 text-sm">
-                      {inv.currency} {numberFormatter.format(inv.total || 0)}
+                      {inv.currency} {numberFormatter.format(inv.status === 'Paid' ? (inv.total || 0) : getBalanceDue(inv))}
                     </span>
                   </div>
 
@@ -173,16 +186,30 @@ export const InvoiceHistoryDrawer: React.FC<InvoiceHistoryDrawerProps> = ({
                       Duplicate
                     </button>
                     {inv.status !== 'Paid' && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onMarkPaid(inv);
-                          onClose();
-                        }}
-                        className="px-2.5 py-1 text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-md transition-colors"
-                      >
-                        Mark Paid
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const tone = detectChaserTone(inv.dueDate);
+                            const url = buildWhatsAppChaserUrl(inv, tone);
+                            window.open(url, '_blank', 'noopener,noreferrer');
+                            toast.success(`Opened WhatsApp reminder (${tone.replace('_', ' ')})`);
+                          }}
+                          className="px-2.5 py-1 text-xs font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 rounded-md transition-colors"
+                        >
+                          Chase on WhatsApp
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onMarkPaid(inv);
+                            onClose();
+                          }}
+                          className="px-2.5 py-1 text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-md transition-colors"
+                        >
+                          Mark Paid
+                        </button>
+                      </>
                     )}
                     <button
                       type="button"

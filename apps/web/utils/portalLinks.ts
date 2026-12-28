@@ -17,6 +17,8 @@ export interface StoredPortalLink {
   ownerUid?: string;
   paymentConfirmedByClient?: boolean;
   paymentConfirmedAt?: string;
+  paymentReference?: string;
+  paymentProofImage?: string;
   invoice?: Invoice;
 }
 
@@ -87,14 +89,23 @@ export async function fetchPortalLink(token: string): Promise<StoredPortalLink |
   return local;
 }
 
-export async function confirmPortalPayment(token: string): Promise<void> {
+export async function confirmPortalPayment(
+  token: string,
+  proof?: { paymentReference?: string; paymentProofImage?: string }
+): Promise<void> {
   const confirmedAt = new Date().toISOString();
+  const payload = {
+    paymentConfirmedByClient: true,
+    paymentConfirmedAt: confirmedAt,
+    ...(proof?.paymentReference ? { paymentReference: proof.paymentReference } : {}),
+    ...(proof?.paymentProofImage ? { paymentProofImage: proof.paymentProofImage } : {}),
+  };
+
   const links = getStoredLinks();
   if (links[token]) {
     links[token] = {
       ...links[token],
-      paymentConfirmedByClient: true,
-      paymentConfirmedAt: confirmedAt,
+      ...payload,
     };
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(links));
@@ -105,14 +116,7 @@ export async function confirmPortalPayment(token: string): Promise<void> {
 
   if (token && db) {
     try {
-      await setDoc(
-        doc(db, 'portalLinks', token),
-        {
-          paymentConfirmedByClient: true,
-          paymentConfirmedAt: confirmedAt,
-        },
-        { merge: true }
-      );
+      await setDoc(doc(db, 'portalLinks', token), payload, { merge: true });
     } catch (error) {
       console.warn('[portalLinks] Cloud payment confirmation update failed:', getErrorMessage(error));
     }

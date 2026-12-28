@@ -115,6 +115,9 @@ export interface Invoice {
   whtAmount?: number;
   shipping?: number;
   total?: number;
+  amountPaid?: number;
+  paymentReference?: string;
+  paymentProofImage?: string;
   recurringFrequency?: RecurringFrequency;
   recurringIsActive?: boolean;
   nextDueDate?: string;

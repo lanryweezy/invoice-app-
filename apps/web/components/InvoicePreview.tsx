@@ -165,10 +165,22 @@ export const InvoicePreview: React.FC<InvoicePreviewProps> = React.memo(({ invoi
                     </div>
                 )}
             </div>
+                {(Number(invoice.amountPaid) || 0) > 0 && (
+                    <div className={`space-y-2 px-4 pt-2 ${isCenterAligned ? 'text-center' : ''}`}>
+                      <div className="flex justify-between text-sm pt-2 border-t border-slate-200">
+                          <span className="text-slate-600 font-bold">Invoice Total</span>
+                          <span className="text-slate-900 font-bold">{currencyFormatter.format(total)}</span>
+                      </div>
+                      <div className="flex justify-between text-sm text-emerald-700">
+                          <span className="font-bold">Deposit / Paid</span>
+                          <span className="font-bold">-{currencyFormatter.format(Number(invoice.amountPaid) || 0)}</span>
+                      </div>
+                    </div>
+                )}
             <div className={styles.totalBox}>
                 <div className={`flex justify-between items-end px-4 pb-2 ${isCenterAligned ? 'flex-col items-center gap-2' : ''}`}>
-                    <span className={styles.totalLabel}>Total Due</span>
-                    <span className={styles.totalValue}>{currencyFormatter.format(total)}</span>
+                    <span className={styles.totalLabel}>{(Number(invoice.amountPaid) || 0) > 0 ? 'Balance Due' : 'Total Due'}</span>
+                    <span className={styles.totalValue}>{currencyFormatter.format(Math.max(0, total - (Number(invoice.amountPaid) || 0)))}</span>
                 </div>
             </div>
         </div>
