@@ -30,6 +30,10 @@
 - Compare Invoice Apps in Nigeria (Wave, Zoho, Excel): https://www.invoiceapp.ng/compare
 - Nigerian City Pages: https://www.invoiceapp.ng/nigeria/lagos, https://www.invoiceapp.ng/nigeria/abuja, https://www.invoiceapp.ng/nigeria/port-harcourt, https://www.invoiceapp.ng/nigeria/ibadan, https://www.invoiceapp.ng/nigeria/kano, https://www.invoiceapp.ng/nigeria/enugu
 - Nigerian Invoicing & Tax Guides: https://www.invoiceapp.ng/blog
+- Developer REST API & MCP Server Docs: https://www.invoiceapp.ng/docs
+- Remote MCP Server (Streamable HTTP): https://www.invoiceapp.ng/api/mcp
+- OpenAPI 3.1 Specification: https://www.invoiceapp.ng/openapi.json
+- MCP Discovery Manifest: https://www.invoiceapp.ng/.well-known/mcp.json
 - Sitemap: https://www.invoiceapp.ng/sitemap-index.xml
 
 ## Contact

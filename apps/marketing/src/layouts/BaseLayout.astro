@@ -108,6 +108,10 @@ const orgSchema = {
             class="text-sm font-medium text-slate-300 hover:text-white transition-colors"
           >Integrations</a>
           <a
+            href="/docs"
+            class={`text-sm font-medium transition-colors ${path.startsWith('/docs') ? 'text-white' : 'text-slate-300 hover:text-white'}`}
+          >API &amp; MCP</a>
+          <a
             href="/blog"
             class={`text-sm font-medium transition-colors ${path.startsWith('/blog') ? 'text-white' : 'text-slate-300 hover:text-white'}`}
           >Guides</a>
@@ -207,6 +211,7 @@ const orgSchema = {
               <li><a href="/accounting" class="hover:text-slate-900">Accounting &amp; Expenses</a></li>
               <li><a href="/receipts" class="hover:text-slate-900">Payment Receipts</a></li>
               <li><a href="/integrations" class="hover:text-slate-900">Integrations &amp; Webhooks</a></li>
+              <li><a href="/docs" class="hover:text-slate-900">REST API &amp; MCP Docs</a></li>
             </ul>
           </div>
 

@@ -1,0 +1,381 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const mcpTools = [
+  { name: 'calculate_nigerian_invoice_tax', auth: 'Public', desc: 'Compute 7.5% VAT (exclusive/inclusive), 2%/5%/10% WHT, deposits, Balance Due, and legal Amount in Words.' },
+  { name: 'convert_amount_to_words', auth: 'Public', desc: 'Convert any NGN, USD, GBP, or EUR number into legal wording (Naira & Kobo, Dollars & Cents, etc.).' },
+  { name: 'validate_nigerian_tin_and_irn', auth: 'Public', desc: 'Validate Nigerian TIN format (8-4 NRS/FIRS or 10-digit JTB) and generate/verify NRS MBS IRN + QR payload.' },
+  { name: 'generate_nrs_ubl_invoice', auth: 'Public', desc: 'Build a complete NRS MBS UBL 2.1 JSON payload for Commercial Invoice (380) or Credit Note (381).' },
+  { name: 'lookup_nigeria_wht_rates', auth: 'Public', desc: 'Search resident/non-resident Nigerian WHT rates and NGN 25M small business exemption rules.' },
+  { name: 'create_invoice_link', auth: 'Public', desc: 'Generate a pre-filled invoiceapp.ng/editor link and a WhatsApp share URL for any Nigerian invoice or receipt.' },
+  { name: 'list_user_invoices', auth: 'API Key', desc: 'List saved invoices from your InvoiceApp.ng cloud account (filterable by status & limit).' },
+  { name: 'create_user_invoice', auth: 'API Key', desc: 'Create and store a live invoice in your account and return its shareable Client Portal URL.' },
+];
+
+const mcpConfigJson = `{
+  "mcpServers": {
+    "invoiceapp-nigeria": {
+      "url": "https://www.invoiceapp.ng/api/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_INVOICEAPP_API_KEY"
+      }
+    }
+  }
+}`;
+
+const mcpPublicConfigJson = `{
+  "mcpServers": {
+    "invoiceapp-nigeria": {
+      "url": "https://www.invoiceapp.ng/api/mcp"
+    }
+  }
+}`;
+
+const curlCalculate = `curl -X POST https://www.invoiceapp.ng/api/v1/calculate \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "subtotal": 1000000,
+    "vatRate": 7.5,
+    "whtRate": 5,
+    "amountPaid": 500000,
+    "currency": "NGN"
+  }'`;
+
+const curlNrsUbl = `curl -X POST https://www.invoiceapp.ng/api/v1/nrs-ubl \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "invoiceNumber": "INV-2026-042",
+    "invoiceTypeCode": "380",
+    "serviceId": "DEMO0001",
+    "supplier": { "name": "Street Heart Technologies", "tin": "12345678-0001" },
+    "customer": { "name": "Acme Nigeria Ltd", "tin": "87654321-0001" },
+    "lineItems": [{ "description": "Cloud Architecture", "quantity": 1, "price": 750000 }]
+  }'`;
+
+const curlCreateInvoice = `curl -X POST https://www.invoiceapp.ng/api/v1/invoices \\
+  -H "Content-Type: application/json" \\
+  -H "X-API-Key: YOUR_INVOICEAPP_API_KEY" \\
+  -d '{
+    "currency": "NGN",
+    "taxRate": 7.5,
+    "whtRate": 5,
+    "client": { "name": "Dangote Logistics Ltd", "email": "ap@example.ng" },
+    "lineItems": [{ "description": "Fleet Software Retainer", "quantity": 1, "price": 450000 }]
+  }'`;
+
+const jsExample = `const res = await fetch('https://www.invoiceapp.ng/api/v1/calculate', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ subtotal: 500000, vatRate: 7.5, whtRate: 5, currency: 'NGN' }),
+});
+const { data } = await res.json();
+console.log(data.total, data.totalInWords);
+// 512500, "Five Hundred and Twelve Thousand, Five Hundred Naira Only"`;
+
+const pythonExample = `import requests
+
+r = requests.post(
+    "https://www.invoiceapp.ng/api/v1/calculate",
+    json={"subtotal": 500000, "vatRate": 7.5, "whtRate": 5, "currency": "NGN"},
+    timeout=10,
+)
+data = r.json()["data"]
+print(data["total"], data["totalInWords"])`;
+
+const techSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: 'InvoiceApp.ng REST API & Model Context Protocol (MCP) Server Documentation',
+  description: 'Connect AI agents (Claude, Cursor, Antigravity, ChatGPT) and Nigerian fintech/ERP software to InvoiceApp.ng via our Streamable HTTP MCP Server and REST API v1.',
+  url: 'https://www.invoiceapp.ng/docs',
+  author: { '@type': 'Organization', name: 'InvoiceApp.ng' },
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.invoiceapp.ng/' },
+    { '@type': 'ListItem', position: 2, name: 'API & MCP Docs', item: 'https://www.invoiceapp.ng/docs' },
+  ],
+};
+---
+
+<BaseLayout
+  title="REST API & MCP Server Documentation for Nigerian Invoicing | InvoiceApp.ng"
+  description="Official InvoiceApp.ng REST API v1 and Streamable HTTP Model Context Protocol (MCP) server docs. Calculate 7.5% VAT & WHT, convert Naira to words, generate NRS MBS UBL 2.1 payloads, and automate invoices."
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(techSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <section class="bg-slate-900 text-white py-14 sm:py-20 border-b border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="max-w-3xl">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-teal-500/20 text-teal-300 border border-teal-500/30 mb-4">
+          Developers &amp; AI Agents
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-4">
+          InvoiceApp.ng REST API &amp; MCP Server
+        </h1>
+        <p class="text-base sm:text-lg text-slate-300 leading-relaxed mb-8">
+          Connect Claude, Cursor, Antigravity, Windsurf, or your own backend to Nigeria's first invoicing &amp; NRS MBS MCP server and OpenAPI 3.1 REST API. Public tax, Naira-to-Words, TIN/IRN, and UBL 2.1 endpoints require zero signup.
+        </p>
+
+        <div class="flex flex-wrap gap-3 text-xs font-bold">
+          <a href="#mcp-setup" class="px-4 py-2.5 bg-teal-500 hover:bg-teal-400 text-slate-950 rounded-xl transition-colors">
+            Connect MCP Server
+          </a>
+          <a href="#rest-api" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 rounded-xl transition-colors">
+            REST API v1 Reference
+          </a>
+          <a href="/openapi.json" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-teal-300 border border-slate-700 rounded-xl transition-colors">
+            OpenAPI 3.1 JSON
+          </a>
+          <a href="/.well-known/mcp.json" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-teal-300 border border-slate-700 rounded-xl transition-colors">
+            mcp.json Manifest
+          </a>
+          <a href="/cli" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 rounded-xl transition-colors">
+            Generate API Key (/cli)
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-16">
+    {/* 1. MCP Server Setup */}
+    <section id="mcp-setup" class="space-y-6">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-teal-700 mb-1">Model Context Protocol (2025-03-26)</p>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Remote Streamable HTTP MCP Server</h2>
+        <p class="text-sm sm:text-base text-slate-600 mt-2 max-w-3xl">
+          Endpoint: <code class="px-2 py-0.5 rounded bg-slate-100 text-slate-900 font-mono text-xs sm:text-sm">https://www.invoiceapp.ng/api/mcp</code> (JSON-RPC 2.0 over Streamable HTTP). Use without headers for public Nigerian tax/NRS tools, or pass your API key to create and list cloud invoices.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-slate-950 rounded-2xl p-5 text-white space-y-3 border border-slate-800">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-teal-400">Public MCP Config (No API Key Needed)</span>
+            <button type="button" data-copy={mcpPublicConfigJson} class="copy-btn text-xs font-bold text-slate-300 hover:text-white px-2.5 py-1 bg-slate-800 rounded-lg">Copy</button>
+          </div>
+          <pre class="text-xs font-mono text-slate-200 overflow-x-auto leading-relaxed">{mcpPublicConfigJson}</pre>
+          <p class="text-[11px] text-slate-400">Works in Claude Desktop, Cursor (`mcp.json`), Antigravity, Windsurf, and any Streamable HTTP MCP client.</p>
+        </div>
+
+        <div class="bg-slate-950 rounded-2xl p-5 text-white space-y-3 border border-slate-800">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-teal-400">Authenticated MCP Config (Create &amp; List Invoices)</span>
+            <button type="button" data-copy={mcpConfigJson} class="copy-btn text-xs font-bold text-slate-300 hover:text-white px-2.5 py-1 bg-slate-800 rounded-lg">Copy</button>
+          </div>
+          <pre class="text-xs font-mono text-slate-200 overflow-x-auto leading-relaxed">{mcpConfigJson}</pre>
+          <p class="text-[11px] text-slate-400">Generate your personal API / CLI token in <a href="/cli" class="text-teal-400 underline">/cli</a> after signing in.</p>
+        </div>
+      </div>
+
+      {/* MCP Tools Table */}
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-slate-900">Available MCP Tools (8)</h3>
+          <span class="text-[11px] font-mono text-slate-500">method: "tools/list" | "tools/call"</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-4 font-bold">Tool Name</th>
+                <th class="py-3 px-4 font-bold">Access</th>
+                <th class="py-3 px-4 font-bold">Description</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              {mcpTools.map((tool) => (
+                <tr>
+                  <td class="py-3 px-4 font-mono text-xs font-bold text-slate-900">{tool.name}</td>
+                  <td class="py-3 px-4">
+                    <span class={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${tool.auth === 'Public' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}`}>
+                      {tool.auth}
+                    </span>
+                  </td>
+                  <td class="py-3 px-4 text-slate-600">{tool.desc}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* MCP Resources & Prompts */}
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-2.5">
+          <h3 class="text-sm font-extrabold text-slate-900">MCP Resources (`resources/read`)</h3>
+          <ul class="space-y-2 text-xs text-slate-600 font-mono">
+            <li><strong class="text-teal-700">invoiceapp://nigeria/wht-rates</strong> — Resident/non-resident WHT schedule</li>
+            <li><strong class="text-teal-700">invoiceapp://nigeria/vat-rules</strong> — 7.5% VAT rules &amp; 21st deadline</li>
+            <li><strong class="text-teal-700">invoiceapp://nigeria/nrs-mbs-spec</strong> — UBL 2.1, IRN &amp; QR spec</li>
+          </ul>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-2.5">
+          <h3 class="text-sm font-extrabold text-slate-900">MCP Prompts (`prompts/get`)</h3>
+          <ul class="space-y-2 text-xs text-slate-600 font-mono">
+            <li><strong class="text-teal-700">draft_nigerian_invoice</strong> — Full Nigerian tax breakdown + share link</li>
+            <li><strong class="text-teal-700">explain_nigeria_vat_wht</strong> — Client-ready VAT/WHT calculation explainer</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    {/* 2. REST API Reference */}
+    <section id="rest-api" class="space-y-6 pt-8 border-t border-slate-200">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-teal-700 mb-1">OpenAPI 3.1.0</p>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">REST API v1 Reference</h2>
+        <p class="text-sm text-slate-600 mt-1">All endpoints support CORS, return UTF-8 JSON, and accept `X-API-Key` or `Authorization: Bearer &lt;token&gt;` for private account routes.</p>
+      </div>
+
+      <div class="space-y-6">
+        {/* Endpoint 1 */}
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-teal-600 text-white text-[11px] font-bold font-mono">POST</span>
+            <code class="text-sm font-mono font-bold text-slate-900">/api/v1/calculate</code>
+            <span class="text-xs text-slate-500 ml-auto">Public &middot; VAT 7.5%, WHT, Deposits &amp; Amount in Words</span>
+          </div>
+          <div class="p-5 bg-slate-950 text-slate-200 relative">
+            <button type="button" data-copy={curlCalculate} class="copy-btn absolute top-3 right-3 text-[11px] font-bold text-slate-300 hover:text-white px-2.5 py-1 bg-slate-800 rounded-lg">Copy cURL</button>
+            <pre class="text-xs font-mono overflow-x-auto leading-relaxed">{curlCalculate}</pre>
+          </div>
+        </div>
+
+        {/* Endpoint 2 */}
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-teal-600 text-white text-[11px] font-bold font-mono">POST</span>
+            <code class="text-sm font-mono font-bold text-slate-900">/api/v1/nrs-ubl</code>
+            <span class="text-xs text-slate-500 ml-auto">Public &middot; TIN/IRN Validation &amp; NRS MBS UBL 2.1 JSON</span>
+          </div>
+          <div class="p-5 bg-slate-950 text-slate-200 relative">
+            <button type="button" data-copy={curlNrsUbl} class="copy-btn absolute top-3 right-3 text-[11px] font-bold text-slate-300 hover:text-white px-2.5 py-1 bg-slate-800 rounded-lg">Copy cURL</button>
+            <pre class="text-xs font-mono overflow-x-auto leading-relaxed">{curlNrsUbl}</pre>
+          </div>
+        </div>
+
+        {/* Endpoint 3 */}
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-blue-600 text-white text-[11px] font-bold font-mono">GET</span>
+            <code class="text-sm font-mono font-bold text-slate-900">/api/v1/wht-rates?q=construction</code>
+            <span class="text-xs text-slate-500 ml-auto">Public &middot; Searchable Nigeria WHT Schedule</span>
+          </div>
+          <div class="px-5 py-4 text-xs text-slate-600">
+            Returns resident corporate/individual rates, non-resident rates, and the NGN 25M small business WHT exemption metadata. Cached at the edge (`s-maxage=3600`).
+          </div>
+        </div>
+
+        {/* Endpoint 4 */}
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-amber-600 text-white text-[11px] font-bold font-mono">GET / POST</span>
+            <code class="text-sm font-mono font-bold text-slate-900">/api/v1/invoices</code>
+            <span class="text-xs text-amber-700 font-bold ml-auto">Requires X-API-Key or Bearer Token</span>
+          </div>
+          <div class="p-5 bg-slate-950 text-slate-200 relative">
+            <button type="button" data-copy={curlCreateInvoice} class="copy-btn absolute top-3 right-3 text-[11px] font-bold text-slate-300 hover:text-white px-2.5 py-1 bg-slate-800 rounded-lg">Copy cURL</button>
+            <pre class="text-xs font-mono overflow-x-auto leading-relaxed">{curlCreateInvoice}</pre>
+          </div>
+        </div>
+      </div>
+
+      {/* SDK Quick Examples */}
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-slate-950 rounded-2xl p-5 text-white border border-slate-800">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold text-teal-400">JavaScript / TypeScript</span>
+            <button type="button" data-copy={jsExample} class="copy-btn text-[11px] font-bold text-slate-300 hover:text-white px-2 py-0.5 bg-slate-800 rounded">Copy</button>
+          </div>
+          <pre class="text-xs font-mono text-slate-200 overflow-x-auto leading-relaxed">{jsExample}</pre>
+        </div>
+        <div class="bg-slate-950 rounded-2xl p-5 text-white border border-slate-800">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold text-teal-400">Python</span>
+            <button type="button" data-copy={pythonExample} class="copy-btn text-[11px] font-bold text-slate-300 hover:text-white px-2 py-0.5 bg-slate-800 rounded">Copy</button>
+          </div>
+          <pre class="text-xs font-mono text-slate-200 overflow-x-auto leading-relaxed">{pythonExample}</pre>
+        </div>
+      </div>
+    </section>
+
+    {/* 3. Live Interactive Playground */}
+    <section id="playground" class="pt-8 border-t border-slate-200 space-y-4">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-teal-700 mb-1">Interactive Verification</p>
+        <h2 class="text-2xl font-extrabold text-slate-900">Try the Live API &amp; MCP Server</h2>
+        <p class="text-sm text-slate-600 mt-1">Click a button below to execute a real HTTP request directly against production endpoints.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+        <div class="flex flex-wrap gap-2">
+          <button id="try-calc" type="button" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl transition-colors">
+            Test POST /api/v1/calculate
+          </button>
+          <button id="try-wht" type="button" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition-colors">
+            Test GET /api/v1/wht-rates
+          </button>
+          <button id="try-mcp" type="button" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition-colors">
+            Test POST /api/mcp (tools/list)
+          </button>
+        </div>
+        <pre id="playground-output" class="bg-slate-950 text-teal-300 text-xs font-mono p-4 rounded-xl overflow-x-auto min-h-[140px] max-h-[360px]">// Click any test button above to inspect a live JSON response...</pre>
+      </div>
+    </section>
+  </div>
+
+  <script is:inline>
+    (function () {
+      document.querySelectorAll('.copy-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const text = btn.getAttribute('data-copy') || '';
+          navigator.clipboard.writeText(text).then(function () {
+            const orig = btn.textContent;
+            btn.textContent = 'Copied!';
+            setTimeout(function () { btn.textContent = orig; }, 1600);
+          });
+        });
+      });
+
+      const out = document.getElementById('playground-output');
+      async function runTest(label, url, options) {
+        out.textContent = '// Calling ' + label + '...';
+        try {
+          const res = await fetch(url, options);
+          const data = await res.json();
+          out.textContent = '// HTTP ' + res.status + ' (' + label + ')\n' + JSON.stringify(data, null, 2);
+        } catch (err) {
+          out.textContent = '// Error: ' + (err && err.message ? err.message : String(err));
+        }
+      }
+
+      document.getElementById('try-calc').addEventListener('click', function () {
+        runTest('POST /api/v1/calculate', '/api/v1/calculate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ subtotal: 1000000, vatRate: 7.5, whtRate: 5, amountPaid: 500000, currency: 'NGN' }),
+        });
+      });
+
+      document.getElementById('try-wht').addEventListener('click', function () {
+        runTest('GET /api/v1/wht-rates?q=construction', '/api/v1/wht-rates?q=construction', { method: 'GET' });
+      });
+
+      document.getElementById('try-mcp').addEventListener('click', function () {
+        runTest('POST /api/mcp (tools/list)', '/api/mcp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }),
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

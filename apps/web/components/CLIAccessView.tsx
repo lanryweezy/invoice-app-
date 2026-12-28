@@ -191,8 +191,11 @@ export const CLIAccessView: React.FC<CLIAccessViewProps> = ({ isPro }) => {
         <div className="bg-white rounded-xl border border-slate-200 p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-lg font-semibold text-slate-900">Your CLI Token</h2>
-              <p className="text-sm text-slate-500">Generate a token to sync invoices with your account.</p>
+              <h2 className="text-lg font-semibold text-slate-900">Your CLI, REST API &amp; MCP Token</h2>
+              <p className="text-sm text-slate-500">
+                Use this token with the CLI, <code className="text-xs font-mono">X-API-Key</code> on <code className="text-xs font-mono">/api/v1/invoices</code>, or Bearer auth on <code className="text-xs font-mono">/api/mcp</code>.{' '}
+                <a href="/docs" className="text-teal-600 font-semibold hover:underline">Read API &amp; MCP Docs</a>.
+              </p>
             </div>
             <button
               onClick={() => {

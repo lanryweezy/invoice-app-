@@ -125,6 +125,14 @@
       "destination": "/nigeria/:match*"
     },
     {
+      "source": "/docs",
+      "destination": "/docs/index.html"
+    },
+    {
+      "source": "/docs/:match*",
+      "destination": "/docs/:match*"
+    },
+    {
       "source": "/nrs-compliance-dossier",
       "destination": "/nrs-compliance-dossier/index.html"
     },

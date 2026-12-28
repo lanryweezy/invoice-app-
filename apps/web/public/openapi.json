@@ -1,0 +1,269 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "InvoiceApp.ng REST API & NRS E-Invoicing API",
+    "version": "1.0.0",
+    "description": "Public and authenticated REST API for Nigerian invoicing, 7.5% VAT and Withholding Tax (WHT) calculations, Naira Amount in Words, NRS MBS UBL 2.1 payload generation, and cloud invoice management.",
+    "contact": {
+      "name": "InvoiceApp.ng Developer Support",
+      "email": "hello@invoiceapp.ng",
+      "url": "https://www.invoiceapp.ng/docs"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://www.invoiceapp.ng",
+      "description": "Production"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "Generate your API / CLI key at https://www.invoiceapp.ng/cli"
+      },
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Pass either your InvoiceApp API key or a Firebase ID token."
+      }
+    }
+  },
+  "paths": {
+    "/api/v1/calculate": {
+      "post": {
+        "summary": "Calculate Nigerian VAT (7.5%), WHT, Deposit Balance & Amount in Words",
+        "operationId": "calculateNigerianInvoiceTax",
+        "tags": ["Tax & Calculation"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "subtotal": { "type": "number", "example": 500000 },
+                  "vatRate": { "type": "number", "default": 7.5, "example": 7.5 },
+                  "whtRate": { "type": "number", "default": 0, "example": 5 },
+                  "discountRate": { "type": "number", "default": 0 },
+                  "discountType": { "type": "string", "enum": ["percentage", "fixed"] },
+                  "shippingAmount": { "type": "number", "default": 0 },
+                  "amountPaid": { "type": "number", "default": 0, "example": 250000 },
+                  "vatInclusive": { "type": "boolean", "default": false },
+                  "currency": { "type": "string", "default": "NGN", "enum": ["NGN", "USD", "GBP", "EUR"] },
+                  "lineItems": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "description": { "type": "string" },
+                        "quantity": { "type": "number" },
+                        "price": { "type": "number" }
+                      },
+                      "required": ["description", "quantity", "price"]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Calculated tax totals, balance due, and legal Amount in Words." },
+          "400": { "description": "Missing subtotal or lineItems." }
+        }
+      }
+    },
+    "/api/v1/nrs-ubl": {
+      "post": {
+        "summary": "Generate NRS MBS UBL 2.1 Invoice / Credit Note JSON Payload & Validate TIN/IRN",
+        "operationId": "generateNrsUblPayload",
+        "tags": ["NRS MBS Compliance"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["invoiceNumber", "supplier", "customer", "lineItems"],
+                "properties": {
+                  "invoiceNumber": { "type": "string", "example": "INV-2026-042" },
+                  "issueDate": { "type": "string", "example": "2026-12-28" },
+                  "dueDate": { "type": "string", "example": "2027-01-11" },
+                  "invoiceTypeCode": { "type": "string", "enum": ["380", "381", "384", "389"], "default": "380" },
+                  "invoiceKind": { "type": "string", "enum": ["B2B", "B2C", "B2G"] },
+                  "serviceId": { "type": "string", "default": "DEMO0001" },
+                  "currency": { "type": "string", "default": "NGN" },
+                  "vatRate": { "type": "number", "default": 7.5 },
+                  "whtRate": { "type": "number", "default": 0 },
+                  "supplier": {
+                    "type": "object",
+                    "required": ["name", "tin"],
+                    "properties": {
+                      "name": { "type": "string" },
+                      "tin": { "type": "string", "example": "12345678-0001" },
+                      "email": { "type": "string" },
+                      "address": { "type": "string" }
+                    }
+                  },
+                  "customer": {
+                    "type": "object",
+                    "required": ["name"],
+                    "properties": {
+                      "name": { "type": "string" },
+                      "tin": { "type": "string", "example": "87654321-0001" },
+                      "email": { "type": "string" },
+                      "address": { "type": "string" }
+                    }
+                  },
+                  "lineItems": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": ["description", "quantity", "price"],
+                      "properties": {
+                        "description": { "type": "string" },
+                        "quantity": { "type": "number" },
+                        "price": { "type": "number" },
+                        "unitOfMeasure": { "type": "string", "default": "PCS" },
+                        "hsnCode": { "type": "string", "default": "99010000" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "TIN/IRN validation result and structured UBL 2.1 payload." },
+          "400": { "description": "Missing required invoice fields." }
+        }
+      }
+    },
+    "/api/v1/wht-rates": {
+      "get": {
+        "summary": "Query Nigeria Resident & Non-Resident Withholding Tax (WHT) Rates",
+        "operationId": "getNigeriaWhtRates",
+        "tags": ["Tax & Calculation"],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Optional search filter (e.g. construction, consultancy, rent).",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Matching Nigerian WHT rate schedule and NGN 25M small business exemption details." }
+        }
+      }
+    },
+    "/api/v1/invoices": {
+      "get": {
+        "summary": "List Authenticated User Invoices",
+        "operationId": "listUserInvoices",
+        "tags": ["Invoices"],
+        "security": [{ "ApiKeyAuth": [] }, { "BearerAuth": [] }],
+        "parameters": [
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["Draft", "Sent", "Paid", "Overdue"] } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 25, "maximum": 100 } }
+        ],
+        "responses": {
+          "200": { "description": "List of saved user invoices." },
+          "401": { "description": "Missing or invalid API key / Bearer token." }
+        }
+      },
+      "post": {
+        "summary": "Create & Save an Invoice with Live Client Portal URL",
+        "operationId": "createUserInvoice",
+        "tags": ["Invoices"],
+        "security": [{ "ApiKeyAuth": [] }, { "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["client", "lineItems"],
+                "properties": {
+                  "invoiceNumber": { "type": "string" },
+                  "dueDate": { "type": "string" },
+                  "currency": { "type": "string", "default": "NGN" },
+                  "taxRate": { "type": "number", "default": 7.5 },
+                  "whtRate": { "type": "number", "default": 0 },
+                  "amountPaid": { "type": "number", "default": 0 },
+                  "client": {
+                    "type": "object",
+                    "required": ["name"],
+                    "properties": {
+                      "name": { "type": "string" },
+                      "email": { "type": "string" },
+                      "tin": { "type": "string" },
+                      "address": { "type": "string" }
+                    }
+                  },
+                  "lineItems": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": ["description", "quantity", "price"],
+                      "properties": {
+                        "description": { "type": "string" },
+                        "quantity": { "type": "number" },
+                        "price": { "type": "number" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Created invoice, calculated totals, and live Client Portal URL." },
+          "400": { "description": "Invalid payload." },
+          "401": { "description": "Unauthorized." }
+        }
+      }
+    },
+    "/api/mcp": {
+      "get": {
+        "summary": "MCP Server Discovery Metadata",
+        "operationId": "getMcpDiscovery",
+        "tags": ["MCP Server"],
+        "responses": {
+          "200": { "description": "Model Context Protocol server capabilities, tools, resources, and prompts." }
+        }
+      },
+      "post": {
+        "summary": "Model Context Protocol (MCP) JSON-RPC 2.0 Streamable HTTP Endpoint",
+        "operationId": "mcpJsonRpc",
+        "tags": ["MCP Server"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["jsonrpc", "method"],
+                "properties": {
+                  "jsonrpc": { "type": "string", "const": "2.0" },
+                  "id": { "oneOf": [{ "type": "string" }, { "type": "number" }] },
+                  "method": { "type": "string", "example": "tools/list" },
+                  "params": { "type": "object" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "JSON-RPC 2.0 MCP response." }
+        }
+      }
+    }
+  }
+}

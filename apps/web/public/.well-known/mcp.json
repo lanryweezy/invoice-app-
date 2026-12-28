@@ -1,0 +1,16 @@
+{
+  "name": "invoiceapp-nigeria-mcp",
+  "version": "1.0.0",
+  "description": "Official Model Context Protocol (MCP) server for InvoiceApp.ng — Nigerian 7.5% VAT & WHT calculations, Naira Amount in Words, TIN & NRS MBS UBL 2.1 generation, WhatsApp invoice links, and cloud invoice management.",
+  "protocolVersion": "2025-03-26",
+  "transport": {
+    "type": "streamable-http",
+    "url": "https://www.invoiceapp.ng/api/mcp"
+  },
+  "authentication": {
+    "type": "optional-bearer",
+    "note": "Public tax, Naira-to-words, TIN/IRN, WHT, UBL 2.1, and editor-link tools require no authentication. Account tools (list_user_invoices, create_user_invoice) accept Authorization: Bearer <API_KEY> or X-API-Key from https://www.invoiceapp.ng/cli."
+  },
+  "documentation": "https://www.invoiceapp.ng/docs",
+  "openapi": "https://www.invoiceapp.ng/openapi.json"
+}
