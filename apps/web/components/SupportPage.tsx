@@ -46,7 +46,7 @@ export const SupportPage: React.FC = () => {
                 <h3 className="font-bold text-slate-900 mb-2">WhatsApp</h3>
                 <p className="text-slate-600 text-sm mb-2">Quick support via WhatsApp:</p>
                 <a
-                  href="https://wa.me/2348000000000?text=Hi%20InvoiceApp%20Support"
+                  href="https://wa.me/2348137502933?text=Hi%20InvoiceApp%20Support"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-teal-600 hover:underline font-medium"
@@ -67,9 +67,9 @@ export const SupportPage: React.FC = () => {
               <h3 className="font-bold text-teal-900 mb-2">Frequently Asked Questions</h3>
               <ul className="space-y-2 text-sm text-teal-800">
                 <li><strong>Q: Is InvoiceApp really free?</strong></li>
-                <li className="ml-4">A: Yes! The core invoicing features are completely free. Pro features are optional.</li>
+                <li className="ml-4">A: Yes. Unlimited A4 PDF invoices with 7.5% VAT, WHT, Amount in Words, and WhatsApp sharing are free forever. Starter (NGN 990/mo) unlocks cloud sync and receipts; Pro (NGN 5,000/mo) adds NRS MBS tools, accounting, and webhooks.</li>
                 <li><strong>Q: Is my data secure?</strong></li>
-                <li className="ml-4">A: Yes. Free plan data stays on your device. Pro plan data is encrypted in transit and at rest.</li>
+                <li className="ml-4">A: Yes. Free plan data stays on your device, and you can export a full JSON backup anytime. Cloud-synced Starter and Pro data is encrypted in transit and at rest under Nigeria's NDPA 2023.</li>
                 <li><strong>Q: Can I use it offline?</strong></li>
                 <li className="ml-4">A: Yes! InvoiceApp works offline. Data is stored locally in your browser.</li>
                 <li><strong>Q: How do I export invoices?</strong></li>

@@ -1,0 +1,37 @@
+# InvoiceApp.ng — Free Invoice App for Nigeria
+
+> InvoiceApp.ng is a free, web-based invoice generator, receipt maker, and NRS MBS e-invoicing platform built specifically for Nigerian freelancers, contractors, and SMEs by Street Heart Technologies.
+
+## Core Capabilities
+- **Free A4 PDF Invoice Generator**: Unlimited crisp A4 PDF downloads with no signup required (`/editor`).
+- **Nigerian Tax Automation**: Automatic 7.5% VAT and Withholding Tax (2%, 5%, 10% WHT calculated on pre-VAT net subtotal), plus monthly NRS TaxPro Max VAT/WHT CSV export (`/accounting`).
+- **Amount in Words**: Automatic legal wording in Naira & Kobo (`NGN`), Dollars & Cents (`USD`), Pounds & Pence (`GBP`), and Euros & Cents (`EUR`) printed on every invoice and receipt.
+- **WhatsApp-First Workflows**: 1-tap WhatsApp PDF sharing (Web Share API Level 2 on mobile with `wa.me` fallback), 1-tap overdue WhatsApp payment chasers, WhatsApp Payment Receipts, and Client Statements of Account (`/clients`).
+- **Nigerian Payment Channels**: Pre-loaded with 70+ Nigerian banks (GTBank, Zenith, Access, UBA, Moniepoint, OPay, Kuda, PalmPay), Paystack and Flutterwave payment links, and a live Client Portal (`/portal/:token`) with client bank transfer proof screenshot & NIP reference uploads.
+- **NRS MBS E-Invoicing Readiness**: Structured UBL 2.1 payloads (Commercial Invoice `380` and Credit Note `381`), Nigerian TIN validation, IRN generation (`{InvoiceNumber}-{ServiceID}-{YYYYMMDD}`), and verification QR stamping.
+- **Business Management**: Saved Products & Services Catalog, Clients Directory & Ledger, Recurring Invoices, Automated Payment Receipts, Expense Tracking, Slack/Zapier/HMAC Webhooks, QuickBooks & Xero CSV exports, and 1-tap JSON workspace backup/restore.
+
+## Pricing (Nigerian Naira)
+- **Free (NGN 0 / forever)**: Unlimited A4 PDF invoices, 7.5% VAT & WHT math, Amount in Words, 1-click WhatsApp sharing, up to 2 saved clients locally.
+- **Starter (NGN 990 / month or NGN 9,900 / year)**: Cross-device Firestore cloud sync, unlimited clients & invoice history, watermark removal, automated official payment receipts, and live Client Portal.
+- **Pro (NGN 5,000 / month or NGN 48,000 / year)**: Everything in Starter plus NRS MBS clearance tools, recurring invoices, full accounting & expense dashboard, custom SMTP direct email, Slack/Zapier/custom webhooks, and QuickBooks/Xero CSV exports.
+
+## Key Public Pages & Free Tools
+- Homepage: https://www.invoiceapp.ng/
+- Free Invoice Editor: https://www.invoiceapp.ng/editor
+- Nigerian VAT (7.5%) & WHT Calculator: https://www.invoiceapp.ng/tools/vat-wht-calculator
+- Free Online Payment Receipt Generator Nigeria: https://www.invoiceapp.ng/tools/receipt-generator-nigeria
+- Naira Amount in Words Converter: https://www.invoiceapp.ng/tools/naira-to-words
+- Nigeria Withholding Tax (WHT) Rates Table & Calculator: https://www.invoiceapp.ng/tools/nigeria-wht-rates
+- NRS TIN & IRN Format Validator: https://www.invoiceapp.ng/tools/nrs-tin-validator
+- NRS E-Invoicing Readiness Audit: https://www.invoiceapp.ng/tools/nrs-readiness-assessment
+- 30+ Nigerian Industry Invoice Templates: https://www.invoiceapp.ng/templates
+- Compare Invoice Apps in Nigeria (Wave, Zoho, Excel): https://www.invoiceapp.ng/compare
+- Nigerian City Pages: https://www.invoiceapp.ng/nigeria/lagos, https://www.invoiceapp.ng/nigeria/abuja, https://www.invoiceapp.ng/nigeria/port-harcourt, https://www.invoiceapp.ng/nigeria/ibadan, https://www.invoiceapp.ng/nigeria/kano, https://www.invoiceapp.ng/nigeria/enugu
+- Nigerian Invoicing & Tax Guides: https://www.invoiceapp.ng/blog
+- Sitemap: https://www.invoiceapp.ng/sitemap-index.xml
+
+## Contact
+- Website: https://www.invoiceapp.ng
+- Email: hello@invoiceapp.ng
+- Region Served: Nigeria (NG)

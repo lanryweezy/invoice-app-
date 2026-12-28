@@ -1,7 +1,7 @@
 import React from 'react';
 
 export const PrivacyPage: React.FC = () => {
-  const currentDate = "July 19, 2026";
+  const currentDate = "December 28, 2026";
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-teal-50/30">
@@ -23,7 +23,7 @@ export const PrivacyPage: React.FC = () => {
       <div className="max-w-4xl mx-auto px-6 py-12">
         <div className="bg-teal-50 border-l-4 border-teal-500 p-4 rounded-r-lg mb-8">
           <p className="m-0 font-medium text-teal-900">
-            <strong>NDPR Compliance Commitment:</strong> At InvoiceApp.ng, we are fully committed to safeguarding your privacy and personal data in strict adherence to the Nigeria Data Protection Regulation (NDPR) 2019 and other applicable data protection laws.
+            <strong>NDPA 2023 Compliance Commitment:</strong> At InvoiceApp.ng, we are committed to safeguarding your privacy and personal data in strict adherence to the Nigeria Data Protection Act (NDPA) 2023, the NDPR, and applicable data protection laws.
           </p>
         </div>
 

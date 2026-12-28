@@ -1,7 +1,7 @@
 import React from 'react';
 
 export const TermsPage: React.FC = () => {
-  const currentDate = "July 19, 2026";
+  const currentDate = "December 28, 2026";
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-teal-50/30">
@@ -70,7 +70,7 @@ export const TermsPage: React.FC = () => {
         <section className="mb-8">
           <h2 className="text-xl font-bold text-slate-900 mb-4">6. Payment Terms</h2>
           <p className="text-slate-600 leading-relaxed">
-            InvoiceApp offers a free plan with core features. Pro features may require a paid subscription. All payments are processed securely through Paystack. Prices are in Nigerian Naira (₦) and may be updated with notice.
+            InvoiceApp.ng offers a Free plan (NGN 0) with unlimited PDF invoices, plus optional Starter (NGN 990/mo or NGN 9,900/yr) and Pro (NGN 5,000/mo or NGN 48,000/yr) subscriptions. All payments are processed securely through Paystack in Nigerian Naira (NGN).
           </p>
         </section>
 
