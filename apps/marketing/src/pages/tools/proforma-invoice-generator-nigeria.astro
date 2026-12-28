@@ -1,0 +1,325 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const faqs = [
+  {
+    q: 'What is a Proforma Invoice used for in Nigeria?',
+    a: 'A Proforma Invoice (or formal Quotation) is sent before goods are delivered or work begins. Nigerian corporate buyers use it to raise a Purchase Order (PO), approve budgets, or authorize a 50%–70% mobilization deposit.',
+  },
+  {
+    q: 'Should a Proforma Invoice show 7.5% VAT?',
+    a: 'Yes, showing estimated 7.5% VAT on your Proforma Invoice prevents budget surprises for the buyer. However, VAT is formally accounted for and remitted on TaxPro Max only when the final Tax Invoice is issued upon supply.',
+  },
+  {
+    q: 'Can I convert my Proforma Invoice into a final Tax Invoice later?',
+    a: 'Yes. Click "Open & Convert in Full Editor" to load your quote directly into InvoiceApp.ng, where you can convert any Pro-forma or Quote into a final Tax Invoice in one click without re-typing line items.',
+  },
+];
+
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Free Proforma Invoice & Quotation Generator Nigeria',
+  url: 'https://www.invoiceapp.ng/tools/proforma-invoice-generator-nigeria',
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Any',
+  inLanguage: 'en-NG',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'NGN' },
+};
+
+const howToSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: 'How to create a Proforma Invoice or Quote in Nigeria',
+  step: [
+    { '@type': 'HowToStep', name: 'Enter supplier and client details', text: 'Add your business name, client name, quote reference, and validity window (7, 14, or 30 days).' },
+    { '@type': 'HowToStep', name: 'Set amount, deposit % & 7.5% VAT', text: 'Enter the estimated contract value, choose optional mobilization deposit percentage, and toggle 7.5% VAT.' },
+    { '@type': 'HowToStep', name: 'Print PDF, share on WhatsApp, or convert to Tax Invoice', text: 'Send the clean Proforma on WhatsApp or open it in the full InvoiceApp.ng editor to convert to a Tax Invoice once approved.' },
+  ],
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.invoiceapp.ng/' },
+    { '@type': 'ListItem', position: 2, name: 'Free Tools', item: 'https://www.invoiceapp.ng/tools' },
+    { '@type': 'ListItem', position: 3, name: 'Proforma & Quote Generator', item: 'https://www.invoiceapp.ng/tools/proforma-invoice-generator-nigeria' },
+  ],
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout
+  title="Free Proforma Invoice & Quotation Generator Nigeria (PDF & WhatsApp) | InvoiceApp.ng"
+  description="Create professional Nigerian Proforma Invoices and Quotations in seconds for free. Includes 7.5% VAT estimate, mobilization deposit breakdown, validity date, PDF print, and WhatsApp sharing."
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(appSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(howToSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+    <style>
+      @media print {
+        body * { visibility: hidden; }
+        #printable-proforma, #printable-proforma * { visibility: visible; }
+        #printable-proforma {
+          position: fixed;
+          left: 0;
+          top: 0;
+          width: 100%;
+          box-shadow: none !important;
+          border: none !important;
+        }
+      }
+    </style>
+  </Fragment>
+
+  <section class="py-12 sm:py-16 bg-[#FAFBF9]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs font-medium text-slate-500 mb-6">
+        <a href="/" class="hover:text-teal-700">Home</a>
+        <span>/</span>
+        <a href="/tools" class="hover:text-teal-700">Free Tools</a>
+        <span>/</span>
+        <span class="text-slate-900">Proforma &amp; Quote Generator</span>
+      </nav>
+
+      <div class="max-w-3xl mb-10">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-teal-100 text-teal-800 mb-3">
+          Free Nigerian Quote &amp; Proforma Maker
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight mb-3">
+          Proforma Invoice &amp; Quotation Generator for Nigeria
+        </h1>
+        <p class="text-base sm:text-lg text-slate-600">
+          Draft a clean Proforma Invoice or Quote with 7.5% VAT estimate, mobilization deposit terms, and validity window so clients approve POs faster.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Quotation Details</p>
+
+          <div>
+            <label for="pf-biz" class="block text-xs font-bold text-slate-700 mb-1">Your Business Name</label>
+            <input id="pf-biz" type="text" value="Street Heart Technologies Ltd" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="pf-no" class="block text-xs font-bold text-slate-700 mb-1">Proforma / Quote No.</label>
+              <input id="pf-no" type="text" value="PF-2026-001" class="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label for="pf-valid" class="block text-xs font-bold text-slate-700 mb-1">Valid For</label>
+              <select id="pf-valid" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <option value="7" selected>7 Days</option>
+                <option value="14">14 Days</option>
+                <option value="30">30 Days</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="pf-client" class="block text-xs font-bold text-slate-700 mb-1">Prepared For (Client / Company)</label>
+            <input id="pf-client" type="text" value="Acme Logistics Nigeria Ltd" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+
+          <div>
+            <label for="pf-desc" class="block text-xs font-bold text-slate-700 mb-1">Scope / Deliverable</label>
+            <input id="pf-desc" type="text" value="Office IT Infrastructure & Solar Backup Installation" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="pf-amount" class="block text-xs font-bold text-slate-700 mb-1">Estimated Subtotal (NGN)</label>
+              <input id="pf-amount" type="number" inputmode="decimal" min="0" value="1200000" class="w-full px-3 py-2 text-sm font-bold border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label for="pf-deposit" class="block text-xs font-bold text-slate-700 mb-1">Mobilization Deposit</label>
+              <select id="pf-deposit" class="w-full px-3 py-2 text-sm font-bold border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <option value="0">No Deposit (100% on delivery)</option>
+                <option value="50">50% Upfront</option>
+                <option value="60" selected>60% Mobilization</option>
+                <option value="70">70% Mobilization</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer pt-1">
+            <input id="pf-vat" type="checkbox" checked class="rounded text-teal-600 focus:ring-teal-500" />
+            Include Estimated Nigerian VAT (7.5%)
+          </label>
+
+          <div class="pt-3 flex flex-col gap-2">
+            <button id="pf-print" type="button" class="w-full py-3 bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm rounded-xl transition-colors">
+              Print / Save Proforma PDF
+            </button>
+            <button id="pf-wa" type="button" class="w-full py-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-sm rounded-xl transition-colors">
+              Send Quote on WhatsApp
+            </button>
+            <a id="pf-editor" href="/editor?docType=Pro-forma&subtotal=1200000" class="w-full py-2.5 text-center text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+              Open in Full Editor (Multi-Item + 1-Click Convert to Tax Invoice) &rarr;
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7">
+          <div id="printable-proforma" class="bg-white rounded-2xl border border-slate-200 shadow-lg p-7 sm:p-10 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b-2 border-slate-100">
+              <div>
+                <p id="p-biz" class="text-xl font-black text-slate-900">Street Heart Technologies Ltd</p>
+                <p class="text-xs text-slate-500 mt-1">Proforma Invoice / Commercial Quotation</p>
+              </div>
+              <div class="sm:text-right">
+                <span class="inline-block px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest rounded bg-amber-100 text-amber-800">Pro-forma</span>
+                <p id="p-no" class="font-mono font-bold text-slate-900 text-sm mt-1">PF-2026-001</p>
+                <p id="p-dates" class="text-xs text-slate-500 mt-0.5"></p>
+              </div>
+            </div>
+
+            <div class="text-sm space-y-3">
+              <div class="flex justify-between border-b border-slate-100 pb-2.5">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Prepared For</span>
+                <span id="p-client" class="font-bold text-slate-900">Acme Logistics Nigeria Ltd</span>
+              </div>
+              <div class="flex justify-between gap-4 border-b border-slate-100 pb-2.5">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Scope</span>
+                <span id="p-desc" class="font-semibold text-slate-800 text-right">Office IT Infrastructure &amp; Solar Backup Installation</span>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-sm">
+              <div class="flex justify-between text-slate-600">
+                <span>Estimated Subtotal</span>
+                <span id="p-sub" class="font-mono font-bold text-slate-900">NGN 1,200,000.00</span>
+              </div>
+              <div id="p-vat-row" class="flex justify-between text-slate-600">
+                <span>Estimated VAT (7.5%)</span>
+                <span id="p-vat" class="font-mono font-bold text-slate-900">NGN 90,000.00</span>
+              </div>
+              <div class="flex justify-between pt-2 border-t border-slate-200 text-base font-black text-slate-900">
+                <span>Total Quote</span>
+                <span id="p-total" class="font-mono text-teal-800">NGN 1,290,000.00</span>
+              </div>
+              <div id="p-dep-row" class="flex justify-between pt-2 border-t border-dashed border-slate-300 text-xs font-bold text-amber-800">
+                <span id="p-dep-label">Mobilization Deposit Required (60%)</span>
+                <span id="p-dep-amt" class="font-mono">NGN 774,000.00</span>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-500 space-y-1 pt-2 border-t border-slate-100">
+              <p><strong>Note:</strong> This Proforma Invoice is an estimate for PO and mobilization approval. A final Tax Invoice will be issued upon delivery/confirmation.</p>
+              <p id="p-validity-note"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-14 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8">
+        <h2 class="text-xl font-extrabold text-slate-900 mb-4">Proforma Invoice FAQs for Nigeria</h2>
+        <div class="divide-y divide-slate-200">
+          {faqs.map((f) => (
+            <div class="py-4">
+              <h3 class="text-sm font-bold text-slate-900 mb-1.5">{f.q}</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      const biz = document.getElementById('pf-biz');
+      const no = document.getElementById('pf-no');
+      const valid = document.getElementById('pf-valid');
+      const client = document.getElementById('pf-client');
+      const desc = document.getElementById('pf-desc');
+      const amount = document.getElementById('pf-amount');
+      const deposit = document.getElementById('pf-deposit');
+      const vatCheck = document.getElementById('pf-vat');
+
+      function fmt(n) {
+        return 'NGN ' + n.toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function sync() {
+        const sub = Math.max(0, parseFloat(amount.value) || 0);
+        const vat = vatCheck.checked ? sub * 0.075 : 0;
+        const total = sub + vat;
+        const depPct = parseInt(deposit.value, 10) || 0;
+        const depAmt = total * (depPct / 100);
+        const days = parseInt(valid.value, 10) || 7;
+        const today = new Date();
+        const exp = new Date(today.getTime() + days * 86400000);
+        const todayStr = today.toISOString().split('T')[0];
+        const expStr = exp.toISOString().split('T')[0];
+
+        document.getElementById('p-biz').textContent = biz.value || 'Your Business Name';
+        document.getElementById('p-no').textContent = no.value || 'PF-001';
+        document.getElementById('p-dates').textContent = 'Issued ' + todayStr + ' | Valid until ' + expStr;
+        document.getElementById('p-client').textContent = client.value || 'Client Name';
+        document.getElementById('p-desc').textContent = desc.value || 'Project Scope';
+        document.getElementById('p-sub').textContent = fmt(sub);
+        document.getElementById('p-vat').textContent = fmt(vat);
+        document.getElementById('p-vat-row').style.display = vatCheck.checked ? '' : 'none';
+        document.getElementById('p-total').textContent = fmt(total);
+
+        const depRow = document.getElementById('p-dep-row');
+        if (depPct > 0) {
+          depRow.style.display = '';
+          document.getElementById('p-dep-label').textContent = 'Mobilization Deposit Required (' + depPct + '%)';
+          document.getElementById('p-dep-amt').textContent = fmt(depAmt);
+        } else {
+          depRow.style.display = 'none';
+        }
+        document.getElementById('p-validity-note').textContent = 'Pricing valid for ' + days + ' days (until ' + expStr + ').';
+
+        document.getElementById('pf-editor').href = '/editor?docType=Pro-forma&subtotal=' + encodeURIComponent(String(sub)) +
+          '&description=' + encodeURIComponent(desc.value || 'Quoted Scope');
+      }
+
+      [biz, no, valid, client, desc, amount, deposit, vatCheck].forEach(function (el) {
+        el.addEventListener('input', sync);
+        el.addEventListener('change', sync);
+      });
+
+      document.getElementById('pf-print').addEventListener('click', function () {
+        window.print();
+      });
+
+      document.getElementById('pf-wa').addEventListener('click', function () {
+        const sub = Math.max(0, parseFloat(amount.value) || 0);
+        const vat = vatCheck.checked ? sub * 0.075 : 0;
+        const total = sub + vat;
+        const depPct = parseInt(deposit.value, 10) || 0;
+        const lines = [
+          'Proforma Invoice #' + (no.value || 'PF-001'),
+          'Hello ' + (client.value || 'Valued Client') + ',',
+          '',
+          'Here is our quotation for: ' + (desc.value || 'Requested Services'),
+          'Subtotal: ' + fmt(sub),
+        ];
+        if (vatCheck.checked) lines.push('Estimated VAT (7.5%): ' + fmt(vat));
+        lines.push('Total Quote: ' + fmt(total));
+        if (depPct > 0) lines.push('Mobilization Deposit (' + depPct + '%): ' + fmt(total * (depPct / 100)));
+        lines.push('Validity: ' + valid.value + ' days', '', 'Regards,', biz.value || 'InvoiceApp.ng');
+        window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener,noreferrer');
+      });
+
+      sync();
+    })();
+  </script>
+</BaseLayout>

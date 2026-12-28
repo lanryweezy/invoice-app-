@@ -21,6 +21,7 @@
 - Free Invoice Editor: https://www.invoiceapp.ng/editor
 - Nigerian VAT (7.5%) & WHT Calculator: https://www.invoiceapp.ng/tools/vat-wht-calculator
 - Free Online Payment Receipt Generator Nigeria: https://www.invoiceapp.ng/tools/receipt-generator-nigeria
+- Free Proforma Invoice & Quotation Generator Nigeria: https://www.invoiceapp.ng/tools/proforma-invoice-generator-nigeria
 - Naira Amount in Words Converter: https://www.invoiceapp.ng/tools/naira-to-words
 - Nigeria Withholding Tax (WHT) Rates Table & Calculator: https://www.invoiceapp.ng/tools/nigeria-wht-rates
 - NRS TIN & IRN Format Validator: https://www.invoiceapp.ng/tools/nrs-tin-validator

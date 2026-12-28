@@ -2,7 +2,7 @@ import React from 'react';
 import type { Invoice, TemplateId, InvoiceStatus, DocumentType } from '../types';
 
 /**
- * 🔩 Hinge Extension Point: InvoiceTemplateStrategy
+ * Extension Point: InvoiceTemplateStrategy
  *
  * Pressure: The `InvoicePreview` component had growing `switch (template)` blocks for getting template styles and hardcoded mapping `STATUS_STYLES` for badge styling.
  * Also, a conditional block was used for header components. These needed modification every time a new template was added.
@@ -64,7 +64,11 @@ registerTemplateStrategy({
                 )}
                 <div className="space-y-2">
                     <h2 className="text-3xl font-bold text-slate-900 tracking-tight">{user.name}</h2>
-                    {user.cacNumber && <p className="text-[10px] font-bold text-slate-500 uppercase tracking-tighter">CAC: {user.cacNumber}</p>}
+                    {(user.tin || user.cacNumber) && (
+                      <p className="text-[10px] font-bold text-teal-700 uppercase tracking-tighter">
+                        {user.tin ? `TIN: ${user.tin}` : ''}{user.tin && user.cacNumber ? ' | ' : ''}{user.cacNumber ? `CAC: ${user.cacNumber}` : ''}
+                      </p>
+                    )}
                     <div className="text-slate-600 text-sm leading-relaxed font-medium">
                         <p>{user.address}</p>
                         <div className="flex gap-3">
@@ -116,7 +120,11 @@ registerTemplateStrategy({
                 <div className="flex items-center gap-5 text-right">
                     <div>
                         <h2 className="text-xl font-semibold mb-2 text-teal-50">{user.name}</h2>
-                        {user.cacNumber && <p className="text-[10px] font-bold text-teal-400 uppercase tracking-tighter mb-1">CAC: {user.cacNumber}</p>}
+                        {(user.tin || user.cacNumber) && (
+                          <p className="text-[10px] font-bold text-teal-400 uppercase tracking-tighter mb-1">
+                            {user.tin ? `TIN: ${user.tin}` : ''}{user.tin && user.cacNumber ? ' | ' : ''}{user.cacNumber ? `CAC: ${user.cacNumber}` : ''}
+                          </p>
+                        )}
                         <div className="text-slate-300 text-sm space-y-0.5">
                             <p>{user.address}</p>
                             <p>{user.email}</p>
@@ -158,7 +166,11 @@ registerTemplateStrategy({
                     )}
                     <div>
                         <h2 className="text-5xl font-black text-black uppercase tracking-tighter leading-none">{user.name}</h2>
-                        {user.cacNumber && <p className="text-xs font-black text-black uppercase mt-1">CAC: {user.cacNumber}</p>}
+                        {(user.tin || user.cacNumber) && (
+                          <p className="text-xs font-black text-black uppercase mt-1">
+                            {user.tin ? `TIN: ${user.tin}` : ''}{user.tin && user.cacNumber ? ' | ' : ''}{user.cacNumber ? `CAC: ${user.cacNumber}` : ''}
+                          </p>
+                        )}
                         <div className="text-slate-600 font-bold mt-2 flex flex-col sm:flex-row sm:gap-4">
                             <p>{user.email}</p>
                             {user.phoneNumber && <p>{user.phoneNumber}</p>}
@@ -204,7 +216,11 @@ registerTemplateStrategy({
             )}
 
             <h2 className="text-2xl font-bold tracking-wide text-slate-900 mb-2">{user.name}</h2>
-            {user.cacNumber && <p className="text-[10px] font-bold text-slate-400 uppercase mb-2">CAC: {user.cacNumber}</p>}
+            {(user.tin || user.cacNumber) && (
+              <p className="text-[10px] font-bold text-slate-500 uppercase mb-2">
+                {user.tin ? `TIN: ${user.tin}` : ''}{user.tin && user.cacNumber ? ' | ' : ''}{user.cacNumber ? `CAC: ${user.cacNumber}` : ''}
+              </p>
+            )}
             <p className="text-slate-600 text-sm mb-8">
                 {user.email} • {user.address}
                 {user.phoneNumber && <> • {user.phoneNumber}</>}
@@ -244,7 +260,11 @@ registerTemplateStrategy({
                      <div>
                          <h2 className="text-2xl font-bold">{user.name}</h2>
                          <p className="text-teal-100 text-sm font-medium opacity-90">Official Business {documentType || 'Invoice'}</p>
-                         {user.cacNumber && <p className="text-[9px] font-bold text-teal-200 uppercase tracking-widest mt-1">CAC: {user.cacNumber}</p>}
+                         {(user.tin || user.cacNumber) && (
+                           <p className="text-[9px] font-bold text-teal-200 uppercase tracking-widest mt-1">
+                             {user.tin ? `TIN: ${user.tin}` : ''}{user.tin && user.cacNumber ? ' | ' : ''}{user.cacNumber ? `CAC: ${user.cacNumber}` : ''}
+                           </p>
+                         )}
                      </div>
                  </div>
                  <div className="text-right">
@@ -292,7 +312,11 @@ registerTemplateStrategy({
             <div className="text-center mb-8">
                  {user.logo && <img src={user.logo} className="h-24 w-auto mx-auto mb-6" alt="Logo"/>}
                  <h2 className="text-4xl text-slate-900 tracking-wide italic mb-2">{user.name}</h2>
-                 {user.cacNumber && <p className="text-[10px] font-bold text-amber-700 uppercase tracking-[0.2em] mb-4">CAC: {user.cacNumber}</p>}
+                 {(user.tin || user.cacNumber) && (
+                   <p className="text-[10px] font-bold text-amber-700 uppercase tracking-[0.2em] mb-4">
+                     {user.tin ? `TIN: ${user.tin}` : ''}{user.tin && user.cacNumber ? ' | ' : ''}{user.cacNumber ? `CAC: ${user.cacNumber}` : ''}
+                   </p>
+                 )}
                  <div className="h-1 w-16 bg-amber-400 mx-auto mb-4"></div>
                  <p className="text-slate-600 text-sm italic">
                     {user.address} • {user.email}
@@ -342,7 +366,11 @@ registerTemplateStrategy({
                     {user.logo && <img src={user.logo} className="h-16 w-16 object-contain border border-slate-200 p-1" alt="Logo"/>}
                     <div>
                         <h2 className="text-xl font-bold uppercase mb-1">{user.name}</h2>
-                        {user.cacNumber && <p className="text-[10px] font-bold text-slate-500 mb-2">{`// CAC: ${user.cacNumber}`}</p>}
+                        {(user.tin || user.cacNumber) && (
+                          <p className="text-[10px] font-bold text-slate-600 mb-2">
+                            {`// ${user.tin ? `TIN: ${user.tin}` : ''}${user.tin && user.cacNumber ? ' | ' : ''}${user.cacNumber ? `CAC: ${user.cacNumber}` : ''}`}
+                          </p>
+                        )}
                         <p className="text-xs text-slate-600 font-bold">{`// ${user.email}`}</p>
                         <p className="text-xs text-slate-600 font-bold">{`// ${user.address}`}</p>
                         {user.phoneNumber && <p className="text-xs text-slate-600 font-bold">{`// ${user.phoneNumber}`}</p>}

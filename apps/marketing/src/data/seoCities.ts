@@ -126,4 +126,118 @@ export const nigerianCityPages: NigerianCityPage[] = [
       'cleaning-service-invoice-nigeria',
     ],
   },
+  {
+    slug: 'benin-city',
+    city: 'Benin City',
+    state: 'Edo State',
+    businessHubs: 'GRA, Ring Road, Sapele Road & Ugbowo',
+    title: 'Free Invoice App in Benin City, Edo State — PDF, VAT & WhatsApp | InvoiceApp.ng',
+    description:
+      'Generate professional invoices and receipts in Benin City with 7.5% VAT, WHT, Naira Amount in Words, Moniepoint/NIP bank details, and 1-tap WhatsApp PDF sharing.',
+    h1: 'Free Invoice & Receipt App for Benin City Businesses',
+    intro:
+      'Entrepreneurs, schools, clinics, and contractors across Benin GRA, Sapele Road, and Ugbowo use InvoiceApp.ng to send clean A4 PDF invoices and issue official payment receipts in seconds.',
+    localSectors: ['Schools & Academies', 'Hospitality & Events', 'Clinics & Diagnostics', 'Construction & Civil Works', 'Retail & Wholesale Trade'],
+    featuredTemplateSlugs: [
+      'school-fees-invoice-nigeria',
+      'construction-invoice-nigeria',
+      'medical-clinic-invoice-nigeria',
+      'payment-receipt-template-nigeria',
+    ],
+  },
+  {
+    slug: 'warri',
+    city: 'Warri',
+    state: 'Delta State',
+    businessHubs: 'Effurun, Enerhen, Ekpan & Refinery Road',
+    title: 'Free Invoice App in Warri, Delta State — Oil & Gas, VAT & WHT Ready | InvoiceApp.ng',
+    description:
+      'Invoice app built for Warri and Effurun oil & gas servicing vendors, marine logistics contractors, and SMEs. Includes PO references, 7.5% VAT, 2%/5% WHT, and Amount in Words.',
+    h1: 'Contractor & SME Invoice App for Warri (Delta State)',
+    intro:
+      'From Effurun marine servicing firms to Ekpan supply contractors, InvoiceApp.ng creates procurement-ready tax invoices with TIN, CAC, WHT deductions, and instant WhatsApp PDF delivery.',
+    localSectors: ['Oil & Gas Servicing', 'Marine & Fleet Logistics', 'Engineering & Fabrication', 'Car Hire & Protocol Services', 'Corporate Supply Vendors'],
+    featuredTemplateSlugs: [
+      'oil-and-gas-contractor-invoice-nigeria',
+      'logistics-invoice-nigeria',
+      'car-rental-transport-invoice-nigeria',
+      'vat-invoice-template-nigeria',
+    ],
+  },
+  {
+    slug: 'owerri',
+    city: 'Owerri',
+    state: 'Imo State',
+    businessHubs: 'New Owerri, World Bank, Ikenegbu & Wetheral Road',
+    title: 'Free Invoice App in Owerri, Imo State — Hotels, Events & SMEs | InvoiceApp.ng',
+    description:
+      'Free Nigerian invoice and receipt generator for Owerri hotels, event planners, fashion houses, and freelancers. Built-in 7.5% VAT, deposits, and instant WhatsApp sharing.',
+    h1: 'Free Invoice & Receipt App for Owerri Businesses',
+    intro:
+      'Owerri hospitality venues, fashion designers, and growing SMEs across New Owerri and Ikenegbu use InvoiceApp.ng to track 50%/70% booking deposits and share clean PDF receipts on WhatsApp.',
+    localSectors: ['Hotels & Short-lets', 'Events & Catering', 'Fashion & Tailoring', 'Digital & Creative Freelancers', 'Cleaning & Facility Services'],
+    featuredTemplateSlugs: [
+      'hotel-hospitality-invoice-nigeria',
+      'fashion-designer-invoice-nigeria',
+      'cleaning-service-invoice-nigeria',
+      'payment-receipt-template-nigeria',
+    ],
+  },
+  {
+    slug: 'kaduna',
+    city: 'Kaduna',
+    state: 'Kaduna State',
+    businessHubs: 'Barnawa, Ungwan Rimi, Kakuri & Ahmadu Bello Way',
+    title: 'Free Invoice App in Kaduna, Nigeria — Contractors, Agro & SMEs | InvoiceApp.ng',
+    description:
+      'Create NRS-ready A4 PDF invoices in Kaduna with TIN, 7.5% VAT, 2%/5% WHT, mobilization deposit tracking, and TaxPro Max VAT/WHT CSV exports.',
+    h1: 'Free Invoice App for Kaduna Contractors & SMEs',
+    intro:
+      'Serving industrial suppliers in Kakuri, consultants in Ungwan Rimi, and logistics operators along Ahmadu Bello Way with fast mobile invoicing and automated receipt tracking.',
+    localSectors: ['Agro-Supply & Distribution', 'Construction & Engineering', 'Interstate Haulage', 'Private Schools & Clinics', 'Consulting & Legal Services'],
+    featuredTemplateSlugs: [
+      'construction-invoice-nigeria',
+      'logistics-invoice-nigeria',
+      'proforma-invoice-template-nigeria',
+      'vat-invoice-template-nigeria',
+    ],
+  },
+  {
+    slug: 'abeokuta',
+    city: 'Abeokuta',
+    state: 'Ogun State',
+    businessHubs: 'Ibara GRA, Oke-Ilewo, Panseke & Sagamu Industrial Corridor',
+    title: 'Free Invoice App in Abeokuta & Ogun State — Manufacturing & SMEs | InvoiceApp.ng',
+    description:
+      'Free invoice and receipt app for Abeokuta and Ogun State industrial suppliers, schools, clinics, and freelancers. Supports 7.5% VAT, WHT, Amount in Words, and WhatsApp PDFs.',
+    h1: 'Free Invoice App for Abeokuta & Ogun State Businesses',
+    intro:
+      'From factories and haulage fleets across Ogun State to SMEs in Ibara GRA and Oke-Ilewo, InvoiceApp.ng automates VAT/WHT billing, Client Statements, and NRS MBS readiness.',
+    localSectors: ['Industrial Supply & Manufacturing', 'Logistics & Freight', 'Real Estate & Construction', 'Schools & Healthcare', 'Freelancers & Agencies'],
+    featuredTemplateSlugs: [
+      'vat-invoice-template-nigeria',
+      'logistics-invoice-nigeria',
+      'school-fees-invoice-nigeria',
+      'proforma-invoice-template-nigeria',
+    ],
+  },
+  {
+    slug: 'uyo',
+    city: 'Uyo',
+    state: 'Akwa Ibom State',
+    businessHubs: 'Ewet Housing, Shelter Afrique, Oron Road & Ikot Ekpene Road',
+    title: 'Free Invoice App in Uyo, Akwa Ibom — Contractors, Tech & Hospitality | InvoiceApp.ng',
+    description:
+      'Create clean A4 PDF invoices and payment receipts in Uyo with 7.5% VAT, WHT deductions, Amount in Words, Moniepoint/Paystack links, and WhatsApp sharing.',
+    h1: 'Free Invoice App for Uyo Businesses & Contractors',
+    intro:
+      'Tech founders, engineering contractors, hotels, and service vendors across Ewet Housing and Shelter Afrique use InvoiceApp.ng to send corporate-grade invoices and collect faster.',
+    localSectors: ['Engineering & Construction', 'Hotels & Tourism', 'Tech & Remote Freelancers', 'Oil & Gas Support Services', 'Corporate Procurement Vendors'],
+    featuredTemplateSlugs: [
+      'oil-and-gas-contractor-invoice-nigeria',
+      'hotel-hospitality-invoice-nigeria',
+      'freelance-developer-invoice-nigeria',
+      'construction-invoice-nigeria',
+    ],
+  },
 ];
