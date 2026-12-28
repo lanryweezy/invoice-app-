@@ -2,6 +2,8 @@
 import { trackEvent } from '../utils/analytics';
 import { toast } from 'sonner';
 import { loadLocalIntegrationConfigs } from '../services/integrationsService';
+import type { CatalogItem } from '../hooks/useCatalog';
+import { generateSecureId } from '../utils/crypto';
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import type { Invoice, LineItem, Currency, InvoiceStatus, Client } from '../types';
 import { getCurrencyFormatter } from '../utils/formatters';
@@ -22,6 +24,9 @@ interface InvoiceFormProps {
   onSaveInvoice?: (inv: Invoice) => void;
   isPro: boolean;
   onProFeatureClick: () => void;
+  catalog?: CatalogItem[];
+  onSaveCatalogItem?: (item: { description: string; price: number | ''; unitOfMeasure?: string; taxCategory?: 'Standard' | 'ZeroRated' | 'Exempt'; hsnCode?: string }) => CatalogItem | null;
+  onRemoveCatalogItem?: (id: string) => void;
 }
 
 interface InputFieldProps {
@@ -136,7 +141,7 @@ const RichTextarea: React.FC<{
                 <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">{label}</label>
                 <button
                     type="button"
-                    onClick={() => insertAtCursor('â€¢ ')}
+                    onClick={() => insertAtCursor('- ')}
                     aria-label="Add bullet point"
                     className="flex items-center gap-1 text-[10px] font-bold text-teal-600 bg-teal-50 hover:bg-teal-100 px-2 py-0.5 rounded border border-teal-100 focus-visible:ring-2 focus-visible:ring-teal-500 focus:outline-none transition-colors"
                 >
@@ -184,13 +189,14 @@ const CollapsibleSection: React.FC<{ title: string; children: React.ReactNode; d
 });
 
 // âš¡ Bolt: Extract LineItem to a memoized component to avoid expensive O(N) re-renders of the entire list when only one item changes
-const LineItemRow = React.memo(({ item, index, currencySymbol, currencyFormatter, onChange, onRemove }: {
+const LineItemRow = React.memo(({ item, index, currencySymbol, currencyFormatter, onChange, onRemove, onSaveToCatalog }: {
     item: LineItem;
     index: number;
     currencySymbol: string;
     currencyFormatter: Intl.NumberFormat;
     onChange: (id: string, e: React.ChangeEvent<HTMLInputElement>) => void;
     onRemove: (id: string) => void;
+    onSaveToCatalog?: (item: LineItem) => void;
 }) => {
     return (
         <div className="group bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-sm hover:shadow-md hover:border-teal-300 transition-all relative">
@@ -281,15 +287,30 @@ const LineItemRow = React.memo(({ item, index, currencySymbol, currencyFormatter
                 </div>
             </div>
 
-            {/* Delete Action */}
-            <button
-                onClick={() => onRemove(item.id)}
-                className="absolute top-3 right-3 text-slate-300 hover:text-red-500 p-2 rounded-lg hover:bg-red-50 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-red-500"
-                title="Remove Item"
-                aria-label={`Remove item ${index + 1}`}
-            >
-                <TrashIcon className="w-4 h-4" />
-            </button>
+            {/* Item Actions */}
+            <div className="absolute top-3 right-3 flex items-center gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-all">
+                {onSaveToCatalog && item.description.trim().length > 0 && (
+                    <button
+                        type="button"
+                        onClick={() => onSaveToCatalog(item)}
+                        className="text-slate-400 hover:text-teal-600 px-2 py-1.5 rounded-lg hover:bg-teal-50 text-[10px] font-bold flex items-center gap-1 transition-all focus-visible:ring-2 focus-visible:ring-teal-500"
+                        title="Save to Products/Services Catalog"
+                        aria-label={`Save item ${index + 1} to catalog`}
+                    >
+                        <SaveIcon className="w-3.5 h-3.5" />
+                        Save
+                    </button>
+                )}
+                <button
+                    type="button"
+                    onClick={() => onRemove(item.id)}
+                    className="text-slate-300 hover:text-red-500 p-2 rounded-lg hover:bg-red-50 transition-all focus-visible:ring-2 focus-visible:ring-red-500"
+                    title="Remove Item"
+                    aria-label={`Remove item ${index + 1}`}
+                >
+                    <TrashIcon className="w-4 h-4" />
+                </button>
+            </div>
         </div>
     );
 });
@@ -312,7 +333,7 @@ const nigerianBanks = [
     "United Bank for Africa (UBA)", "Unity Bank", "VFD Microfinance Bank Limited", "Wema Bank", "Zenith Bank"
 ];
 
-export const InvoiceForm: React.FC<InvoiceFormProps> = React.memo(({ invoice, updateInvoice, addLineItem, removeLineItem, updateLineItem, savedClients, onSaveClient, businessProfiles = [], onSaveBusinessProfile, onSaveRecurring, onSaveInvoice, isPro = false, onProFeatureClick }) => {
+export const InvoiceForm: React.FC<InvoiceFormProps> = React.memo(({ invoice, updateInvoice, addLineItem, removeLineItem, updateLineItem, savedClients, onSaveClient, businessProfiles = [], onSaveBusinessProfile, onSaveRecurring, onSaveInvoice, isPro = false, onProFeatureClick, catalog = [], onSaveCatalogItem, onRemoveCatalogItem }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   
   const validateEmail = (email: string) => {
@@ -531,6 +552,41 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = React.memo(({ invoice, up
   }, [savedIntegrationDefaults, invoice.user, updateInvoice]);
   
   // âš¡ Bolt: Memoize currency symbol to avoid expensive toLocaleString calls on every render (~0.6ms)
+  const handleAddFromCatalog = useCallback((catItem: CatalogItem) => {
+      const newLine: LineItem = {
+          id: generateSecureId(8),
+          description: catItem.description,
+          quantity: 1,
+          price: catItem.price,
+          unitOfMeasure: catItem.unitOfMeasure || 'PCS',
+          taxCategory: catItem.taxCategory || 'Standard',
+          hsnCode: catItem.hsnCode,
+      };
+      const isSingleEmptyRow =
+          invoice.lineItems.length === 1 &&
+          !invoice.lineItems[0].description.trim() &&
+          (Number(invoice.lineItems[0].price) || 0) === 0;
+      const nextItems = isSingleEmptyRow ? [newLine] : [...invoice.lineItems, newLine];
+      updateInvoice('lineItems', nextItems);
+      toast.success(`Added "${catItem.description}" from catalog`);
+  }, [invoice.lineItems, updateInvoice]);
+
+  const handleSaveItemToCatalog = useCallback((item: LineItem) => {
+      if (!onSaveCatalogItem) return;
+      if (!item.description.trim()) {
+          toast.error('Enter an item description first');
+          return;
+      }
+      onSaveCatalogItem({
+          description: item.description,
+          price: item.price,
+          unitOfMeasure: item.unitOfMeasure,
+          taxCategory: item.taxCategory,
+          hsnCode: item.hsnCode,
+      });
+      toast.success(`Saved "${item.description.trim()}" to catalog`);
+  }, [onSaveCatalogItem]);
+
   const currencySymbol = useMemo(() => {
       return (0).toLocaleString('en-US', { style: 'currency', currency: invoice.currency, minimumFractionDigits: 0, maximumFractionDigits: 0 }).replace(/\d/g, '').trim();
   }, [invoice.currency]);
@@ -652,6 +708,21 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = React.memo(({ invoice, up
                 </button>
               </div>
               <div className="space-y-3">
+                {catalog.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5 p-2 bg-teal-50/60 border border-teal-100 rounded-lg">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-teal-800 mr-1">Catalog:</span>
+                    {catalog.slice(0, 6).map((cat) => (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => handleAddFromCatalog(cat)}
+                        className="px-2 py-0.5 text-[11px] font-semibold bg-white text-teal-800 border border-teal-200 hover:bg-teal-100 rounded-md transition-colors"
+                      >
+                        + {cat.description} ({currencyFormatter.format(cat.price)})
+                      </button>
+                    ))}
+                  </div>
+                )}
                 {invoice.lineItems.map((item) => (
                   <div key={item.id} className="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-2">
                     <div className="flex items-center gap-2">
@@ -662,6 +733,17 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = React.memo(({ invoice, up
                         placeholder="Item or service description..."
                         className="flex-1 px-2.5 py-1.5 text-sm font-semibold bg-white border border-slate-200 rounded-md focus:outline-none focus:border-teal-500"
                       />
+                      {onSaveCatalogItem && item.description.trim().length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => handleSaveItemToCatalog(item)}
+                          aria-label="Save item to catalog"
+                          title="Save to catalog for reuse"
+                          className="px-2 py-1 text-[11px] font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 rounded border border-teal-200"
+                        >
+                          Save
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => removeLineItem(item.id)}
@@ -791,7 +873,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = React.memo(({ invoice, up
                                 <UploadIcon className="w-6 h-6 text-slate-400 group-hover:text-teal-500" />
                             </div>
                             <p className="text-sm font-bold text-slate-700 mb-1">Upload Brand Logo</p>
-                            <p className="text-[10px] text-slate-400 uppercase tracking-wide">Max 4MB â€¢ PNG/JPG</p>
+                            <p className="text-[10px] text-slate-400 uppercase tracking-wide">Max 4MB - PNG/JPG</p>
                         </>
                     )}
                 </div>
@@ -1035,10 +1117,10 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = React.memo(({ invoice, up
                                 onChange={(e) => updateInvoice('currency', e.target.value as Currency)}
                                 className="block w-full pl-10 pr-8 py-2.5 bg-white border border-slate-200 rounded-lg text-slate-800 text-sm font-semibold shadow-sm focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all cursor-pointer appearance-none"
                             >
-                                <option value="NGN">NGN (â‚¦)</option>
+                                <option value="NGN">NGN (Naira)</option>
                                 <option value="USD">USD ($)</option>
-                                <option value="EUR">EUR (â‚¬)</option>
-                                <option value="GBP">GBP (Â£)</option>
+                                <option value="EUR">EUR (Euro)</option>
+                                <option value="GBP">GBP (Pound)</option>
                             </select>
                             <ChevronDownIcon className="w-4 h-4 text-slate-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                         </div>
@@ -1186,6 +1268,61 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = React.memo(({ invoice, up
 
         {/* Line Items */}
         <CollapsibleSection title={`Invoice Items (${invoice.lineItems.length})`} highlight={true} icon={<ListIcon className="w-4 h-4"/>}>
+            {catalog.length > 0 && (
+                <div className="mb-4 p-3 rounded-xl bg-teal-50/60 border border-teal-100 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-teal-900">
+                            Saved Products &amp; Services ({catalog.length})
+                        </span>
+                        <select
+                            aria-label="Quick add from catalog"
+                            defaultValue=""
+                            onChange={(e) => {
+                                const found = catalog.find((c) => c.id === e.target.value);
+                                if (found) handleAddFromCatalog(found);
+                                e.target.value = '';
+                            }}
+                            className="text-xs font-semibold text-teal-800 bg-white border border-teal-200 rounded-lg px-2.5 py-1 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                        >
+                            <option value="" disabled>Insert saved item...</option>
+                            {catalog.map((cat) => (
+                                <option key={cat.id} value={cat.id}>
+                                    {cat.description} - {currencyFormatter.format(cat.price)}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                        {catalog.slice(0, 6).map((cat) => (
+                            <span
+                                key={cat.id}
+                                className="inline-flex items-center gap-1 bg-white border border-teal-200 rounded-md pl-2 pr-1 py-0.5 text-[11px] font-semibold text-teal-900"
+                            >
+                                <button
+                                    type="button"
+                                    onClick={() => handleAddFromCatalog(cat)}
+                                    className="hover:text-teal-600"
+                                >
+                                    + {cat.description} ({currencyFormatter.format(cat.price)})
+                                </button>
+                                {onRemoveCatalogItem && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            onRemoveCatalogItem(cat.id);
+                                            toast.info(`Removed "${cat.description}" from catalog`);
+                                        }}
+                                        aria-label={`Remove ${cat.description} from catalog`}
+                                        className="text-slate-400 hover:text-rose-600 px-1"
+                                    >
+                                        x
+                                    </button>
+                                )}
+                            </span>
+                        ))}
+                    </div>
+                </div>
+            )}
             {invoice.lineItems.length === 0 ? (
                 <div className="text-center py-10 px-4 bg-white rounded-xl border-2 border-dashed border-slate-100 hover:border-teal-200 transition-colors group">
                     <div className="bg-slate-50 group-hover:bg-teal-50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 transition-colors">
@@ -1208,7 +1345,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = React.memo(({ invoice, up
                         <PlusIcon className="w-4 h-4" />
                         Add First Item
                     </button>
-                    <p className="mt-4 text-[10px] text-slate-400 italic">Example: "Logo design â€” 1 â€” 150,000"</p>
+                    <p className="mt-4 text-[10px] text-slate-400 italic">Example: "Logo design - 1 - 150,000"</p>
                 </div>
             ) : (
                 <div className="space-y-4">
@@ -1221,6 +1358,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = React.memo(({ invoice, up
                             currencyFormatter={currencyFormatter}
                             onChange={handleLineItemChange}
                             onRemove={removeLineItem}
+                            onSaveToCatalog={onSaveCatalogItem ? handleSaveItemToCatalog : undefined}
                         />
                     ))}
 

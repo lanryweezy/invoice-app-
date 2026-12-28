@@ -65,11 +65,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(401).json({ error: "Unauthorized" });
   }
 
-  const { url, provider, secret, event } = (req.body || {}) as {
+  const { url, provider, secret, event, invoiceData } = (req.body || {}) as {
     url?: string;
     provider?: string;
     secret?: string;
     event?: string;
+    invoiceData?: Record<string, unknown>;
   };
 
   if (!url || typeof url !== "string") {
@@ -83,28 +84,32 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const eventName = event || "invoice.test";
   const timestamp = new Date().toISOString();
+  const dataBlock = invoiceData || {
+    invoiceNumber: "INV-TEST-001",
+    status: "Paid",
+    currency: "NGN",
+    subtotal: 150000,
+    vat: 11250,
+    total: 161250,
+    clientName: "Sample Nigerian Client Ltd",
+    nrsIrn: "INVTEST001-DEMO0001-20261216",
+  };
 
   // Slack incoming webhooks expect a `text` field; Zapier/Make/custom accept structured JSON
   const payload =
     provider === "slack"
       ? {
-          text: `[InvoiceApp.ng] Test notification connected successfully (${timestamp}). Invoice #INV-TEST-001 (NGN 150,000.00) is ready for alerts.`,
+          text:
+            eventName === "invoice.test"
+              ? `[InvoiceApp.ng] Test notification connected successfully (${timestamp}).`
+              : `[InvoiceApp.ng] ${eventName}: Invoice #${String(dataBlock.invoiceNumber || '')} (${String(dataBlock.currency || 'NGN')} ${Number(dataBlock.total || 0).toLocaleString()}) — Client: ${String(dataBlock.clientName || 'N/A')}`,
         }
       : {
           event: eventName,
           timestamp,
           source: "invoiceapp.ng",
           userId: uid,
-          data: {
-            invoiceNumber: "INV-TEST-001",
-            status: "Paid",
-            currency: "NGN",
-            subtotal: 150000,
-            vat: 11250,
-            total: 161250,
-            clientName: "Sample Nigerian Client Ltd",
-            nrsIrn: "INVTEST001-DEMO0001-20261216",
-          },
+          data: dataBlock,
         };
 
   const bodyString = JSON.stringify(payload);

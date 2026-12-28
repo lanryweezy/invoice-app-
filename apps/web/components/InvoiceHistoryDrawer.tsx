@@ -16,6 +16,19 @@ interface InvoiceHistoryDrawerProps {
   onMarkPaid: (invoice: Invoice) => void;
 }
 
+type HistoryFilter = 'all' | 'unpaid' | 'overdue' | 'paid';
+
+export function isInvoiceOverdue(inv: Invoice, nowMs: number = Date.now()): boolean {
+  if (inv.status === 'Paid') return false;
+  if (inv.status === 'Overdue') return true;
+  if (!inv.dueDate) return false;
+  const dueMs = Date.parse(inv.dueDate);
+  if (Number.isNaN(dueMs)) return false;
+  const todayStart = new Date(nowMs);
+  todayStart.setHours(0, 0, 0, 0);
+  return dueMs < todayStart.getTime();
+}
+
 export const InvoiceHistoryDrawer: React.FC<InvoiceHistoryDrawerProps> = ({
   isOpen,
   onClose,
@@ -27,6 +40,7 @@ export const InvoiceHistoryDrawer: React.FC<InvoiceHistoryDrawerProps> = ({
   onMarkPaid,
 }) => {
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<HistoryFilter>('all');
   const [proofInvoice, setProofInvoice] = useState<Invoice | null>(null);
 
   useEffect(() => {
@@ -38,17 +52,52 @@ export const InvoiceHistoryDrawer: React.FC<InvoiceHistoryDrawerProps> = ({
     return () => document.removeEventListener('keydown', handler);
   }, [isOpen, onClose]);
 
+  const cashflow = useMemo(() => {
+    let collected = 0;
+    let outstanding = 0;
+    let overdueCount = 0;
+    let unpaidCount = 0;
+    let paidCount = 0;
+    const primaryCurrency = invoices[invoices.length - 1]?.currency || 'NGN';
+
+    for (const inv of invoices) {
+      const total = Number(inv.total) || 0;
+      const paidAmt = Number(inv.amountPaid) || 0;
+      const balance = getBalanceDue(inv);
+
+      if (inv.status === 'Paid') {
+        collected += total;
+        paidCount += 1;
+      } else {
+        collected += Math.min(paidAmt, total);
+        outstanding += balance;
+        unpaidCount += 1;
+        if (isInvoiceOverdue(inv)) {
+          overdueCount += 1;
+        }
+      }
+    }
+    return { collected, outstanding, overdueCount, unpaidCount, paidCount, primaryCurrency };
+  }, [invoices]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const list = [...invoices].reverse();
+    const list = [...invoices].reverse().filter((inv) => {
+      if (statusFilter === 'paid') return inv.status === 'Paid';
+      if (statusFilter === 'overdue') return isInvoiceOverdue(inv);
+      if (statusFilter === 'unpaid') return inv.status !== 'Paid';
+      return true;
+    });
     if (!q) return list;
-    return list.filter(
-      (inv) =>
+    return list.filter((inv) => {
+      const effectiveStatus = isInvoiceOverdue(inv) ? 'overdue' : (inv.status || '').toLowerCase();
+      return (
         (inv.invoiceNumber || '').toLowerCase().includes(q) ||
         (inv.client?.name || '').toLowerCase().includes(q) ||
-        (inv.status || '').toLowerCase().includes(q)
-    );
-  }, [invoices, search]);
+        effectiveStatus.includes(q)
+      );
+    });
+  }, [invoices, search, statusFilter]);
 
   if (!isOpen) return null;
 
@@ -93,7 +142,30 @@ export const InvoiceHistoryDrawer: React.FC<InvoiceHistoryDrawerProps> = ({
           </button>
         </div>
 
-        <div className="p-4 border-b border-slate-100">
+        {invoices.length > 0 && (
+          <div className="px-4 pt-3 pb-1 grid grid-cols-3 gap-2">
+            <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-100">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Collected</p>
+              <p className="text-xs font-extrabold text-emerald-900 mt-0.5 truncate">
+                {cashflow.primaryCurrency} {numberFormatter.format(cashflow.collected)}
+              </p>
+            </div>
+            <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-100">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700">Outstanding</p>
+              <p className="text-xs font-extrabold text-amber-900 mt-0.5 truncate">
+                {cashflow.primaryCurrency} {numberFormatter.format(cashflow.outstanding)}
+              </p>
+            </div>
+            <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-100">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-rose-700">Overdue</p>
+              <p className="text-xs font-extrabold text-rose-900 mt-0.5">
+                {cashflow.overdueCount} invoice{cashflow.overdueCount === 1 ? '' : 's'}
+              </p>
+            </div>
+          </div>
+        )}
+
+        <div className="p-4 border-b border-slate-100 space-y-2.5">
           <input
             type="search"
             value={search}
@@ -101,6 +173,29 @@ export const InvoiceHistoryDrawer: React.FC<InvoiceHistoryDrawerProps> = ({
             placeholder="Search by invoice #, client, or status..."
             className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
           />
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {(
+              [
+                { id: 'all', label: `All (${invoices.length})` },
+                { id: 'unpaid', label: `Unpaid (${cashflow.unpaidCount})` },
+                { id: 'overdue', label: `Overdue (${cashflow.overdueCount})` },
+                { id: 'paid', label: `Paid (${cashflow.paidCount})` },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setStatusFilter(tab.id)}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-colors ${
+                  statusFilter === tab.id
+                    ? 'bg-slate-900 text-white'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
@@ -113,12 +208,14 @@ export const InvoiceHistoryDrawer: React.FC<InvoiceHistoryDrawerProps> = ({
           ) : (
             filtered.map((inv, idx) => {
               const isCurrent = inv.invoiceNumber === currentInvoiceNumber;
+              const overdue = isInvoiceOverdue(inv);
+              const displayStatus = overdue ? 'Overdue' : inv.status;
               const statusColor =
-                inv.status === 'Paid'
+                displayStatus === 'Paid'
                   ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                  : inv.status === 'Overdue'
+                  : displayStatus === 'Overdue'
                   ? 'bg-rose-50 text-rose-700 border-rose-200'
-                  : inv.status === 'Sent'
+                  : displayStatus === 'Sent'
                   ? 'bg-blue-50 text-blue-700 border-blue-200'
                   : 'bg-slate-100 text-slate-700 border-slate-200';
 
@@ -144,7 +241,7 @@ export const InvoiceHistoryDrawer: React.FC<InvoiceHistoryDrawerProps> = ({
                       </p>
                     </div>
                     <span className={`px-2 py-0.5 text-[11px] font-semibold rounded-full border ${statusColor}`}>
-                      {inv.status}
+                      {displayStatus}
                     </span>
                   </div>
 

@@ -7,6 +7,7 @@ import {
   buildNRSQrPayload,
 } from '../services/eInvoicing';
 import { signMbsInvoice } from '../services/nrsApi';
+import { dispatchIntegrationEvent } from '../services/integrationsService';
 import { auth } from '../services/firebase';
 import { toast } from 'sonner';
 
@@ -86,6 +87,19 @@ export const NrsClearanceModal: React.FC<NrsClearanceModalProps> = ({
         onUpdateInvoice('nrsClearedAt', clearedAt);
         onUpdateInvoice('nrsStatus', 'Verified');
         onUpdateInvoice('nrsValidationMessage', result.message || 'Cleared with NRS MBS');
+
+        dispatchIntegrationEvent(
+          'nrs.cleared',
+          {
+            ...updatedInvoice,
+            nrsIrn: finalIrn,
+            nrsCsid: finalCsid,
+            nrsQrData: finalQr,
+            nrsClearedAt: clearedAt,
+            nrsStatus: 'Verified',
+          },
+          idToken
+        ).catch(() => {});
 
         toast.success(
           result.mode === 'sandbox-simulation'

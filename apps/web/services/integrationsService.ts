@@ -175,3 +175,68 @@ export async function sendTestWebhook(params: {
   }
   return data;
 }
+
+const WEBHOOK_PROVIDERS = ['webhooks', 'zapier', 'slack'] as const;
+
+/**
+ * Dispatches a live invoice lifecycle event to all enabled webhook integrations
+ * (Custom Webhooks, Zapier/Make, Slack) subscribed to `eventName`.
+ * Runs asynchronously in the background and never blocks UI actions.
+ */
+export async function dispatchIntegrationEvent(
+  eventName: 'invoice.created' | 'invoice.sent' | 'invoice.paid' | 'nrs.cleared',
+  invoice: Invoice,
+  idToken: string | null | undefined
+): Promise<number> {
+  if (!idToken) return 0;
+  const configs = loadLocalIntegrationConfigs();
+  const targets = WEBHOOK_PROVIDERS
+    .map((id) => configs[id])
+    .filter(
+      (cfg): cfg is IntegrationConfig =>
+        Boolean(
+          cfg &&
+            cfg.enabled &&
+            cfg.fields?.webhookUrl &&
+            (!cfg.events || cfg.events.length === 0 || cfg.events.includes(eventName))
+        )
+    );
+
+  if (targets.length === 0) return 0;
+
+  const invoiceData = {
+    invoiceNumber: invoice.invoiceNumber,
+    status: invoice.status,
+    currency: invoice.currency,
+    subtotal: invoice.subtotal || 0,
+    vat: invoice.tax || 0,
+    total: invoice.total || 0,
+    amountPaid: invoice.amountPaid || 0,
+    clientName: invoice.client?.name || '',
+    clientEmail: invoice.client?.email || '',
+    dueDate: invoice.dueDate,
+    nrsIrn: invoice.nrsIrn || null,
+    nrsCsid: invoice.nrsCsid || null,
+  };
+
+  const results = await Promise.allSettled(
+    targets.map((cfg) =>
+      fetch('/api/webhook-test', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`,
+        },
+        body: JSON.stringify({
+          url: cfg.fields.webhookUrl,
+          provider: cfg.id,
+          secret: cfg.fields.signingSecret,
+          event: eventName,
+          invoiceData,
+        }),
+      })
+    )
+  );
+
+  return results.filter((r) => r.status === 'fulfilled' && r.value.ok).length;
+}

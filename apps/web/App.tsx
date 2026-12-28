@@ -22,6 +22,9 @@ import { useExpenses } from './hooks/useExpenses';
 import { AuthModal } from './components/AuthModal';
 import { GoogleOneTap } from './components/GoogleOneTap';
 import { useReceipts } from './hooks/useReceipts';
+import { useCatalog } from './hooks/useCatalog';
+import { dispatchIntegrationEvent } from './services/integrationsService';
+import { auth } from './services/firebase';
 import { CommandPaletteProvider } from './components/CommandPaletteProvider';
 import { getProFeatureContent } from './services/proFeatureRegistry';
 
@@ -163,6 +166,20 @@ const App: React.FC = () => {
   } = useInvoice();
   const { expenses, addExpense, removeExpense } = useExpenses();
   const { receipts, addReceipt, removeReceipt } = useReceipts();
+  const { catalog, saveCatalogItem, removeCatalogItem } = useCatalog();
+
+  const fireIntegrationEvent = useCallback(
+    async (eventName: 'invoice.created' | 'invoice.sent' | 'invoice.paid' | 'nrs.cleared', inv: Invoice) => {
+      if (!auth.currentUser) return;
+      try {
+        const idToken = await auth.currentUser.getIdToken();
+        await dispatchIntegrationEvent(eventName, inv, idToken);
+      } catch {
+        // Non-blocking background webhook dispatch
+      }
+    },
+    []
+  );
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
   const previewContainerRef = useRef<HTMLDivElement>(null);
   const [previewScale, setPreviewScale] = useState(1);
@@ -410,6 +427,7 @@ const App: React.FC = () => {
     setEmailTemplate(type);
     setIsEmailModalOpen(true);
     saveInvoice(fullInvoice);
+    fireIntegrationEvent('invoice.created', fullInvoice);
     trackEvent('generate_email', { invoice_id: invoice.invoiceNumber, template: type });
 
     // Usage-based upgrade nudge: after 5 invoices on free plan
@@ -517,7 +535,9 @@ const App: React.FC = () => {
         windowWidth: 794,
       });
 
-      saveInvoice({ ...invoice, ...totals });
+      const fullPdfInvoice: Invoice = { ...invoice, ...totals };
+      saveInvoice(fullPdfInvoice);
+      fireIntegrationEvent('invoice.created', fullPdfInvoice);
       showToast('PDF Downloaded!');
       trackEvent('download_pdf_success', { invoice_id: invoice.invoiceNumber });
 
@@ -542,6 +562,7 @@ const App: React.FC = () => {
   const handleSharePdfWhatsApp = async () => {
     const fullInvoice: Invoice = { ...invoice, ...totals };
     saveInvoice(fullInvoice);
+    fireIntegrationEvent('invoice.sent', fullInvoice);
 
     let sourceElement = document.getElementById('invoice-preview-container');
     if (!sourceElement && activeMobileTab === 'edit' && window.innerWidth < 768) {
@@ -662,6 +683,9 @@ const App: React.FC = () => {
                 onSaveInvoice={saveInvoice}
                 isPro={isPro}
                 onProFeatureClick={handleProFeatureRecurring}
+                catalog={catalog}
+                onSaveCatalogItem={saveCatalogItem}
+                onRemoveCatalogItem={removeCatalogItem}
               />
             </div>
           </div>
@@ -907,6 +931,7 @@ const App: React.FC = () => {
                       };
                       confirmPortalPayment(portalToken, proof).catch(() => {});
                       saveInvoice(updated);
+                      fireIntegrationEvent('invoice.paid', updated);
                       if (paidInv.invoiceNumber === invoice.invoiceNumber) {
                         setInvoice(updated);
                       }
@@ -1111,10 +1136,13 @@ const App: React.FC = () => {
               invoice={invoice}
               totalAmount={totals.total}
               onSubmit={(paymentDetails) => {
+                const paidInv: Invoice = { ...invoice, ...totals, status: 'Paid', amountPaid: paymentDetails.amountPaid || totals.total };
+                saveInvoice(paidInv);
+                fireIntegrationEvent('invoice.paid', paidInv);
                 addReceipt({
                   invoiceNumber: invoice.invoiceNumber,
                   ...paymentDetails,
-                  invoice,
+                  invoice: paidInv,
                 });
                 setIsPaymentModalOpen(false);
                 showToast('Receipt generated successfully');
