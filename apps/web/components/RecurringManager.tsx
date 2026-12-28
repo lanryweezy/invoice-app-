@@ -1,10 +1,11 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import type { Invoice } from '../types';
 import { numberFormatter } from '../utils/formatters';
 import { PremiumGate } from './PremiumGate';
+import { toast } from 'sonner';
 
 /**
- * 🔧 Hinge Extension Point: RecurringFrequencyStrategy
+ * Extension Point: RecurringFrequencyStrategy
  *
  * Pressure: The `RecurringManager` component had hardcoded maps for colors/labels,
  * and switch statements in `getNextDueDate` and `monthlyEstimate` that needed
@@ -90,6 +91,8 @@ export const RecurringManager: React.FC<RecurringManagerProps> = ({
   onRemove,
   onToggleActive,
 }) => {
+  const [confirmRemoveIdx, setConfirmRemoveIdx] = useState<number | null>(null);
+
   const stats = useMemo(() => {
     const active = recurringInvoices.filter(i => i.recurringIsActive).length;
     const total = recurringInvoices.length;
@@ -123,23 +126,8 @@ export const RecurringManager: React.FC<RecurringManagerProps> = ({
   }
 
   return (
-    <div className="max-w-5xl mx-auto p-6 space-y-6 relative ">
-           {!isPro && (
-              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-4 bg-white/40 backdrop-blur-[2px] rounded-2xl">
-                 <div className="bg-white p-6 rounded-xl shadow-lg border border-teal-100 text-center max-w-sm mx-auto">
-                    <p className="text-lg font-bold text-slate-900 mb-2">Turn your best clients into automatic monthly income</p>
-                    <p className="text-sm text-slate-500 mb-4">Sleep knowing next month’s invoices are already scheduled.</p>
-                    <ul className="text-left text-sm text-slate-600 mb-6 space-y-2">
-                        <li className="flex items-center gap-2">? Auto-send on your chosen date</li>
-                        <li className="flex items-center gap-2">? No more forgetting renewals</li>
-                        <li className="flex items-center gap-2">? See predictable monthly revenue</li>
-                    </ul>
-                    <button onClick={onUpgrade} type="button" className="px-4 py-3 bg-teal-600 text-white rounded-xl text-sm font-bold w-full hover:bg-teal-700 shadow-md mb-3">Unlock Recurring</button>
-                    <button onClick={onGoToEditor} type="button" className="text-teal-600 text-xs font-bold hover:underline">Send a one-time invoice</button>
-                 </div>
-              </div>
-           )}
-           <div className={`space-y-6 ${!isPro ? 'pointer-events-none' : ''}`}>
+    <div className="max-w-5xl mx-auto p-6 space-y-6 relative">
+      <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-slate-900">Recurring Invoices</h2>
         <p className="text-slate-500 mt-1">Automate your billing. Set schedules and let the system generate invoices for you.</p>
@@ -237,18 +225,39 @@ export const RecurringManager: React.FC<RecurringManagerProps> = ({
                     >
                       Generate Now
                     </button>
-                    <button
-                      onClick={() => {
-                        if (confirm('Remove this recurring schedule?')) onRemove(idx);
-                      }}
-                      className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors"
-                      title="Remove schedule"
-                      aria-label="Remove schedule"
-                    >
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                      </svg>
-                    </button>
+                    {confirmRemoveIdx === idx ? (
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onRemove(idx);
+                            setConfirmRemoveIdx(null);
+                            toast.info('Recurring schedule removed');
+                          }}
+                          className="px-2.5 py-1.5 bg-red-600 text-white text-xs font-bold rounded-lg"
+                        >
+                          Confirm
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmRemoveIdx(null)}
+                          className="px-2 py-1.5 bg-slate-200 text-slate-700 text-xs font-bold rounded-lg"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => setConfirmRemoveIdx(idx)}
+                        className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors"
+                        title="Remove schedule"
+                        aria-label="Remove schedule"
+                      >
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>

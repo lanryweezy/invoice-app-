@@ -949,7 +949,7 @@ const App: React.FC = () => {
                 }
               />
               <Route path="/templates/:slug" element={<TemplatePageRoute onGoHome={() => navigate('/')} />} />
-              <Route path="/settings" element={<div className="p-8 w-full h-full overflow-y-auto"><SettingsModal isOpen={true} onClose={() => navigate('/')} user={user} isPro={isPro} logout={logout} /></div>} />
+              <Route path="/settings" element={<div className="p-8 w-full h-full overflow-y-auto"><SettingsModal isOpen={true} onClose={() => navigate('/editor')} user={user} isPro={isPro} plan={plan} logout={logout} /></div>} />
             </Routes>
             </Suspense>
           </div>

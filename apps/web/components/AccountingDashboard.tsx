@@ -2,6 +2,10 @@ import React, { useState, useMemo } from 'react';
 import type { Expense, Invoice } from '../types';
 import { getTodayISODate } from '../utils/date';
 import { numberFormatter } from '../utils/formatters';
+import { getNigerianVatDeadline, exportNrsTaxScheduleCsv } from '../utils/taxSchedule';
+import { buildWhatsAppChaserUrl, detectChaserTone, getBalanceDue } from '../utils/paymentChaser';
+import { isInvoiceOverdue } from './InvoiceHistoryDrawer';
+import { toast } from 'sonner';
 
 const EXPENSE_CATEGORIES = [
   'Software', 'Hardware', 'Marketing', 'Travel', 'Rent', 'Utilities',
@@ -97,14 +101,14 @@ function getAgedReceivables(invoices: Invoice[]) {
   const now = new Date();
   const nowTime = now.getTime();
   const buckets = { current: 0, d1_30: 0, d31_60: 0, d61_90: 0, over90: 0 };
-  const details: { client: string; amount: number; days: number; invoiceNumber: string; dueDate: string }[] = [];
+  const details: { client: string; amount: number; days: number; invoiceNumber: string; dueDate: string; invoice: Invoice }[] = [];
 
   invoices.forEach(inv => {
     if (inv.status === 'Paid' || inv.status === 'Draft') return;
-    // ⚡ Bolt: Use Date.parse instead of new Date().getTime() in loops and hoist now.getTime()
     const dueTime = Date.parse(inv.dueDate);
-    const days = Math.floor((nowTime - dueTime) / 86400000);
-    const amount = inv.total || 0;
+    const days = Number.isNaN(dueTime) ? 0 : Math.floor((nowTime - dueTime) / 86400000);
+    const amount = getBalanceDue(inv);
+    if (amount <= 0) return;
 
     if (days <= 0) buckets.current += amount;
     else if (days <= 30) buckets.d1_30 += amount;
@@ -112,7 +116,7 @@ function getAgedReceivables(invoices: Invoice[]) {
     else if (days <= 90) buckets.d61_90 += amount;
     else buckets.over90 += amount;
 
-    details.push({ client: inv.client.name, amount, days: Math.max(0, days), invoiceNumber: inv.invoiceNumber, dueDate: inv.dueDate });
+    details.push({ client: inv.client.name || 'Unnamed Client', amount, days: Math.max(0, days), invoiceNumber: inv.invoiceNumber, dueDate: inv.dueDate, invoice: inv });
   });
 
   return { buckets, details: details.sort((a, b) => b.days - a.days) };
@@ -178,22 +182,31 @@ export const AccountingDashboard: React.FC<AccountingDashboardProps> = ({ invoic
   const [dateRange, setDateRange] = useState<DateRange>('all');
   const [customFrom, setCustomFrom] = useState('');
   const [customTo, setCustomTo] = useState('');
+  const [confirmDeleteExpenseId, setConfirmDeleteExpenseId] = useState<string | null>(null);
+
+  const vatDeadline = useMemo(() => getNigerianVatDeadline(), []);
 
   const filteredInvoices = useMemo(() => filterByDateRange(invoices, dateRange, customFrom, customTo), [invoices, dateRange, customFrom, customTo]);
   const filteredExpenses = useMemo(() => filterByDateRange(expenses, dateRange, customFrom, customTo), [expenses, dateRange, customFrom, customTo]);
 
   const stats = useMemo(() => {
-    let revenue = 0, totalVat = 0, totalWht = 0, compliantCount = 0, paidCount = 0, overdueCount = 0, pendingCount = 0;
+    let revenue = 0, collectedCash = 0, totalVat = 0, totalWht = 0, compliantCount = 0, paidCount = 0, overdueCount = 0, pendingCount = 0;
     filteredInvoices.forEach(inv => {
-      revenue += inv.total || 0;
-      totalVat += inv.tax || 0;
-      totalWht += inv.whtAmount || 0;
-      if (inv.nrsStatus === 'Verified') compliantCount++;
-      if (inv.status === 'Paid') paidCount++;
-      else if (inv.status === 'Overdue') overdueCount++;
-      else pendingCount++;
+      const total = Number(inv.total) || 0;
+      revenue += total;
+      totalVat += Number(inv.tax) || 0;
+      totalWht += Number(inv.whtAmount) || 0;
+      if (inv.nrsStatus === 'Verified' || inv.nrsIrn) compliantCount++;
+      if (inv.status === 'Paid') {
+        paidCount++;
+        collectedCash += total;
+      } else {
+        collectedCash += Math.min(Number(inv.amountPaid) || 0, total);
+        if (isInvoiceOverdue(inv)) overdueCount++;
+        else pendingCount++;
+      }
     });
-    return { revenue, totalVat, totalWht, compliantCount, paidCount, overdueCount, pendingCount };
+    return { revenue, collectedCash, totalVat, totalWht, compliantCount, paidCount, overdueCount, pendingCount };
   }, [filteredInvoices]);
 
   const totalExpenses = useMemo(() => filteredExpenses.reduce((acc, exp) => acc + exp.amount, 0), [filteredExpenses]);
@@ -244,6 +257,16 @@ export const AccountingDashboard: React.FC<AccountingDashboardProps> = ({ invoic
     link.click();
   };
 
+  const handleExportTaxSchedule = () => {
+    const csv = exportNrsTaxScheduleCsv(filteredInvoices);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `invoiceapp_nrs_vat_wht_schedule_${getTodayISODate()}.csv`;
+    link.click();
+    toast.success('Downloaded NRS VAT & WHT tax schedule CSV');
+  };
+
   const handleExportPnL = () => {
     const lines = [
       'PROFIT & LOSS STATEMENT',
@@ -251,31 +274,33 @@ export const AccountingDashboard: React.FC<AccountingDashboardProps> = ({ invoic
       `Generated: ${new Date().toLocaleDateString('en-NG')}`,
       '',
       'REVENUE',
-      `  Total Revenue,₦${pnl.revenue}`,
+      `  Total Billed Revenue,NGN ${pnl.revenue}`,
+      `  Cash Collected,NGN ${stats.collectedCash}`,
       '',
       'COST OF SALES',
-      `  Cost of Sales,₦${pnl.costOfSales}`,
+      `  Cost of Sales,NGN ${pnl.costOfSales}`,
       '',
-      'GROSS PROFIT,₦${pnl.grossProfit}',
+      `GROSS PROFIT,NGN ${pnl.grossProfit}`,
       '',
       'OPERATING EXPENSES',
-      ...Object.entries(pnl.expenseByCategory).map(([cat, amt]) => `  ${cat},₦${amt}`),
-      `  Total Expenses,₦${pnl.totalExpenses}`,
+      ...Object.entries(pnl.expenseByCategory).map(([cat, amt]) => `  ${cat},NGN ${amt}`),
+      `  Total Expenses,NGN ${pnl.totalExpenses}`,
       '',
-      'OPERATING PROFIT,₦${pnl.operatingProfit}',
+      `OPERATING PROFIT,NGN ${pnl.operatingProfit}`,
       '',
       'TAX SUMMARY',
-      `  VAT Collected (Output),₦${pnl.vatCollected}`,
-      `  WHT Suffered (Input Credit),₦${pnl.whtSuffered}`,
-      `  Net Tax Position,₦${pnl.netTax}`,
+      `  VAT Collected (Output),NGN ${pnl.vatCollected}`,
+      `  WHT Suffered (Input Credit),NGN ${pnl.whtSuffered}`,
+      `  Net Tax Position,NGN ${pnl.netTax}`,
       '',
-      'NET PROFIT,₦${pnl.netProfit}',
+      `NET PROFIT,NGN ${pnl.netProfit}`,
     ];
     const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
     link.download = `invoiceapp_pnl_${getTodayISODate()}.csv`;
     link.click();
+    toast.success('Exported Profit & Loss CSV');
   };
 
   const handleAddExpense = async (e: React.FormEvent) => {
@@ -300,7 +325,10 @@ export const AccountingDashboard: React.FC<AccountingDashboardProps> = ({ invoic
           <h2 className="text-2xl font-bold text-slate-900">Financial Dashboard</h2>
           <p className="text-slate-500 mt-1">Revenue, expenses, tax summaries, and cash flow at a glance.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <button onClick={handleExportTaxSchedule} className="bg-teal-600 hover:bg-teal-700 text-white font-bold py-2 px-4 rounded-xl text-sm transition-colors">
+            NRS VAT/WHT CSV
+          </button>
           <button onClick={() => handleExportCSV('invoices')} className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 px-4 rounded-xl text-sm transition-colors">
             Export Invoices
           </button>
@@ -308,6 +336,28 @@ export const AccountingDashboard: React.FC<AccountingDashboardProps> = ({ invoic
             Export Expenses
           </button>
         </div>
+      </div>
+
+      {/* Nigerian NRS Monthly VAT Filing Reminder Banner */}
+      <div className="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-teal-400">
+            Nigeria NRS TaxPro Max Filing Reminder
+          </p>
+          <p className="text-sm font-bold mt-0.5">
+            {vatDeadline.filingMonthLabel} VAT remittance is due {vatDeadline.dueDateLabel} ({vatDeadline.daysRemaining} day{vatDeadline.daysRemaining === 1 ? '' : 's'} remaining)
+          </p>
+          <p className="text-xs text-slate-300 mt-1">
+            Output VAT ({rangeLabel}): ₦{numberFormatter.format(stats.totalVat)} · WHT Credits: ₦{numberFormatter.format(stats.totalWht)} · NRS-Stamped Invoices: {stats.compliantCount}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleExportTaxSchedule}
+          className="px-4 py-2 bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs rounded-xl shrink-0 transition-colors"
+        >
+          Download Tax Schedule
+        </button>
       </div>
 
       {/* Date Range Filter */}
@@ -342,9 +392,9 @@ export const AccountingDashboard: React.FC<AccountingDashboardProps> = ({ invoic
       {/* Key Metrics */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
         <div className="bg-white p-5 rounded-2xl border border-slate-200">
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Revenue</p>
-          <p className="text-2xl font-black text-teal-600 mt-1">₦{numberFormatter.format(stats.revenue)}</p>
-          <p className="text-[10px] text-slate-500 mt-1">{filteredInvoices.length} invoices</p>
+          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Billed / Collected</p>
+          <p className="text-2xl font-black text-teal-600 mt-1">₦{numberFormatter.format(stats.collectedCash)}</p>
+          <p className="text-[10px] text-slate-500 mt-1">of ₦{numberFormatter.format(stats.revenue)} billed ({filteredInvoices.length})</p>
         </div>
         <div className="bg-white p-5 rounded-2xl border border-slate-200">
           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Expenses</p>
@@ -454,13 +504,32 @@ export const AccountingDashboard: React.FC<AccountingDashboardProps> = ({ invoic
                     </div>
                     <div className="flex items-center gap-2 flex-shrink-0">
                       <p className="font-bold text-red-600 text-sm">₦{numberFormatter.format(exp.amount)}</p>
-                      <button onClick={() => {
-                        if (confirm(`Delete "${exp.description}" expense?`)) {
-                          onRemoveExpense(exp.id);
-                        }
-                      }} aria-label={`Delete ${exp.description} expense`} title="Delete Expense" className="p-1 text-slate-400 hover:text-red-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 rounded-lg transition-colors">
-                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-                      </button>
+                      {confirmDeleteExpenseId === exp.id ? (
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onRemoveExpense(exp.id);
+                              setConfirmDeleteExpenseId(null);
+                              toast.info(`Removed expense "${exp.description}"`);
+                            }}
+                            className="px-2 py-0.5 bg-red-600 text-white text-[10px] font-bold rounded"
+                          >
+                            Confirm
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteExpenseId(null)}
+                            className="px-1.5 py-0.5 bg-slate-200 text-slate-700 text-[10px] font-bold rounded"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <button onClick={() => setConfirmDeleteExpenseId(exp.id)} aria-label={`Delete ${exp.description} expense`} title="Delete Expense" className="p-1 text-slate-400 hover:text-red-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 rounded-lg transition-colors">
+                          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -533,7 +602,7 @@ export const AccountingDashboard: React.FC<AccountingDashboardProps> = ({ invoic
               </div>
               <h4 className="text-slate-800 font-bold mb-1">No invoices yet</h4>
               <p className="text-sm text-slate-500 max-w-xs">Create your first invoice in the editor to see your earnings history here.</p>
-              <button onClick={() => window.location.href = '/'} className="mt-4 px-4 py-2 bg-white border border-slate-200 shadow-sm rounded-lg text-sm font-bold hover:bg-slate-50 transition-colors">Go to Editor</button>
+              <button onClick={() => window.location.href = '/editor'} className="mt-4 px-4 py-2 bg-white border border-slate-200 shadow-sm rounded-lg text-sm font-bold hover:bg-slate-50 transition-colors">Go to Editor</button>
             </div>
           ) : (
             <div className="space-y-2">
@@ -619,7 +688,8 @@ export const AccountingDashboard: React.FC<AccountingDashboardProps> = ({ invoic
                       <th className="pb-2 pr-4">Invoice</th>
                       <th className="pb-2 pr-4">Due Date</th>
                       <th className="pb-2 pr-4 text-right">Days Overdue</th>
-                      <th className="pb-2 text-right">Amount</th>
+                      <th className="pb-2 pr-4 text-right">Balance Due</th>
+                      <th className="pb-2 text-right">Action</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -638,7 +708,21 @@ export const AccountingDashboard: React.FC<AccountingDashboardProps> = ({ invoic
                             {item.days <= 0 ? `${Math.abs(item.days)}d early` : `${item.days}d`}
                           </span>
                         </td>
-                        <td className="py-3 text-right font-bold text-slate-900">₦{numberFormatter.format(item.amount)}</td>
+                        <td className="py-3 pr-4 text-right font-bold text-slate-900">₦{numberFormatter.format(item.amount)}</td>
+                        <td className="py-3 text-right">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const tone = detectChaserTone(item.dueDate);
+                              const url = buildWhatsAppChaserUrl(item.invoice, tone);
+                              window.open(url, '_blank', 'noopener,noreferrer');
+                              toast.success(`Opened WhatsApp reminder for #${item.invoiceNumber}`);
+                            }}
+                            className="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-lg text-[11px] font-bold transition-colors"
+                          >
+                            Chase on WhatsApp
+                          </button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>

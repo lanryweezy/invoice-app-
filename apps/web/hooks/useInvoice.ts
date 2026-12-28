@@ -99,7 +99,7 @@ const invoiceDocId = (inv: Invoice): string =>
 const stripUndefined = <T,>(value: T): T => JSON.parse(JSON.stringify(value));
 
 const useCloudSync = (
-  isPro: boolean,
+  canCloudSync: boolean,
   firebaseUser: any,
   setInvoice: Dispatch<SetStateAction<Invoice>>,
   setRecurringInvoices: Dispatch<SetStateAction<Invoice[]>>,
@@ -108,7 +108,7 @@ const useCloudSync = (
   setBusinessProfiles: Dispatch<SetStateAction<BusinessProfile[]>>
 ): { syncToCloud: SyncToCloudFn; syncInvoiceDoc: (inv: Invoice) => Promise<void> } => {
   useEffect(() => {
-    if (isPro && firebaseUser) {
+    if (canCloudSync && firebaseUser) {
         const loadCloudData = async () => {
             try {
                 
@@ -135,9 +135,8 @@ const useCloudSync = (
                     // Backward compatibility: migrate legacy array into the subcollection.
                     const legacy = userSnap.data().savedInvoices as Invoice[];
                     setSavedInvoices(legacy);
-                    // 🌱 Flora: Replace Promise.all with Promise.allSettled when migrating legacy invoices
-                    // to prevent a single unhandled rejection (e.g. from an invalid document) from killing
-                    // the entire batch.
+                    // Replace Promise.all with Promise.allSettled when migrating legacy invoices
+                    // to prevent a single unhandled rejection from killing the entire batch.
                     const results = await Promise.allSettled(
                         legacy.map(inv =>
                             setDoc(doc(db, `users/${firebaseUser.uid}/invoices/${invoiceDocId(inv)}`), stripUndefined(inv), { merge: true })
@@ -158,10 +157,10 @@ const useCloudSync = (
         };
         loadCloudData();
     }
-  }, [isPro, firebaseUser, setInvoice, setRecurringInvoices, setSavedInvoices, setSavedClients, setBusinessProfiles]);
+  }, [canCloudSync, firebaseUser, setInvoice, setRecurringInvoices, setSavedInvoices, setSavedClients, setBusinessProfiles]);
 
   const syncToCloud = useCallback(async (data: Parameters<SyncToCloudFn>[0]) => {
-      if (isPro && firebaseUser) {
+      if (canCloudSync && firebaseUser) {
           try {
               const userRef = doc(db, 'users', firebaseUser.uid);
               await setDoc(userRef, data, { merge: true });
@@ -169,12 +168,12 @@ const useCloudSync = (
               console.error("Failed to sync to cloud", error);
           }
       }
-  }, [isPro, firebaseUser]);
+  }, [canCloudSync, firebaseUser]);
 
   // Writes a single invoice to its own subcollection document instead of a shared array,
   // so concurrent devices/offline flushes can no longer overwrite each other's history.
   const syncInvoiceDoc = useCallback(async (inv: Invoice) => {
-      if (!(isPro && firebaseUser)) return;
+      if (!(canCloudSync && firebaseUser)) return;
       const path = `users/${firebaseUser.uid}/invoices/${invoiceDocId(inv)}`;
       const payload = stripUndefined(inv);
 
@@ -183,7 +182,7 @@ const useCloudSync = (
       } catch (error) {
           console.error("Failed to sync invoice", error);
       }
-  }, [isPro, firebaseUser]);
+  }, [canCloudSync, firebaseUser]);
 
   return { syncToCloud, syncInvoiceDoc };
 };
@@ -457,9 +456,10 @@ export const useInvoice = () => {
   const [savedClients, setSavedClients] = useState<Client[]>([]);
   const [businessProfiles, setBusinessProfiles] = useState<BusinessProfile[]>([]);
   const [recurringInvoices, setRecurringInvoices] = useState<Invoice[]>([]);
-  const { user: firebaseUser, isPro } = useSubscription();
+  const { user: firebaseUser, isStarter, isPro } = useSubscription();
+  const canCloudSync = Boolean(isStarter || isPro);
 
-  const { syncToCloud, syncInvoiceDoc } = useCloudSync(isPro, firebaseUser, setInvoice, setRecurringInvoices, setSavedInvoices, setSavedClients, setBusinessProfiles);
+  const { syncToCloud, syncInvoiceDoc } = useCloudSync(canCloudSync, firebaseUser, setInvoice, setRecurringInvoices, setSavedInvoices, setSavedClients, setBusinessProfiles);
   useLocalPersistence(invoice, syncToCloud, setSavedClients, setBusinessProfiles, setRecurringInvoices);
   const mutations = useInvoiceMutations(invoice, setInvoice);
   const entities = useEntityManagement(syncToCloud, syncInvoiceDoc, setSavedClients, setBusinessProfiles, setRecurringInvoices, setSavedInvoices);

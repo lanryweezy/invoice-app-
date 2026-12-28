@@ -1,17 +1,22 @@
 ﻿import { Tooltip, InfoIcon } from './Tooltip';
-import React, { useState, useEffect } from 'react';
-import { doc, getDoc, updateDoc, runTransaction } from 'firebase/firestore';
+import React, { useState, useEffect, useRef } from 'react';
+import { doc, getDoc, runTransaction } from 'firebase/firestore';
 import { db } from '../services/firebase';
+import { buildWorkspaceBackup, restoreWorkspaceBackup, downloadJsonFile } from '../utils/taxSchedule';
+import { toast } from 'sonner';
 
 interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
   user: any;
   isPro: boolean;
+  plan?: 'free' | 'starter' | 'pro';
   logout: () => void;
 }
 
-export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, user, isPro, logout }) => {
+export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, user, isPro, plan, logout }) => {
+  const effectivePlan = plan || (isPro ? 'pro' : 'free');
+  const backupFileRef = useRef<HTMLInputElement>(null);
   const [username, setUsername] = useState('');
   const [bio, setBio] = useState('');
   const [businessName, setBusinessName] = useState('');
@@ -131,7 +136,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, u
           </button>
         </div>
 
-        <div className="p-6 space-y-6">
+        <div className="p-6 space-y-6 max-h-[80vh] overflow-y-auto">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-teal-100 text-teal-700 rounded-full flex items-center justify-center text-xl font-bold">
               {user?.displayName?.charAt(0) || user?.email?.charAt(0) || 'U'}
@@ -145,12 +150,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, u
           <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
             <div className="flex justify-between items-center mb-2">
               <span className="text-sm font-semibold text-slate-700">Current Plan</span>
-              <span className={`px-2 py-1 text-xs font-bold rounded ${isPro ? 'bg-teal-100 text-teal-800' : 'bg-slate-200 text-slate-700'}`}>
-                {isPro ? 'PRO' : 'FREE'}
+              <span className={`px-2 py-1 text-xs font-bold rounded ${effectivePlan === 'pro' ? 'bg-teal-100 text-teal-800' : effectivePlan === 'starter' ? 'bg-blue-100 text-blue-800' : 'bg-slate-200 text-slate-700'}`}>
+                {effectivePlan.toUpperCase()}
               </span>
             </div>
             <p className="text-xs text-slate-500">
-              {isPro ? 'Your data is being safely synced to the cloud.' : 'Upgrade to Pro to unlock cloud sync, unlimited clients, and more.'}
+              {effectivePlan === 'pro'
+                ? 'Full Pro access: Cloud sync, NRS MBS e-invoicing, accounting, recurring, and webhooks.'
+                : effectivePlan === 'starter'
+                ? 'Starter active (NGN 990/mo): Cloud sync, unlimited clients, and official payment receipts.'
+                : 'Upgrade to Starter (NGN 990/mo) for cloud sync & receipts, or Pro for NRS & accounting.'}
             </p>
           </div>
 
@@ -160,7 +169,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, u
               className="w-full flex items-center justify-between p-4 rounded-xl border border-slate-200 hover:border-teal-300 hover:bg-teal-50/50 transition-all group"
             >
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center text-lg">📧</div>
+                <div className="w-10 h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center">
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                </div>
                 <div className="text-left">
                   <p className="text-sm font-semibold text-slate-900">Email (SMTP) Settings</p>
                   <p className="text-xs text-slate-500">Send invoices directly from your email</p>
@@ -176,7 +189,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, u
               className="w-full flex items-center justify-between p-4 rounded-xl border border-slate-200 hover:border-teal-300 hover:bg-teal-50/50 transition-all group"
             >
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-amber-100 text-amber-600 rounded-lg flex items-center justify-center text-lg">🔒</div>
+                <div className="w-10 h-10 bg-amber-100 text-amber-600 rounded-lg flex items-center justify-center">
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  </svg>
+                </div>
                 <div className="text-left">
                   <p className="text-sm font-semibold text-slate-900">Email (SMTP) Settings</p>
                   <p className="text-xs text-slate-500">Pro feature — send invoices from your inbox</p>
@@ -322,6 +339,55 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, u
               </div>
             </div>
           )}
+
+          {/* Backup & Restore Local Data */}
+          <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3">
+            <div>
+              <p className="text-sm font-bold text-slate-900">Workspace Backup &amp; Restore</p>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Download a complete JSON backup of your invoices, clients, catalog, expenses, and receipts — or restore on a new device.
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const backup = buildWorkspaceBackup();
+                  downloadJsonFile(backup, 'invoiceapp_backup');
+                  toast.success('Workspace backup downloaded');
+                }}
+                className="flex-1 py-2 px-3 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg transition-colors"
+              >
+                Export Backup (.json)
+              </button>
+              <button
+                type="button"
+                onClick={() => backupFileRef.current?.click()}
+                className="flex-1 py-2 px-3 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold rounded-lg transition-colors"
+              >
+                Restore Backup
+              </button>
+              <input
+                ref={backupFileRef}
+                type="file"
+                accept="application/json,.json"
+                className="hidden"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (!file) return;
+                  try {
+                    const text = await file.text();
+                    const { restoredKeys } = restoreWorkspaceBackup(text);
+                    toast.success(`Restored ${restoredKeys.length} data section(s). Reloading workspace...`);
+                    setTimeout(() => window.location.reload(), 900);
+                  } catch (err) {
+                    toast.error(err instanceof Error ? err.message : 'Failed to restore backup');
+                  }
+                }}
+              />
+            </div>
+          </div>
 
           <button
             onClick={() => {
