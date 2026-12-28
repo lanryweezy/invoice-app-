@@ -1,0 +1,51 @@
+---
+title: "How to Issue a Credit Note in Nigeria (Including NRS UBL 381 E-Invoicing Rules)"
+slug: "how-to-issue-credit-note-nigeria-ubl-381-guide"
+excerpt: "Never delete an issued invoice in Nigeria. Learn when to issue a Credit Note, how to reverse VAT cleanly, and how NRS MBS UBL Invoice Type Code 381 works."
+category: "Compliance & Systems"
+readTime: "6 min read"
+date: "December 26, 2026"
+imageUrl: "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=1000&q=80"
+---
+
+You sent an invoice for NGN 850,000, the client spotted a wrong quantity or returned two faulty items, and now you need to adjust the bill. Your first instinct might be to open the old invoice, change the numbers, and resend it with the same invoice number.
+
+**Do not do that.** Under Nigerian accounting standards and the Nigeria Revenue Service (NRS) Merchant-Buyer Solution (MBS) e-invoicing rules, once a commercial tax invoice has been issued and recorded — especially if cleared with an IRN — you must never silently delete or overwrite it. Instead, you issue a **Credit Note**.
+
+## What Is a Credit Note?
+
+A Credit Note is a formal negative-adjustment document linked to an original invoice. It legally reduces the amount the buyer owes you (partially or in full) and adjusts your Output VAT liability so you do not pay 7.5% VAT to the NRS on revenue you never collected.
+
+### When You Must Issue a Credit Note in Nigeria
+- **Returned Goods:** A customer returns damaged or incorrect merchandise after delivery.
+- **Billing or Quantity Errors:** You accidentally billed 12 units instead of 10, or applied the wrong unit price.
+- **Post-Invoice Discounts:** You agree to a prompt-payment discount or price concession after the invoice was already sent.
+- **Cancelled Services:** A project milestone is cancelled after the invoice was booked in the client's ERP.
+
+## How NRS MBS Handles Credit Notes (UBL Type Code 381)
+
+In the NRS Merchant-Buyer Solution (MBS) UBL 2.1 specification, standard commercial invoices carry **InvoiceTypeCode `380`**. Credit Notes carry **InvoiceTypeCode `381`**.
+
+A compliant Nigerian Credit Note must contain:
+
+1. **Unique Credit Note Number** (for example, `CN-INV-2026-042`) — never reuse the original invoice number.
+2. **Original Invoice Reference & IRN** — explicitly citing the original invoice number and its NRS Invoice Reference Number (IRN) so both audit logs stay linked.
+3. **Supplier & Buyer TINs** — matching the parties on the original commercial invoice.
+4. **Adjusted Line Items & VAT (7.5%)** — showing the exact taxable value and VAT being credited back.
+5. **Reason for Credit** — a brief, clear note such as *"Returned 2 units of 450W solar panel"* or *"Price adjustment per PO amendment"*.
+
+## How Credit Notes Protect Your Monthly VAT Filing
+
+Suppose you invoiced NGN 2,000,000 + NGN 150,000 VAT in November, and the client later cancelled half the order. Without a documented Credit Note, your Output VAT ledger still shows NGN 150,000 payable on TaxPro Max by the 21st of December.
+
+Issuing a Credit Note for NGN 1,000,000 + NGN 75,000 VAT creates a clean audit trail proving why your net VAT remittance is NGN 75,000.
+
+## Issue an NRS UBL 381 Credit Note in One Click
+
+Inside [InvoiceApp.ng](/editor), you never have to rebuild a Credit Note from scratch:
+
+1. Open **Invoices History** in the editor header.
+2. Find the original invoice and click **Credit Note**.
+3. InvoiceApp.ng automatically generates a `CN-` document number, sets **UBL Invoice Type `381`**, references the original invoice number and NRS IRN in the notes, and lets you adjust quantities or stamp a fresh NRS clearance IRN.
+
+Need to validate your TIN or test NRS IRN formatting first? Try our free [NRS TIN & IRN Validator](/tools/nrs-tin-validator) or review the full [NRS E-Invoicing 2026 Guide](/blog/firs-e-invoicing-2026-guide).
